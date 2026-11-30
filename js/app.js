@@ -567,8 +567,10 @@ ${react ? reactScripts() : ""}
           (before === "[" && after === "]") || (before === ">" && after === "<")) {
         insertText(ta, "\n" + indent + "  " + "\n" + indent);
         ta.selectionStart = ta.selectionEnd = start + indent.length + 3;
+        followCaret(ta);
       } else {
         insertText(ta, "\n" + indent + (before === "{" ? "  " : ""));
+        followCaret(ta);
       }
       return;
     }
@@ -587,6 +589,40 @@ ${react ? reactScripts() : ""}
     }
   }
 
+  // Kursor doim ko'rinib tursin: uzun qatordan keyin Enter bosilsa, oyna chap boshiga qaytadi.
+  // (Kod orqali kursor qo'yilganda brauzer oynani o'zi surmaydi — shuning uchun o'zimiz suramiz.)
+  const charWidths = new Map();
+  function charWidth(cs) {
+    const key = cs.fontSize + "|" + cs.fontFamily;
+    if (!charWidths.has(key)) {
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      charWidths.set(key, ctx.measureText("M").width || 8);
+    }
+    return charWidths.get(key);
+  }
+  function keepCaretVisible(ta) {
+    const pos = ta.selectionEnd, v = ta.value;
+    const lineStart = v.lastIndexOf("\n", pos - 1) + 1;
+    const col = v.slice(lineStart, pos).replace(/\t/g, "  ").length;
+    const row = v.slice(0, lineStart).split("\n").length - 1;
+    const cs = getComputedStyle(ta);
+    const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.6;
+    // gorizontal
+    const x = col * charWidth(cs);
+    const w = ta.clientWidth - padL - padR;
+    if (x < w - 24) { if (ta.scrollLeft) ta.scrollLeft = 0; } // qator boshi ekranga sig'sa — doim chap boshida
+    else if (x < ta.scrollLeft) ta.scrollLeft = x - 40;
+    else if (x > ta.scrollLeft + w - 16) ta.scrollLeft = x - w + 48;
+    // vertikal
+    const y = padT + row * lh;
+    if (y < ta.scrollTop) ta.scrollTop = Math.max(0, y - padT);
+    else if (y + lh > ta.scrollTop + ta.clientHeight - padB) ta.scrollTop = y + lh - ta.clientHeight + padB + 4;
+  }
+  const followCaret = (ta) => requestAnimationFrame(() => keepCaretVisible(ta));
+
   function setupEditor(ta, linesEl, { onInput, onRun }) {
     const updateLines = () => {
       const n = ta.value.split("\n").length;
@@ -595,9 +631,9 @@ ${react ? reactScripts() : ""}
       if (linesEl) { linesEl.textContent = s; linesEl.scrollTop = ta.scrollTop; }
     };
     ta.addEventListener("scroll", () => { if (linesEl) linesEl.scrollTop = ta.scrollTop; });
-    ta.addEventListener("input", () => { updateLines(); onInput && onInput(ta.value); });
+    ta.addEventListener("input", () => { updateLines(); followCaret(ta); onInput && onInput(ta.value); });
     ta.addEventListener("keydown", (e) => handleKeys(e, ta, onRun));
-    return { set(v) { ta.value = v; ta.scrollTop = 0; updateLines(); } };
+    return { set(v) { ta.value = v; ta.scrollTop = 0; ta.scrollLeft = 0; updateLines(); } };
   }
 
   // =====================================================================
@@ -850,6 +886,7 @@ ${react ? reactScripts() : ""}
         ta.value = code;
         ta.rows = code.split("\n").length + 1;
         ta.addEventListener("keydown", (ev) => handleKeys(ev, ta, runIt));
+        ta.addEventListener("input", () => followCaret(ta));
         pre.replaceWith(ta);
         ta.focus();
         e.currentTarget.textContent = "↺ Asliga qaytarish";
@@ -1157,7 +1194,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
-    makeDoc, logTo, registerFrame, handleKeys,
+    makeDoc, logTo, registerFrame, handleKeys, followCaret,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

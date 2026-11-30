@@ -76,6 +76,7 @@ console.log("Salom, dunyo!");
   let saveTimer = null;
   ta.addEventListener("input", () => {
     updateLines();
+    if (api.followCaret) api.followCaret(ta);
     saved.textContent = "…";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
