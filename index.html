@@ -22,6 +22,7 @@
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-text" id="progressText">0 / 0</span>
     </div>
+    <button class="streak-chip" id="streakChip" aria-label="Kunlik seriya">🔥 <b>0</b></button>
     <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish">🌙</button>
   </header>
 
@@ -29,6 +30,8 @@
     <div class="search">
       <input type="search" id="searchInput" placeholder="Dars yoki loyiha qidirish...">
     </div>
+    <div class="side-group">🔥 Bugun</div>
+    <ul class="project-list" id="practiceNav"></ul>
     <div class="side-group">📚 Darslar <span class="side-count" id="lessonCount"></span></div>
     <ul class="project-list" id="lessonList"></ul>
     <div class="side-group">🧩 Loyihalar <span class="side-count" id="projectCount"></span></div>
@@ -41,12 +44,14 @@
     <ul class="project-list" id="projectList"></ul>
     <div class="side-group">⚛️ React <span class="side-count" id="reactCount"></span></div>
     <ul class="project-list" id="reactList"></ul>
+    <div class="side-group">🐞 Xatoni top <span class="side-count" id="bugCount"></span></div>
+    <ul class="project-list" id="bugList"></ul>
   </aside>
   <div class="overlay" id="overlay"></div>
 
   <main class="main" id="main">
     <!-- Bosh sahifa -->
-    <section class="home" id="homeView">
+    <section class="home" id="homeView" data-view="home">
       <div class="hero">
         <div class="hero-text">
         <h1 class="hero-title">
@@ -72,6 +77,8 @@
           </div>
         </div>
       </div>
+      <section class="daily" id="dailyPanel"></section>
+
       <div class="roadmap">
         <div class="road-step"><span class="road-num">1</span><div><b>Darslar</b><small>O'qing, misollarni ishga tushiring, mashqni bajaring</small></div></div>
         <div class="road-arrow">→</div>
@@ -92,10 +99,18 @@
       <p class="section-note">React — Instagram, Facebook va Netflix kabi saytlar yozilgan kutubxona. Darslar xuddi shu tarzda:
         o'qish, jonli misollar va tekshiriladigan mashqlar. Oxirgi darsda o'z kompyuteringizda haqiqiy React loyiha ochishni o'rganasiz.</p>
       <div class="cards lesson-cards react-cards" id="reactCards"></div>
+
+      <h2 class="section-title" id="bugsTitle">🐞 Xatoni top <small>har qanday bosqichda</small></h2>
+      <p class="section-note">Haqiqiy dasturchi vaqtining katta qismini xatolarni topishga sarflaydi. Har bir kodda yangi o'rganuvchilar
+        eng ko'p qiladigan bitta xato bor — konsoldagi xabarni o'qing, toping va tuzating.</p>
+      <div class="cards lesson-cards bug-cards" id="bugCards"></div>
     </section>
 
+    <!-- Takrorlash sahifasi (js/practice.js chizadi) -->
+    <section class="review-view hidden" id="reviewView" data-view="review"></section>
+
     <!-- Dars sahifasi -->
-    <section class="lesson-view hidden" id="lessonView">
+    <section class="lesson-view hidden" id="lessonView" data-view="lesson">
       <article class="article">
         <div class="article-head">
           <span class="badge lvl-1" id="lvNum">1-dars</span>
@@ -109,7 +124,7 @@
         <section class="real-box" id="lvReal"></section>
 
         <section class="exercise" id="lvExercise">
-          <h2>✍️ Mashq</h2>
+          <h2 id="exHeading">✍️ Mashq</h2>
           <div class="ex-task" id="exTask"></div>
           <div class="ex-grid">
             <div class="editor-panel ex-editor">
@@ -151,7 +166,7 @@
     </section>
 
     <!-- Loyiha sahifasi -->
-    <section class="workspace hidden" id="workspace">
+    <section class="workspace hidden" id="workspace" data-view="project">
       <div class="lesson">
         <div class="lesson-head">
           <span class="badge" id="lessonLevel">Oson</span>
@@ -227,6 +242,9 @@
   <script src="js/react-1.js"></script>
   <script src="js/react-2.js"></script>
   <script src="js/react-3.js"></script>
+  <script src="js/bugs.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/practice.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

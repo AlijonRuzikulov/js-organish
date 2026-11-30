@@ -9,6 +9,9 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
   "🏢 Real loyihada" bo'limi (Instagram, Telegram, onlayn do'konlarda qanday ishlatiladi) va
   avtomatik tekshiriladigan mashq (**✓ Tekshirish**)
 - 💡 **O'zbekcha xato tushuntirishlari**: `x is not defined` kabi xatolar sodda tilda izohlanadi
+- 🔥 **Kunlik seriya va maqsad**: har kuni mashq qilsangiz seriya o'sadi; kunlik maqsad (1/3/5 ⭐), haftalik kalendar
+- 🔁 **Takrorlash**: o'tilgan darslardan 63 ta savol oraliqli takrorlash usulida qaytadi (1, 3, 7, 14, 30 kun)
+- 🐞 **Xatoni top**: 13 ta xatoli kod (JS va React) — eng ko'p uchraydigan xatolarni topib tuzatish
 - 🧩 **13 ta real loyiha**: osondan qiyingacha
 - ⚛️ **9 ta React darsi**: komponentlar, props, useState, ro'yxatlar, formalar, useEffect, React'da Todo
   va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Babel orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
@@ -107,6 +110,9 @@ js/app.js           — ilova mantiqi (muharrir, natija, konsol, progress)
 js/projects-1..4.js — loyihalar: vazifalar, boshlang'ich kod va yechimlar
 js/lessons-1..3.js  — darslar: tushuntirish, misollar, mashq va tekshiruvlar
 js/react-1..3.js    — React darslari
+js/bugs.js          — "Xatoni top" mashqlari
+js/review.js        — takrorlash savollari
+js/practice.js      — kunlik seriya, maqsad va takrorlash mexanizmi (plagin)
 vendor/             — React 18.3.1 va Babel 7.29 (MIT litsenziyasi, LICENSE-*.txt)
 ```
 

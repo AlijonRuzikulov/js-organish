@@ -5,10 +5,12 @@
   const PROJECTS = window.PROJECTS || [];
   const LESSONS = window.LESSONS || [];
   const REACT_LESSONS = window.REACT_LESSONS || [];
-  // Dars yo'nalishlari: l — JavaScript, r — React
+  const BUGS = window.BUGS || [];
+  // Yo'nalishlar: l — JavaScript darslari, r — React darslari, b — "Xatoni top" mashqlari
   const TRACKS = {
     l: { items: LESSONS, react: false },
-    r: { items: REACT_LESSONS, react: true }
+    r: { items: REACT_LESSONS, react: true },
+    b: { items: BUGS, react: false }
   };
   const LEVELS = { 1: "Oson", 2: "O'rta", 3: "Qiyin" };
   const $ = (sel) => document.querySelector(sel);
@@ -51,6 +53,7 @@
     cards: $("#cards"), lessonCards: $("#lessonCards"),
     list: $("#projectList"), lessonList: $("#lessonList"),
     reactList: $("#reactList"), reactCount: $("#reactCount"), reactCards: $("#reactCards"), exLang: $("#exLang"),
+    bugList: $("#bugList"), bugCount: $("#bugCount"), bugCards: $("#bugCards"), exHeading: $("#exHeading"),
     lessonCount: $("#lessonCount"), projectCount: $("#projectCount"),
     search: $("#searchInput"), filters: $("#filters"),
     sidebar: $("#sidebar"), overlay: $("#overlay"), menuBtn: $("#menuBtn"),
@@ -94,8 +97,10 @@
     const lessonsDone = LESSONS.filter((l) => state.done.has(lessonKey(l.id))).length;
     const projectsDone = PROJECTS.filter((p) => state.done.has(p.id)).length;
     const reactDone = REACT_LESSONS.filter((l) => state.done.has(lessonKey(l.id, "r"))).length;
-    const total = LESSONS.length + PROJECTS.length + REACT_LESSONS.length;
-    const done = lessonsDone + projectsDone + reactDone;
+    const bugsDone = BUGS.filter((b) => state.done.has(lessonKey(b.id, "b"))).length;
+    const total = LESSONS.length + PROJECTS.length + REACT_LESSONS.length + BUGS.length;
+    const done = lessonsDone + projectsDone + reactDone + bugsDone;
+    el.bugCount.textContent = `${bugsDone}/${BUGS.length}`;
     el.reactCount.textContent = `${reactDone}/${REACT_LESSONS.length}`;
     el.progressFill.style.width = total ? (done / total) * 100 + "%" : "0";
     el.progressText.textContent = `${done} / ${total}`;
@@ -156,9 +161,21 @@
       }));
     });
 
-    [el.lessonList, el.list, el.reactList].forEach((ul) => {
+    el.bugList.innerHTML = "";
+    BUGS.forEach((b, i) => {
+      if (!matchesQuery(b.title, stripHtml(b.intro))) return;
+      el.bugList.appendChild(makeItem({
+        num: i + 1, title: b.title, emoji: b.emoji, delay: i * 25,
+        done: state.done.has(lessonKey(b.id, "b")),
+        active: state.view === "lesson" && state.track === "b" && i === state.lessonIndex,
+        onClick: () => go("b/" + b.id)
+      }));
+    });
+
+    [el.lessonList, el.list, el.reactList, el.bugList].forEach((ul) => {
       if (!ul.children.length) ul.innerHTML = `<li class="project-item">Hech narsa topilmadi 🤷</li>`;
     });
+    hooks.list.forEach((fn) => fn());
   }
 
   // ---------- Bosh sahifa kartochkalari ----------
@@ -172,7 +189,9 @@
       card.style.animationDelay = i * 50 + "ms";
       card.innerHTML = `<span class="card-num">${String(i + 1).padStart(2, "0")}</span>
         <span class="card-emoji">${l.emoji}</span><h3></h3><p></p>
-        <div class="card-foot"><span>⏱ ${l.minutes} daqiqa</span><span>✍️ mashq bor</span></div>`;
+        <div class="card-foot">${track === "b"
+          ? `<span class="badge lvl-${l.level}">${LEVELS[l.level]}</span><span>${l.react ? "⚛️ React" : "JavaScript"}</span>`
+          : `<span>⏱ ${l.minutes} daqiqa</span><span>✍️ mashq bor</span>`}</div>`;
       card.querySelector("h3").textContent = l.title;
       const intro = stripHtml(l.intro);
       card.querySelector("p").textContent = intro.length > 110 ? intro.slice(0, 107) + "..." : intro;
@@ -182,6 +201,7 @@
     };
     lessonCards(LESSONS, "l", el.lessonCards);
     lessonCards(REACT_LESSONS, "r", el.reactCards);
+    lessonCards(BUGS, "b", el.bugCards);
 
     el.cards.innerHTML = "";
     PROJECTS.forEach((p, i) => {
@@ -231,9 +251,16 @@
     location.hash = path ? "#/" + path : "#/";
   }
 
+  const hooks = { home: [], list: [] };
+  const extraRoutes = [];
+
   function route() {
     const h = location.hash;
-    let m = h.match(/^#\/([lr])\/([\w-]+)/);
+    for (const r of extraRoutes) {
+      const rm = h.match(r.re);
+      if (rm) { r.fn(rm); closeMenu(); return; }
+    }
+    let m = h.match(/^#\/([lrb])\/([\w-]+)/);
     const track = m ? m[1] : null;
     const li = m ? TRACKS[track].items.findIndex((l) => l.id === m[2]) : -1;
     m = h.match(/^#\/p\/([\w-]+)/);
@@ -247,11 +274,13 @@
 
   function showView(name) {
     state.view = name;
-    el.homeView.classList.toggle("hidden", name !== "home");
-    el.workspace.classList.toggle("hidden", name !== "project");
-    el.lessonView.classList.toggle("hidden", name !== "lesson");
-    const view = { home: el.homeView, project: el.workspace, lesson: el.lessonView }[name];
-    view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
+    let view = null;
+    document.querySelectorAll("[data-view]").forEach((v) => {
+      const on = v.dataset.view === name;
+      v.classList.toggle("hidden", !on);
+      if (on) view = v;
+    });
+    if (view) { view.style.animation = "none"; void view.offsetWidth; view.style.animation = ""; }
   }
 
   function showHome() {
@@ -260,6 +289,7 @@
     showView("home");
     renderCards();
     renderList();
+    hooks.home.forEach((fn) => fn());
     document.title = "JS Organish — Real loyihalar";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -695,7 +725,8 @@ ${react ? reactScripts() : ""}
     } else {
       state.done.add(key);
       confetti();
-      const all = state.done.size >= PROJECTS.length + LESSONS.length + REACT_LESSONS.length;
+      document.dispatchEvent(new CustomEvent("jso:activity", { detail: { id: key, points: key.includes(":") ? 1 : 2 } }));
+      const all = state.done.size >= PROJECTS.length + LESSONS.length + REACT_LESSONS.length + BUGS.length;
       toast(all ? "🏆 Hammasi bajarildi! Siz zo'rsiz!" : `🎉 Ajoyib! "${title}" bajarildi`);
     }
     store.set("done", [...state.done]);
@@ -832,9 +863,14 @@ ${react ? reactScripts() : ""}
     store.set("last", track + "/" + l.id);
     showView("lesson");
 
-    el.lvNum.textContent = (T.react ? "⚛️ React · " : "") + (i + 1) + "-dars";
-    el.lvNum.className = "badge " + (T.react ? "lvl-react" : "lvl-1");
-    el.lvMeta.textContent = `⏱ ${l.minutes} daqiqa · ${l.sections.length} bo'lim · ✍️ mashq`;
+    const isBug = track === "b";
+    const sections = l.sections || [];
+    el.lvNum.textContent = isBug ? `🐞 Xato #${i + 1}` : (T.react ? "⚛️ React · " : "") + (i + 1) + "-dars";
+    el.lvNum.className = "badge " + (isBug ? "lvl-" + l.level : T.react ? "lvl-react" : "lvl-1");
+    el.lvMeta.textContent = isBug
+      ? `${LEVELS[l.level]} · ⏱ ~${l.minutes} daqiqa · ${l.react ? "⚛️ React" : "JavaScript"}`
+      : `⏱ ${l.minutes} daqiqa · ${sections.length} bo'lim · ✍️ mashq`;
+    el.exHeading.textContent = isBug ? "🐞 Xatoni toping va tuzating" : "✍️ Mashq";
     el.lvTitle.textContent = `${l.emoji} ${l.title}`;
     el.lvIntro.innerHTML = l.intro;
 
@@ -848,7 +884,7 @@ ${react ? reactScripts() : ""}
       a.addEventListener("click", (e) => { e.preventDefault(); target.scrollIntoView({ behavior: "smooth" }); });
       el.lvToc.appendChild(a);
     };
-    l.sections.forEach((s, n) => {
+    sections.forEach((s, n) => {
       const sec = document.createElement("section");
       sec.className = "sec";
       sec.style.animationDelay = n * 80 + "ms";
@@ -860,16 +896,21 @@ ${react ? reactScripts() : ""}
     });
 
     // Real loyihada
-    el.lvReal.innerHTML = `<span class="real-label">🏢 REAL LOYIHADA</span><h3></h3><div class="real-body">${l.real.html}</div>`;
-    el.lvReal.querySelector("h3").textContent = l.real.title;
-    if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react }));
-    addToc("🏢 Real loyihada", el.lvReal);
+    el.lvReal.classList.toggle("hidden", !l.real);
+    el.lvToc.classList.toggle("hidden", !sections.length);
+    el.lvReal.innerHTML = "";
+    if (l.real) {
+      el.lvReal.innerHTML = `<span class="real-label">🏢 REAL LOYIHADA</span><h3></h3><div class="real-body">${l.real.html}</div>`;
+      el.lvReal.querySelector("h3").textContent = l.real.title;
+      if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react }));
+      addToc("🏢 Real loyihada", el.lvReal);
+    }
     addToc("✍️ Mashq", document.querySelector("#lvExercise"));
 
     setupExercise(l);
 
     // Amalda ko'ring
-    const p = PROJECTS.find((x) => x.id === l.project);
+    const p = l.project ? PROJECTS.find((x) => x.id === l.project) : null;
     el.lvProject.innerHTML = "";
     if (p) {
       el.lvProject.innerHTML = `<span class="pb-emoji">${p.emoji}</span>
@@ -883,8 +924,9 @@ ${react ? reactScripts() : ""}
 
     el.lvPrev.disabled = i === 0;
     el.lvNext.textContent = i === T.items.length - 1
-      ? (T.react ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
-      : "Keyingi dars →";
+      ? (track !== "l" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
+      : isBug ? "Keyingi xato →" : "Keyingi dars →";
+    el.lvPrev.textContent = isBug ? "← Oldingi xato" : "← Oldingi dars";
     updateLessonDone();
     document.title = `${l.title} — JS Organish`;
     renderList();
@@ -898,7 +940,7 @@ ${react ? reactScripts() : ""}
   el.lvNext.addEventListener("click", () => {
     const i = state.lessonIndex, items = TRACKS[state.track].items;
     if (i < items.length - 1) go(state.track + "/" + items[i + 1].id);
-    else if (state.track === "r") go("");
+    else if (state.track !== "l") go("");
     else if (PROJECTS[0]) go("p/" + PROJECTS[0].id);
   });
 
@@ -906,7 +948,8 @@ ${react ? reactScripts() : ""}
     const l = currentLesson();
     const done = l && state.done.has(lessonKey(l.id, state.track));
     el.lvDone.classList.toggle("is-done", !!done);
-    el.lvDone.textContent = done ? "✓ O'rganildi" : "O'rganildi deb belgilash";
+    const isBug = state.track === "b";
+    el.lvDone.textContent = done ? (isBug ? "✓ Tuzatildi" : "✓ O'rganildi") : (isBug ? "Tuzatildi deb belgilash" : "O'rganildi deb belgilash");
   }
   el.lvDone.addEventListener("click", () => {
     const l = currentLesson();
@@ -918,6 +961,7 @@ ${react ? reactScripts() : ""}
   // ---------- Mashq ----------
   let exSaveTimer = null, exRunTimer = null, checkTimer = null;
   const currentLesson = () => TRACKS[state.track].items[state.lessonIndex];
+  const isReact = () => TRACKS[state.track].react || !!(currentLesson() && currentLesson().react);
 
   const exEditor = setupEditor(el.exEditor, el.exLines, {
     onRun: () => exRun(),
@@ -938,10 +982,10 @@ ${react ? reactScripts() : ""}
     el.exHint.classList.add("hidden");
     el.exResult.className = "ex-result";
     el.exResult.innerHTML = "";
-    const hasView = !!ex.html || TRACKS[state.track].react;
+    const hasView = !!ex.html || isReact();
     el.exOut.classList.toggle("no-html", !hasView);
     el.exOutTitle.textContent = hasView ? "Natija va konsol" : "Konsol";
-    el.exLang.textContent = TRACKS[state.track].react ? "JSX" : "JS";
+    el.exLang.textContent = isReact() ? "JSX" : "JS";
     exEditor.set(store.get("lcode:" + l.id, ex.starter));
     exRun();
   }
@@ -950,7 +994,7 @@ ${react ? reactScripts() : ""}
     const ex = currentLesson().exercise;
     return makeDoc({
       html: ex.html || "", css: ex.css || "", code: el.exEditor.value,
-      test: withTest ? ex.test : null, react: TRACKS[state.track].react
+      test: withTest ? ex.test : null, react: isReact()
     });
   }
 
@@ -959,7 +1003,7 @@ ${react ? reactScripts() : ""}
     if (!currentLesson()) return;
     clearTimeout(checkTimer);
     const ticket = ++exTicket;
-    const waitReact = TRACKS[state.track].react && !window.Babel;
+    const waitReact = isReact() && !window.Babel;
     el.exConsole.innerHTML = `<div class="empty">${waitReact ? "⏳ React yuklanmoqda..." : "Konsol: console.log natijalari shu yerda chiqadi"}</div>`;
     const r = await exDoc(false);
     if (ticket !== exTicket) return;
@@ -1001,8 +1045,14 @@ ${react ? reactScripts() : ""}
     if (d.pass) {
       el.exResult.className = "ex-result pass";
       const last = state.lessonIndex === TRACKS[state.track].items.length - 1;
-      el.exResult.innerHTML = `<b>🎉 To'g'ri! Ajoyib ish.</b><br>Mashq muvaffaqiyatli bajarildi — dars "o'rganildi" deb belgilandi.
-        <br><button class="btn btn-primary btn-small">${last ? (state.track === "r" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩") : "Keyingi darsga o'tish →"}</button>`;
+      const isBug = state.track === "b";
+      el.exResult.innerHTML = `<b>🎉 To'g'ri! Ajoyib ish.</b><br>${isBug
+          ? "Xato topildi va tuzatildi — haqiqiy dasturchidek! 🕵️"
+          : "Mashq muvaffaqiyatli bajarildi — dars \"o'rganildi\" deb belgilandi."}
+        <br><button class="btn btn-primary btn-small">${last
+          ? (state.track !== "l" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
+          : isBug ? "Keyingi xatoga o'tish →" : "Keyingi darsga o'tish →"}</button>`;
+      document.dispatchEvent(new CustomEvent("jso:activity", { detail: { id: lessonKey(l.id, state.track), points: 1 } }));
       el.exResult.querySelector("button").addEventListener("click", () => el.lvNext.click());
       if (!state.done.has(lessonKey(l.id, state.track))) {
         state.done.add(lessonKey(l.id, state.track));
@@ -1094,6 +1144,18 @@ ${react ? reactScripts() : ""}
     span.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
     btn.appendChild(span);
     span.addEventListener("animationend", () => span.remove());
+  });
+
+  // ---------- Plaginlar uchun API ----------
+  const api = {
+    store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
+    LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
+    addRoute: (re, fn) => extraRoutes.push({ re, fn }),
+    onHome: (fn) => hooks.home.push(fn),
+    onListRender: (fn) => hooks.list.push(fn)
+  };
+  (window.JSO_PLUGINS || []).forEach((plugin) => {
+    try { plugin(api); } catch (e) { console.error("Plagin xatosi:", e); }
   });
 
   // ---------- Boshlash ----------
