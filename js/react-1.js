@@ -1,5 +1,5 @@
 // React darslari (1-qism).
-// Kod JSX da yoziladi; ilova uni Babel bilan oddiy JS ga aylantiradi.
+// Kod JSX da yoziladi; ilova uni Sucrase bilan oddiy JS ga aylantiradi.
 // Agar kodda App komponenti bo'lsa, u #root ichiga avtomatik chiziladi.
 window.REACT_LESSONS = window.REACT_LESSONS || [];
 

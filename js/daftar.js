@@ -1,4 +1,5 @@
 // 📝 Kod daftari — faqat kod ko'rinadigan, butun ekranli erkin yozish oynasi.
+// Bir nechta daftar: ➕ Yangi — yangi daftar, 📚 — daftarlar ro'yxati (alohida panel, odatda yopiq).
 // Enter oddiy ishlaydi: yangi qator har doim boshidan boshlanadi (avtomatik surish yo'q).
 // Juft belgilar ( [ { " ' ` avtomatik yopiladi; takliflar js/autocomplete.js da.
 (window.JSO_PLUGINS = window.JSO_PLUGINS || []).push(function (api) {
@@ -12,27 +13,46 @@
   const START = `// 📝 Kod daftari — bu yerda erkin yozing va mashq qiling.
 // Ctrl + Enter — ishga tushirish. Yozganlaringiz avtomatik saqlanadi.
 // Yozganda takliflar chiqadi: ↑↓ — tanlash, Enter / Tab — qo'yish, Ctrl + Space — ro'yxatni ochish.
+// ➕ Yangi — yangi daftar ochish, 📚 — barcha daftarlaringiz.
 
 console.log("Salom, dunyo!");
 `;
 
-  let mode = store.get("daftar:mode", "js");        // js | react
+  // =====================================================================
+  //  Daftarlar (saqlash)
+  // =====================================================================
+  // notes: [{ id, title, code, mode: "js" | "react", updated }]
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  let notes = store.get("daftar:notes", null);
+  if (!Array.isArray(notes) || !notes.length) {
+    // eski (bitta daftarli) versiyadan ko'chirish
+    notes = [{ id: uid(), title: "Daftar 1", code: store.get("daftar:code", START), mode: store.get("daftar:mode", "js"), updated: Date.now() }];
+  }
+  let currentId = store.get("daftar:current", notes[0].id);
+  if (!notes.some((n) => n.id === currentId)) currentId = notes[0].id;
+  const cur = () => notes.find((n) => n.id === currentId);
+  const saveNotes = () => { store.set("daftar:notes", notes); store.set("daftar:current", currentId); };
+  saveNotes();
+
+  let mode = cur().mode || "js";                    // js | react
   let size = store.get("daftar:size", 16);          // shrift o'lchami (px)
 
   view.innerHTML = `
     <div class="df-bar">
       <button class="df-btn" data-act="back" title="Orqaga">←</button>
-      <span class="df-title">📝 Kod daftari</span>
+      <button class="df-btn df-list-btn" data-act="list" title="Daftarlarim">📚 <span id="dfCount">1</span></button>
+      <input class="df-name" id="dfName" maxlength="40" spellcheck="false" autocomplete="off" title="Daftar nomini o'zgartirish uchun bosing">
       <div class="df-mode" role="tablist">
         <button data-mode="js">JS</button>
         <button data-mode="react">⚛️ React</button>
       </div>
       <span class="df-saved" id="dfSaved">✓ saqlandi</span>
       <span class="df-space"></span>
+      <button class="df-btn df-new" data-act="new" title="Yangi daftar">➕ <span>Yangi</span></button>
       <button class="df-btn" data-act="smaller" title="Shriftni kichraytirish">A−</button>
       <button class="df-btn" data-act="bigger" title="Shriftni kattalashtirish">A+</button>
       <button class="df-btn" data-act="copy" title="Hammasini nusxalash">📋</button>
-      <button class="df-btn" data-act="clear" title="Tozalash">🗑</button>
+      <button class="df-btn" data-act="clear" title="Shu daftardagi kodni tozalash">🧹</button>
       <button class="df-btn df-run" data-act="run" title="Ctrl + Enter">▶ <span>Ishga tushirish</span></button>
     </div>
     <div class="df-editor">
@@ -49,14 +69,23 @@ console.log("Salom, dunyo!");
       </div>
       <iframe id="dfFrame" title="Natija" sandbox="allow-scripts allow-modals allow-forms"></iframe>
       <div class="console-body df-console" id="dfConsole"></div>
-    </div>`;
+    </div>
+    <div class="df-dim hidden" id="dfDim"></div>
+    <aside class="df-drawer hidden" id="dfDrawer" aria-label="Daftarlarim">
+      <div class="df-drawer-head">
+        <b>📚 Daftarlarim</b>
+        <span class="df-space"></span>
+        <button class="df-btn" data-act="close-list" title="Yopish (Esc)">✕</button>
+      </div>
+      <button class="df-btn df-run df-new-big" data-act="new">➕ Yangi daftar</button>
+      <input class="df-search" id="dfSearch" placeholder="🔎 Qidirish..." spellcheck="false" autocomplete="off">
+      <ul class="df-list" id="dfList"></ul>
+    </aside>`;
 
   const ta = $("#dfText"), lines = $("#dfLines"), out = $("#dfOut");
   let frame = $("#dfFrame");
-  const
-    con = $("#dfConsole"), saved = $("#dfSaved");
-
-  ta.value = store.get("daftar:code", START);
+  const con = $("#dfConsole"), saved = $("#dfSaved"), nameInput = $("#dfName"),
+    drawer = $("#dfDrawer"), dim = $("#dfDim"), list = $("#dfList"), search = $("#dfSearch");
 
   function updateLines() {
     const n = ta.value.split("\n").length;
@@ -73,24 +102,170 @@ console.log("Salom, dunyo!");
     view.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
     view.classList.toggle("react-mode", mode === "react");
     $("#dfOutTitle").textContent = mode === "react" ? "Natija va konsol" : "Konsol";
-    store.set("daftar:mode", mode);
+    const n = cur();
+    if (n && n.mode !== mode) { n.mode = mode; saveNotes(); renderList(); }
   }
 
-  // Avtomatik saqlash
-  let saveTimer = null;
+  // ---------- Daftarni ochish / yaratish / o'chirish ----------
+  function openNote(id) {
+    const n = notes.find((x) => x.id === id);
+    if (!n) return;
+    flushSave();
+    currentId = id;
+    ta.value = n.code || "";
+    ta.scrollTop = ta.scrollLeft = 0;
+    nameInput.value = n.title;
+    mode = n.mode || "js";
+    applyMode();
+    updateLines();
+    out.classList.add("hidden");
+    con.innerHTML = "";
+    saved.textContent = "✓ saqlandi";
+    saveNotes();
+    renderList();
+    if (mode === "react") api.preloadReact();
+  }
+
+  function nextTitle() {
+    let max = 0;
+    notes.forEach((n) => { const m = /^Daftar (\d+)$/.exec(n.title); if (m) max = Math.max(max, Number(m[1])); });
+    return "Daftar " + (max + 1);
+  }
+
+  function createNote() {
+    flushSave();
+    const n = { id: uid(), title: nextTitle(), code: "", mode, updated: Date.now() };
+    notes.unshift(n);
+    openNote(n.id);
+    closeDrawer();
+    toast(`➕ "${n.title}" yaratildi`);
+    setTimeout(() => ta.focus(), 30);
+  }
+
+  function deleteNote(id) {
+    const n = notes.find((x) => x.id === id);
+    if (!n) return;
+    if (n.code.trim() && !confirm(`"${n.title}" o'chirilsinmi? Ichidagi kod butunlay yo'qoladi.`)) return;
+    notes = notes.filter((x) => x.id !== id);
+    if (!notes.length) notes.push({ id: uid(), title: "Daftar 1", code: "", mode: "js", updated: Date.now() });
+    if (id === currentId) openNote(sorted()[0].id);
+    else { saveNotes(); renderList(); }
+    toast("🗑 Daftar o'chirildi");
+  }
+
+  // ---------- Ro'yxat (alohida panel) ----------
+  const sorted = () => notes.slice().sort((a, b) => b.updated - a.updated);
+  const pad = (x) => String(x).padStart(2, "0");
+  function when(ts) {
+    const d = new Date(ts), now = new Date();
+    const dayStart = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((dayStart(now) - dayStart(d)) / 86400000);
+    const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (diff === 0) return "bugun " + hm;
+    if (diff === 1) return "kecha " + hm;
+    return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+  function preview(code) {
+    const line = (code || "").split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("//"));
+    return line ? (line.length > 52 ? line.slice(0, 50) + "…" : line) : "(bo'sh)";
+  }
+
+  function renderList() {
+    $("#dfCount").textContent = notes.length;
+    const q = search.value.trim().toLowerCase();
+    const items = sorted().filter((n) => !q || n.title.toLowerCase().includes(q) || (n.code || "").toLowerCase().includes(q));
+    list.innerHTML = "";
+    items.forEach((n) => {
+      const li = document.createElement("li");
+      li.className = "df-item" + (n.id === currentId ? " active" : "");
+      li.innerHTML = `<div class="df-item-main">
+          <div class="df-item-top"><b class="df-item-title"></b><span class="df-badge ${n.mode === "react" ? "react" : ""}">${n.mode === "react" ? "⚛️ React" : "JS"}</span></div>
+          <code class="df-item-prev"></code>
+          <small>${when(n.updated)}</small>
+        </div>
+        <button class="df-btn df-del" title="O'chirish">🗑</button>`;
+      li.querySelector(".df-item-title").textContent = n.title;
+      li.querySelector(".df-item-prev").textContent = preview(n.code);
+      li.addEventListener("click", (e) => {
+        if (e.target.closest(".df-del")) { deleteNote(n.id); return; }
+        openNote(n.id);
+        closeDrawer();
+        ta.focus();
+      });
+      list.appendChild(li);
+    });
+    if (!items.length) list.innerHTML = `<li class="df-empty">Hech narsa topilmadi 🤷</li>`;
+  }
+
+  function openDrawer() {
+    renderList();
+    drawer.classList.remove("hidden");
+    dim.classList.remove("hidden");
+    setTimeout(() => search.focus(), 50);
+  }
+  function closeDrawer() {
+    drawer.classList.add("hidden");
+    dim.classList.add("hidden");
+    search.value = "";
+  }
+  dim.addEventListener("click", closeDrawer);
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault(); // aks holda shu Enter ochilgan daftarga bo'sh qator qo'shib qo'yadi
+      const first = list.querySelector(".df-item");
+      if (first) first.click();
+    }
+  });
+  drawer.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "new") createNote();
+    if (b.dataset.act === "close-list") { closeDrawer(); ta.focus(); }
+  });
+
+  // ---------- Nom o'zgartirish ----------
+  nameInput.addEventListener("input", () => {
+    const n = cur();
+    n.title = nameInput.value.slice(0, 40);
+    saveNotes();
+  });
+  nameInput.addEventListener("blur", () => {
+    const n = cur();
+    if (!n.title.trim()) { n.title = "Nomsiz daftar"; nameInput.value = n.title; }
+    saveNotes();
+    renderList();
+  });
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); ta.focus(); }
+  });
+
+  // ---------- Avtomatik saqlash ----------
+  let saveTimer = null, dirty = false;
+  // Yozilgan, lekin hali saqlanmagan kodni joriy daftarga yozib qo'yish
+  function flushSave() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (!dirty) return;
+    dirty = false;
+    const n = cur();
+    if (n) { n.code = ta.value; n.updated = Date.now(); saveNotes(); }
+  }
   ta.addEventListener("input", () => {
     updateLines();
     if (api.followCaret) api.followCaret(ta);
+    dirty = true;
     saved.textContent = "…";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      store.set("daftar:code", ta.value);
+      flushSave();
       saved.textContent = "✓ saqlandi";
     }, 400);
   });
   ta.addEventListener("scroll", () => { lines.scrollTop = ta.scrollTop; });
+  window.addEventListener("beforeunload", flushSave);
 
-  // Juft belgilar
+  // ---------- Juft belgilar ----------
   const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
   const CLOSERS = new Set([")", "]", "}"]);
   function ins(text) {
@@ -139,7 +314,7 @@ console.log("Salom, dunyo!");
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      store.set("daftar:code", ta.value);
+      flushSave();
       saved.textContent = "✓ saqlandi";
       toast("💾 Saqlandi");
       return;
@@ -154,21 +329,35 @@ console.log("Salom, dunyo!");
     // Enter ataylab ushlanmaydi: brauzer yangi qatorni bo'sh joysiz, boshidan ochadi.
   });
 
-  // Ishga tushirish
+  // ---------- Ishga tushirish ----------
   registerFrame(frame, (d) => {
     if (d.type === "esc") { out.classList.add("hidden"); ta.focus(); return; }
-    if (d.type === "noview") { frame.classList.add("empty"); return; }
+    if (d.type === "noview") {
+      frame.classList.add("empty");
+      logTo(con, "info", "ℹ️ Ekranga chiqarish uchun komponent topilmadi. Masalan: function App() { return <h1>Salom</h1>; }");
+      return;
+    }
     if (d.type === "log" || d.type === "info" || d.type === "warn" || d.type === "error") {
       logTo(con, d.type, (d.args || []).join(" "));
     }
   });
 
+  // Kod React (JSX) ga o'xshaydimi?
+  const looksReact = (c) =>
+    /from\s+["']react["']|\bReact\.|\buse(?:State|Effect)\s*\(/.test(c) ||
+    /(?:return|=>|=|\()\s*\(?\s*<(?:[A-Za-z][\w.]*|>)/.test(c);
+
   let ticket = 0;
   async function run() {
+    if (mode === "js" && looksReact(ta.value)) {
+      mode = "react";
+      applyMode();
+      toast("⚛️ Kodda JSX bor — React rejimiga o'tkazildi");
+    }
     const my = ++ticket;
     out.classList.remove("hidden");
     frame.classList.remove("empty");
-    con.innerHTML = `<div class="empty">${mode === "react" && !window.Babel ? "⏳ React yuklanmoqda..." : "Ishga tushirildi — console.log natijalari shu yerda chiqadi"}</div>`;
+    con.innerHTML = `<div class="empty">${mode === "react" && !api.reactReady() ? "⏳ React yuklanmoqda..." : "Ishga tushirildi — console.log natijalari shu yerda chiqadi"}</div>`;
     const r = await makeDoc({ code: ta.value, react: mode === "react" });
     if (my !== ticket) return;
     if (r.error) {
@@ -183,20 +372,22 @@ console.log("Salom, dunyo!");
     btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
   }
 
-  // Tugmalar
+  // ---------- Tugmalar ----------
   view.querySelector(".df-bar").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.mode) { mode = b.dataset.mode; applyMode(); ta.focus(); return; }
+    if (b.dataset.mode) { mode = b.dataset.mode; applyMode(); if (mode === "react") api.preloadReact(); ta.focus(); return; }
     switch (b.dataset.act) {
-      case "back": location.hash = returnTo; break;
+      case "back": flushSave(); location.hash = returnTo; break;
+      case "list": drawer.classList.contains("hidden") ? openDrawer() : closeDrawer(); break;
+      case "new": createNote(); break;
       case "smaller": size = Math.max(12, size - 2); applySize(); break;
       case "bigger": size = Math.min(28, size + 2); applySize(); break;
       case "copy":
         try { navigator.clipboard.writeText(ta.value); toast("📋 Nusxalandi"); } catch (err) { /* e'tiborsiz */ }
         break;
       case "clear":
-        if (!ta.value || confirm("Daftardagi hamma kod o'chiriladi. Davom etamizmi?")) {
+        if (!ta.value || confirm("Shu daftardagi hamma kod o'chiriladi. Davom etamizmi?")) {
           ta.value = "";
           ta.dispatchEvent(new Event("input"));
           ta.focus();
@@ -212,10 +403,9 @@ console.log("Salom, dunyo!");
     if (b.dataset.act === "close-out") { out.classList.add("hidden"); ta.focus(); }
   });
   document.addEventListener("keydown", (e) => {
-    if (api.state.view === "daftar" && e.key === "Escape" && !out.classList.contains("hidden")) {
-      out.classList.add("hidden");
-      ta.focus();
-    }
+    if (api.state.view !== "daftar" || e.key !== "Escape") return;
+    if (!drawer.classList.contains("hidden")) { closeDrawer(); ta.focus(); return; }
+    if (!out.classList.contains("hidden")) { out.classList.add("hidden"); ta.focus(); }
   });
 
   // ← tugmasi daftar qaysi sahifadan ochilgan bo'lsa, o'sha sahifaga qaytaradi
@@ -223,10 +413,13 @@ console.log("Salom, dunyo!");
   window.addEventListener("hashchange", (e) => {
     const oldHash = new URL(e.oldURL).hash;
     if (/^#\/daftar/.test(location.hash) && !/^#\/daftar/.test(oldHash)) returnTo = oldHash || "#/";
+    if (/^#\/daftar/.test(oldHash) && !/^#\/daftar/.test(location.hash)) { flushSave(); closeDrawer(); }
   });
 
   api.addRoute(/^#\/daftar/, () => {
     showView("daftar");
+    // React'ni orqa fonda oldindan yuklaymiz (JS rejimida biroz kechiktirib)
+    setTimeout(api.preloadReact, mode === "react" || looksReact(ta.value) ? 0 : 1500);
     document.title = "Kod daftari — JS Organish";
     updateLines();
     setTimeout(() => ta.focus(), 50);
@@ -238,7 +431,7 @@ console.log("Salom, dunyo!");
     if (!ul) return;
     const li = document.createElement("li");
     li.className = "project-item";
-    li.innerHTML = `<span class="num">📝</span><span class="name">Kod daftari</span><span class="side-meta">erkin yozish</span>`;
+    li.innerHTML = `<span class="num">📝</span><span class="name">Kod daftari</span><span class="side-meta">${notes.length} ta daftar</span>`;
     li.addEventListener("click", () => go("daftar"));
     ul.appendChild(li);
   });
@@ -246,7 +439,12 @@ console.log("Salom, dunyo!");
   const topBtn = $("#daftarBtn");
   if (topBtn) topBtn.addEventListener("click", () => go("daftar"));
 
+  // Boshlang'ich holat
+  const first = cur();
+  ta.value = first.code || "";
+  nameInput.value = first.title;
   applySize();
   applyMode();
   updateLines();
+  renderList();
 });

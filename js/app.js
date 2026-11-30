@@ -425,35 +425,66 @@ ${test.replace(/<\/script/gi, "<\\/script")}
   }
 
   // ---------- React ----------
+  // JSX → JS tarjimasi Sucrase bilan (206 KB; avval Babel 3.1 MB edi — birinchi ishga tushirish juda sekin edi).
+  // React fayllari ota sahifada bir marta yuklanadi va natija oynasiga to'g'ridan-to'g'ri joylanadi:
+  // sandbox'li oyna ularni har safar internetdan qayta so'ramaydi.
   const VENDOR = new URL("vendor/", location.href).href;
-  function reactScripts() {
-    return `<script src="${VENDOR}react.development.js"><\/script>
-<script src="${VENDOR}react-dom.development.js"><\/script>
-<script>(function () { var c = ReactDOM.createRoot; ReactDOM.createRoot = function () { window.__rendered = true; return c.apply(this, arguments); }; })();<\/script>`;
-  }
-  // Foydalanuvchi o'zi createRoot chaqirmasa, App ni #root ga chizamiz
-  const AUTO_RENDER = `<script>(function () {
-  if (window.__rendered) return;
-  var root = document.getElementById("root"), app;
-  try { app = App; } catch (e) { app = null; }
-  if (root && typeof app === "function") ReactDOM.createRoot(root).render(React.createElement(app));
-  else parent.postMessage({ __jso: true, type: "noview" }, "*"); // chiziladigan narsa yo'q
-})();<\/script>`;
+  let kit = null, kitPromise = null;
 
-  let babelPromise = null;
-  function loadBabel() {
-    if (window.Babel) return Promise.resolve();
-    if (!babelPromise) {
-      babelPromise = new Promise((resolve, reject) => {
+  function loadReactKit() {
+    if (kit) return Promise.resolve(kit);
+    if (!kitPromise) {
+      const getText = (f) => fetch(VENDOR + f).then((r) => {
+        if (!r.ok) throw new Error(f + " — " + r.status);
+        return r.text();
+      });
+      const compiler = window.Sucrase ? Promise.resolve() : new Promise((resolve, reject) => {
         const sc = document.createElement("script");
-        sc.src = "vendor/babel.min.js";
+        sc.src = VENDOR + "sucrase.min.js";
         sc.onload = resolve;
-        sc.onerror = () => { babelPromise = null; reject(new Error("React kompilyatori (Babel) yuklanmadi — internetni tekshiring")); };
+        sc.onerror = () => reject(new Error("sucrase.min.js"));
         document.head.appendChild(sc);
       });
+      kitPromise = Promise.all([compiler, getText("react.development.js"), getText("react-dom.development.js")])
+        .then(([, react, dom]) => (kit = { react, dom }))
+        .catch((e) => {
+          kitPromise = null;
+          throw new Error("React yuklanmadi — internet aloqasini tekshirib, qayta urinib ko'ring (" + e.message + ")");
+        });
     }
-    return babelPromise;
+    return kitPromise;
   }
+  const reactReady = () => !!kit;
+  // Oldindan (orqa fonda) yuklash: React darsi yoki daftar ochilganda chaqiriladi
+  const preloadReact = () => { loadReactKit().catch(() => {}); };
+
+  function reactScripts() {
+    const inline = (t) => t.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
+    return `<script>${inline(kit.react)}<\/script>
+<script>${inline(kit.dom)}<\/script>
+<script>(function () { var c = ReactDOM.createRoot; ReactDOM.createRoot = function () { window.__rendered = true; return c.apply(this, arguments); }; })();<\/script>`;
+  }
+
+  // Qaysi komponentni ekranga chiqarish: export default → App → oxirgi e'lon qilingan komponent
+  function pickComponent(code) {
+    const m = code.match(/export\s+default\s+function\s+([A-Z][\w$]*)/) ||
+      code.match(/^[ \t]*export\s+default\s+([A-Z][\w$]*)\s*;?[ \t]*$/m);
+    if (m) return m[1];
+    if (/(?:function\s+App\s*\(|(?:const|let|var)\s+App\s*=)/.test(code)) return "App";
+    const re = /(?:function\s+([A-Z][\w$]*)\s*\(|(?:const|let|var)\s+([A-Z][\w$]*)\s*=\s*(?:function\b|\([^)]*\)\s*=>|[\w$]+\s*=>))/g;
+    let last = null, x;
+    while ((x = re.exec(code))) last = x[1] || x[2];
+    return last || "App";
+  }
+
+  // Foydalanuvchi o'zi createRoot chaqirmasa, komponentni #root ga chizamiz
+  const autoRender = (name) => `<script>(function () {
+  if (window.__rendered) return;
+  var root = document.getElementById("root"), app;
+  try { app = ${name}; } catch (e) { app = null; }
+  if (root && typeof app === "function") ReactDOM.createRoot(root).render(React.createElement(app));
+  else parent.postMessage({ __jso: true, type: "noview" }, "*"); // chiziladigan komponent yo'q
+})();<\/script>`;
 
   // Real loyihadagi import/export qatorlarini brauzerga moslash (qatorlar soni o'zgarmaydi)
   function compileReact(code) {
@@ -464,30 +495,26 @@ ${test.replace(/<\/script/gi, "<\\/script")}
       .replace(/^[ \t]*import\s*\{([^}]*)\}\s*from\s*["']react-dom\/client["'];?/gm, "const {$1} = ReactDOM;")
       .replace(/^[ \t]*import\s+\w+\s+from\s*["']react-dom(?:\/client)?["'];?/gm, "")
       .replace(/^[ \t]*import\s+["'][^"']+["'];?/gm, "")
+      .replace(/^[ \t]*export\s+default\s+[A-Za-z_$][\w$]*\s*;?[ \t]*$/gm, "")
+      .replace(/^([ \t]*)export\s+default\s+(?=\(|async\s*\()/gm, "$1const App = ")
       .replace(/^([ \t]*)export\s+default\s+(?=function|class)/gm, "$1")
       .replace(/^([ \t]*)export\s+(?=const|let|function|class)/gm, "$1");
-    return window.Babel.transform(src, {
-      presets: [["react", { runtime: "classic" }]],
-      retainLines: true,
-      sourceType: "script"
-    }).code;
+    return window.Sucrase.transform(src, { transforms: ["jsx"], jsxRuntime: "classic", production: true }).code;
   }
 
-  function babelMessage(e) {
+  function compileMessage(e) {
     const line = e.loc ? e.loc.line : null;
-    const msg = String(e.message).split("\n")[0]
-      .replace(/^(unknown file|unknown|[\w./-]+):\s*/i, "")
-      .replace(/\s*\(\d+:\d+\)\s*$/, "");
+    const msg = String(e.message).split("\n")[0].replace(/\s*\(\d+:\d+\)\s*$/, "");
     return "SyntaxError: " + msg + (line ? " (" + line + "-qator)" : "");
   }
 
   // JS yoki React (JSX) kodidan iframe hujjatini tayyorlash
   async function makeDoc({ html = "", css = "", code = "", test = null, react = false, storage = {} }) {
     if (!react) return { doc: buildDoc({ html, css, js: code, storage, test }) };
-    try { await loadBabel(); } catch (e) { return { error: e.message }; }
+    try { await loadReactKit(); } catch (e) { return { error: e.message }; }
     let js;
-    try { js = compileReact(code); } catch (e) { return { error: babelMessage(e) }; }
-    return { doc: buildDoc({ html: html || '<div id="root"></div>', css, js, raw: code, storage, test, react: true }) };
+    try { js = compileReact(code); } catch (e) { return { error: compileMessage(e) }; }
+    return { doc: buildDoc({ html: html || '<div id="root"></div>', css, js, raw: code, storage, test, react: pickComponent(code) }) };
   }
 
   function buildDoc({ html = "", css = "", js = "", raw = null, storage = {}, test = null, react = false }) {
@@ -504,11 +531,13 @@ ${react ? reactScripts() : ""}
     const userStart = head.split("\n").length + 1;
     return head + `<script>window.__off = ${userStart - 1};<\/script>
 <script>${safeJs}
-<\/script>${react ? AUTO_RENDER : ""}${test ? testScript(raw ?? js, test) : ""}</body></html>`;
+<\/script>${react ? autoRender(react === true ? "App" : react) : ""}${test ? testScript(raw ?? js, test) : ""}</body></html>`;
   }
 
   // Ko'p uchraydigan xatolarni o'zbekcha tushuntirish
   const ERROR_TIPS = [
+    [/Unterminated regular expression/, () => "Ehtimol, JSX'da bir nechta element yonma-yon qaytarilgan — hammasini <div>...</div> yoki <>...</> ichiga o'rang. Yoki biror teg noto'g'ri yopilgan."],
+    [/Cannot use import statement|import declarations may only appear|'import' and 'export'/, () => "Bu yerda faqat \"react\" dan import ishlaydi. Boshqa fayllardan import (./App) faqat haqiqiy loyihada (Vite) ishlaydi — komponentni shu yerning o'zida yozing."],
     [/Adjacent JSX elements must be wrapped/, () => "JSX bitta ota element ichida bo'lishi kerak: hammasini <div>...</div> yoki <>...</> bilan o'rang."],
     [/Expected corresponding JSX closing tag|Unterminated JSX contents/, () => "Teg yopilmagan: har bir <teg> uchun </teg> yozing yoki o'zi yopiladigan <teg /> ishlating."],
     [/unique "key" prop/, () => "Ro'yxatdagi har bir elementga noyob key bering, masalan: <li key={item.id}>"],
@@ -904,7 +933,7 @@ ${react ? reactScripts() : ""}
         });
       }
       const hint = demo || react ? "Yuqoridagi natija bilan ishlab ko'ring 👆" : "(konsolga hali hech narsa chiqmadi)";
-      logs.innerHTML = `<div class="empty">${react && !window.Babel ? "⏳ React yuklanmoqda..." : hint}</div>`;
+      logs.innerHTML = `<div class="empty">${react && !reactReady() ? "⏳ React yuklanmoqda..." : hint}</div>`;
       const ticket = ++runTicket;
       makeDoc({ html: demo || "", code: current(), react }).then((r) => {
         if (ticket !== runTicket) return;
@@ -997,6 +1026,7 @@ ${react ? reactScripts() : ""}
     }
     addToc("✍️ Mashq", document.querySelector("#lvExercise"));
 
+    if (T.react || l.react) preloadReact();
     setupExercise(l);
 
     // Amalda ko'ring
@@ -1093,7 +1123,7 @@ ${react ? reactScripts() : ""}
     if (!currentLesson()) return;
     clearTimeout(checkTimer);
     const ticket = ++exTicket;
-    const waitReact = isReact() && !window.Babel;
+    const waitReact = isReact() && !reactReady();
     el.exConsole.innerHTML = `<div class="empty">${waitReact ? "⏳ React yuklanmoqda..." : "Konsol: console.log natijalari shu yerda chiqadi"}</div>`;
     const r = await exDoc(false);
     if (ticket !== exTicket) return;
@@ -1239,7 +1269,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
-    makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser,
+    makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser, reactReady, preloadReact,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

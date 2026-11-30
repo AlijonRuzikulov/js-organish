@@ -15,10 +15,11 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 - 🔁 **Takrorlash**: o'tilgan darslardan 63 ta savol oraliqli takrorlash usulida qaytadi (1, 3, 7, 14, 30 kun)
 - 🐞 **Xatoni top**: 13 ta xatoli kod (JS va React) — eng ko'p uchraydigan xatolarni topib tuzatish
 - 📝 **Kod daftari**: faqat kod ko'rinadigan butun ekranli oyna — erkin yozish uchun. Enter yangi qatorni boshidan ochadi,
-  kod avtomatik saqlanadi, `Ctrl + Enter` bilan ishga tushadi (JS yoki React)
+  kod avtomatik saqlanadi, `Ctrl + Enter` bilan ishga tushadi (JS yoki React). **➕ Yangi** — xohlagancha daftar,
+  **📚** — daftarlar ro'yxati (alohida panel: qidiruv, nom o'zgartirish, o'chirish)
 - 🧩 **13 ta real loyiha**: osondan qiyingacha
 - ⚛️ **9 ta React darsi**: komponentlar, props, useState, ro'yxatlar, formalar, useEffect, React'da Todo
-  va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Babel orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
+  va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Sucrase orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
 - ✍️ **Kod muharriri**: HTML / CSS / JS tablari, qator raqamlari, `Tab` bilan surish, qavslarni avtomatik yopish
 - 👀 **Jonli natija**: kod yozganingiz sari natija avtomatik yangilanadi (`Ctrl + Enter` bilan qo'lda ishga tushirish)
 - 🖥️ **Ichki konsol**: `console.log`, ogohlantirishlar va xatolar shu yerda ko'rinadi
@@ -119,7 +120,7 @@ js/review.js        — takrorlash savollari
 js/practice.js      — kunlik seriya, maqsad va takrorlash mexanizmi (plagin)
 js/daftar.js        — kod daftari (plagin)
 js/autocomplete.js  — muharrirdagi takliflar (plagin)
-vendor/             — React 18.3.1 va Babel 7.29 (MIT litsenziyasi, LICENSE-*.txt)
+vendor/             — React 18.3.1 (MIT) va Sucrase 3.35 JSX tarjimoni (MIT; litsenziyalar LICENSE-*.txt da)
 ```
 
 ## Yangi loyiha qo'shish

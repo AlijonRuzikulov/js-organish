@@ -1,0 +1,3 @@
+# Cloudflare: kutubxona fayllari o'zgarmaydi — brauzer ularni bir hafta saqlab tursin
+/vendor/*
+  Cache-Control: public, max-age=604800
