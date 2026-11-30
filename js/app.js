@@ -313,6 +313,19 @@
 
   function registerFrame(frame, handler) { frames.set(frame, handler); }
 
+  // Natija oynasiga yangi hujjat yuklash. iframe.srcdoc ni o'zgartirish brauzer tarixiga yozuv qo'shadi —
+  // shunda "orqaga" tugmasi sahifadan chiqish o'rniga eski natijaga qaytib, kodni qayta ishga tushirardi.
+  // Shuning uchun har safar yangi iframe yaratamiz: uning birinchi yuklanishi tarixga yozilmaydi.
+  function loadFrame(frame, doc) {
+    const fresh = frame.cloneNode(false);
+    fresh.srcdoc = doc;
+    const handler = frames.get(frame);
+    frames.delete(frame);
+    if (handler) frames.set(fresh, handler);
+    frame.replaceWith(fresh);
+    return fresh;
+  }
+
   window.addEventListener("message", (e) => {
     if (!e.data || !e.data.__jso) return;
     for (const [frame, handler] of frames) {
@@ -741,7 +754,7 @@ ${react ? reactScripts() : ""}
   function run(manual) {
     const p = PROJECTS[state.index];
     if (!p) return;
-    el.preview.srcdoc = buildDoc({ ...state.code, storage: store.get("sandbox:" + p.id, {}) });
+    el.preview = loadFrame(el.preview, buildDoc({ ...state.code, storage: store.get("sandbox:" + p.id, {}) }));
     if (manual === true) {
       el.consoleBody.innerHTML = "";
       el.runBtn.classList.remove("pulse"); void el.runBtn.offsetWidth; el.runBtn.classList.add("pulse");
@@ -899,11 +912,11 @@ ${react ? reactScripts() : ""}
         if (r.error) {
           logs.innerHTML = "";
           logTo(logs, "error", r.error);
-          frame.srcdoc = "<!DOCTYPE html><body></body>";
+          frame = loadFrame(frame, "<!DOCTYPE html><body></body>");
           return;
         }
         if (react) frame.style.display = "";
-        frame.srcdoc = r.doc;
+        frame = loadFrame(frame, r.doc);
       });
     };
 
@@ -1087,11 +1100,11 @@ ${react ? reactScripts() : ""}
     if (r.error) {
       el.exConsole.innerHTML = "";
       logTo(el.exConsole, "error", r.error);
-      el.exPreview.srcdoc = "<!DOCTYPE html><body></body>";
+      el.exPreview = loadFrame(el.exPreview, "<!DOCTYPE html><body></body>");
       return;
     }
     if (waitReact) el.exConsole.innerHTML = `<div class="empty">Konsol: console.log natijalari shu yerda chiqadi</div>`;
-    el.exPreview.srcdoc = r.doc;
+    el.exPreview = loadFrame(el.exPreview, r.doc);
   }
 
   async function exCheck() {
@@ -1108,7 +1121,7 @@ ${react ? reactScripts() : ""}
       showCheck({ pass: false, fails: ["Kodda sintaksis xatosi bor — konsoldagi izohga qarang: " + r.error] });
       return;
     }
-    el.exPreview.srcdoc = r.doc;
+    el.exPreview = loadFrame(el.exPreview, r.doc);
     clearTimeout(checkTimer);
     checkTimer = setTimeout(() => {
       showCheck({ pass: false, fails: ["Tekshiruv tugamadi. Kodda xato yoki cheksiz sikl bo'lishi mumkin — konsolni tekshiring."] });
@@ -1226,7 +1239,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
-    makeDoc, logTo, registerFrame, handleKeys, followCaret, typeOverCloser,
+    makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

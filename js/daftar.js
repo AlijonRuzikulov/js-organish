@@ -51,7 +51,9 @@ console.log("Salom, dunyo!");
       <div class="console-body df-console" id="dfConsole"></div>
     </div>`;
 
-  const ta = $("#dfText"), lines = $("#dfLines"), out = $("#dfOut"), frame = $("#dfFrame"),
+  const ta = $("#dfText"), lines = $("#dfLines"), out = $("#dfOut");
+  let frame = $("#dfFrame");
+  const
     con = $("#dfConsole"), saved = $("#dfSaved");
 
   ta.value = store.get("daftar:code", START);
@@ -172,11 +174,11 @@ console.log("Salom, dunyo!");
     if (r.error) {
       con.innerHTML = "";
       logTo(con, "error", r.error);
-      frame.srcdoc = "<!DOCTYPE html><body></body>";
+      frame = api.loadFrame(frame, "<!DOCTYPE html><body></body>");
       return;
     }
     if (mode === "react") con.innerHTML = `<div class="empty">Konsol</div>`;
-    frame.srcdoc = r.doc;
+    frame = api.loadFrame(frame, r.doc);
     const btn = view.querySelector(".df-run");
     btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
   }
@@ -187,7 +189,7 @@ console.log("Salom, dunyo!");
     if (!b) return;
     if (b.dataset.mode) { mode = b.dataset.mode; applyMode(); ta.focus(); return; }
     switch (b.dataset.act) {
-      case "back": history.length > 1 ? history.back() : go(""); break;
+      case "back": location.hash = returnTo; break;
       case "smaller": size = Math.max(12, size - 2); applySize(); break;
       case "bigger": size = Math.min(28, size + 2); applySize(); break;
       case "copy":
@@ -214,6 +216,13 @@ console.log("Salom, dunyo!");
       out.classList.add("hidden");
       ta.focus();
     }
+  });
+
+  // ← tugmasi daftar qaysi sahifadan ochilgan bo'lsa, o'sha sahifaga qaytaradi
+  let returnTo = /^#\/daftar/.test(location.hash) ? "#/" : (location.hash || "#/");
+  window.addEventListener("hashchange", (e) => {
+    const oldHash = new URL(e.oldURL).hash;
+    if (/^#\/daftar/.test(location.hash) && !/^#\/daftar/.test(oldHash)) returnTo = oldHash || "#/";
   });
 
   api.addRoute(/^#\/daftar/, () => {
