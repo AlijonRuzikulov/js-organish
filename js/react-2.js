@@ -1,62 +1,62 @@
-// React darslari (2-qism)
+// React lessons (part 2)
 window.REACT_LESSONS = window.REACT_LESSONS || [];
 
 window.REACT_LESSONS.push(
   // ---------------------------------------------------------------- R4
   {
     id: "lists",
-    title: "Ro'yxatlar va key",
+    title: "Lists and keys",
     emoji: "📋",
     minutes: 9,
     project: "todo",
-    intro: "Chatdagi xabarlar, do'kondagi mahsulotlar, izohlar — bular massivdan chiziladi. React'da buning uchun JS darslaridagi tanish <code>map</code> metodi ishlatiladi.",
+    intro: "Chat messages, products in a shop, comments — all of these are drawn from an array. In React we use the familiar <code>map</code> method from the JS lessons.",
     sections: [
       {
-        h: "map bilan ro'yxat chizish",
-        html: "<p><code>map</code> massivning har bir elementidan JSX yasaydi. Har bir elementga noyob <b><code>key</code></b> berish shart — React u orqali qaysi element o'zgarganini biladi.</p>",
-        code: `const mevalar = ["🍎 Olma", "🍇 Uzum", "🍑 Shaftoli"];
+        h: "Drawing a list with map",
+        html: "<p><code>map</code> turns every element of the array into JSX. Every element must get a unique <b><code>key</code></b> — React uses it to know which element changed.</p>",
+        code: `const fruits = ["🍎 Apple", "🍇 Grape", "🍑 Peach"];
 
 function App() {
   return (
     <ul>
-      {mevalar.map((meva) => (
-        <li key={meva}>{meva}</li>
+      {fruits.map((fruit) => (
+        <li key={fruit}>{fruit}</li>
       ))}
     </ul>
   );
 }`
       },
       {
-        h: "key unutilsa nima bo'ladi?",
-        html: "<p>Ishga tushiring va konsolga qarang: React ogohlantirish beradi. Kalit sifatida odatda ma'lumotning <code>id</code> si ishlatiladi. Massiv indeksini (<code>index</code>) faqat ro'yxat hech qachon o'zgarmasa ishlating.</p>",
-        code: `const sonlar = [10, 20, 30];
+        h: "What happens if you forget the key?",
+        html: "<p>Run it and look at the console: React gives a warning. Usually the <code>id</code> of the data is used as the key. Use the array <code>index</code> only if the list never changes.</p>",
+        code: `const numbers = [10, 20, 30];
 
 function App() {
   return (
     <ul>
-      {sonlar.map((s) => <li>{s}</li>)}
+      {numbers.map((n) => <li>{n}</li>)}
     </ul>
   );
 }`
       },
       {
-        h: "Obyektlar massivi + filter",
-        html: "<p>Real ma'lumot — obyektlar. Avval <code>filter</code> bilan saralab, keyin <code>map</code> bilan chizish — juda ko'p uchraydigan usul.</p>",
-        code: `const talabalar = [
-  { id: 1, ism: "Ali", ball: 92 },
-  { id: 2, ism: "Zarina", ball: 74 },
-  { id: 3, ism: "Bobur", ball: 88 },
-  { id: 4, ism: "Laylo", ball: 55 }
+        h: "An array of objects + filter",
+        html: "<p>Real data is made of objects. First sort it out with <code>filter</code>, then draw it with <code>map</code> — a very common pattern.</p>",
+        code: `const students = [
+  { id: 1, name: "Ali", score: 92 },
+  { id: 2, name: "Zarina", score: 74 },
+  { id: 3, name: "Bobur", score: 88 },
+  { id: 4, name: "Laylo", score: 55 }
 ];
 
 function App() {
-  const alochilar = talabalar.filter((t) => t.ball >= 85);
+  const topStudents = students.filter((s) => s.score >= 85);
   return (
     <div>
-      <h3>🏆 A'lochilar ({alochilar.length} ta)</h3>
+      <h3>🏆 Top students ({topStudents.length})</h3>
       <ol>
-        {alochilar.map((t) => (
-          <li key={t.id}>{t.ism} — {t.ball} ball</li>
+        {topStudents.map((s) => (
+          <li key={s.id}>{s.name} — {s.score} points</li>
         ))}
       </ol>
     </div>
@@ -65,24 +65,24 @@ function App() {
       }
     ],
     real: {
-      title: "Telegram'dagi chat xabarlari",
-      html: "<p>Chat oynasi — xabarlar massivi. Har bir xabar obyekt: kim yozgan, matni, vaqti. <code>id</code> esa <code>key</code> bo'ladi. Yangi xabar kelganda React faqat <b>yangi</b> elementni qo'shadi, qolganlarini qayta chizmaydi:</p>",
-      code: `const xabarlar = [
-  { id: 101, men: false, matn: "Salom! Dars qachon?", vaqt: "09:12" },
-  { id: 102, men: true, matn: "Soat 10 da 🙂", vaqt: "09:13" },
-  { id: 103, men: false, matn: "Rahmat! 👍", vaqt: "09:13" }
+      title: "Chat messages in Telegram",
+      html: "<p>A chat window is an array of messages. Every message is an object: who wrote it, the text, the time. The <code>id</code> becomes the <code>key</code>. When a new message arrives, React adds only the <b>new</b> element and doesn't redraw the others:</p>",
+      code: `const messages = [
+  { id: 101, mine: false, text: "Hi! When is the lesson?", time: "09:12" },
+  { id: 102, mine: true, text: "At 10 🙂", time: "09:13" },
+  { id: 103, mine: false, text: "Thanks! 👍", time: "09:13" }
 ];
 
 function App() {
   return (
     <div style={{ fontFamily: "system-ui", display: "flex", flexDirection: "column", gap: 6, maxWidth: 280 }}>
-      {xabarlar.map((x) => (
-        <div key={x.id} style={{
-          alignSelf: x.men ? "flex-end" : "flex-start",
-          background: x.men ? "#dcf8c6" : "#f1f5f9",
+      {messages.map((m) => (
+        <div key={m.id} style={{
+          alignSelf: m.mine ? "flex-end" : "flex-start",
+          background: m.mine ? "#dcf8c6" : "#f1f5f9",
           padding: "6px 10px", borderRadius: 12
         }}>
-          {x.matn} <small style={{ color: "gray" }}>{x.vaqt}</small>
+          {m.text} <small style={{ color: "gray" }}>{m.time}</small>
         </div>
       ))}
     </div>
@@ -90,316 +90,316 @@ function App() {
 }`
     },
     exercise: {
-      task: "<p>Berilgan <code>mevalar</code> massivini <code>&lt;ul&gt;</code> ichida <code>&lt;li&gt;</code> elementlari ko'rinishida chizing. Har bir <code>li</code> ga <code>key</code> bering.</p>",
+      task: "<p>Draw the given <code>fruits</code> array inside a <code>&lt;ul&gt;</code> as <code>&lt;li&gt;</code> elements. Give every <code>li</code> a <code>key</code>.</p>",
       css: `body { font-family: system-ui; padding: 10px; }
 li { padding: 4px 0; }`,
-      starter: `const mevalar = ["Olma", "Anor", "Uzum"];
+      starter: `const fruits = ["Apple", "Pomegranate", "Grape"];
 
 function App() {
   return (
     <ul>
-      {/* mevalar.map(...) */}
+      {/* fruits.map(...) */}
     </ul>
   );
 }`,
-      hint: "<code>{mevalar.map((meva) =&gt; &lt;li key={meva}&gt;{meva}&lt;/li&gt;)}</code>",
-      solution: `const mevalar = ["Olma", "Anor", "Uzum"];
+      hint: "<code>{fruits.map((fruit) =&gt; &lt;li key={fruit}&gt;{fruit}&lt;/li&gt;)}</code>",
+      solution: `const fruits = ["Apple", "Pomegranate", "Grape"];
 
 function App() {
   return (
     <ul>
-      {mevalar.map((meva) => (
-        <li key={meva}>{meva}</li>
+      {fruits.map((fruit) => (
+        <li key={fruit}>{fruit}</li>
       ))}
     </ul>
   );
 }`,
       test: `await wait(80);
 const li = qa("#root li");
-assert(li.length === 3, "3 ta li bo'lishi kerak, hozir: " + li.length);
-assert([...li].map((x) => x.textContent.trim()).join() === "Olma,Anor,Uzum", "li matnlari: Olma, Anor, Uzum bo'lishi kerak");
-assert(/\\.map\\(/.test(code), "Ro'yxatni .map() bilan chizing (qo'lda yozmang)");
-assert(/key=/.test(code), "Har bir li ga key bering: <li key={meva}>");`
+assert(li.length === 3, "There should be 3 li elements, but there are: " + li.length);
+assert([...li].map((x) => x.textContent.trim()).join() === "Apple,Pomegranate,Grape", "The li texts should be: Apple, Pomegranate, Grape");
+assert(/\\.map\\(/.test(code), "Draw the list with .map() (don't type it by hand)");
+assert(/key=/.test(code), "Give every li a key: <li key={fruit}>");`
     }
   },
 
   // ---------------------------------------------------------------- R5
   {
     id: "conditional",
-    title: "Shartli ko'rsatish",
+    title: "Conditional rendering",
     emoji: "🔀",
     minutes: 8,
     project: "modal",
-    intro: "\"Yuklanmoqda...\", \"Savatcha bo'sh\", \"Kirish / Chiqish\" tugmasi — ekranda nima ko'rinishi shartga bog'liq bo'ladi. React'da buning uchun oddiy JS shartlari ishlatiladi.",
+    intro: "\"Loading...\", \"Your cart is empty\", a \"Log in / Log out\" button — what appears on the screen depends on a condition. In React we use ordinary JS conditions for this.",
     sections: [
       {
-        h: "Ternary: ? :",
-        html: "<p>Ikki variantdan birini ko'rsatish: <code>shart ? A : B</code>. JSX ichida <code>if</code> yozib bo'lmaydi, shuning uchun ternary eng ko'p ishlatiladi.</p>",
+        h: "The ternary: ? :",
+        html: "<p>To show one of two options: <code>condition ? A : B</code>. You can't write <code>if</code> inside JSX, so the ternary is used the most.</p>",
         code: `const { useState } = React;
 
 function App() {
-  const [kirgan, setKirgan] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
   return (
     <div>
-      <h3>{kirgan ? "Xush kelibsiz, Ali! 👋" : "Iltimos, tizimga kiring"}</h3>
-      <button onClick={() => setKirgan(!kirgan)}>
-        {kirgan ? "Chiqish" : "Kirish"}
+      <h3>{loggedIn ? "Welcome back, Ali! 👋" : "Please log in"}</h3>
+      <button onClick={() => setLoggedIn(!loggedIn)}>
+        {loggedIn ? "Log out" : "Log in"}
       </button>
     </div>
   );
 }`
       },
       {
-        h: "&& — faqat shart rost bo'lsa",
-        html: "<p>Agar \"yo'q\" holatida hech narsa ko'rsatish kerak bo'lmasa: <code>shart &amp;&amp; &lt;Element /&gt;</code>.</p><p>⚠️ Diqqat: <code>{0 &amp;&amp; ...}</code> ekranda <b>0</b> chiqaradi. Sonlar bilan <code>{soni &gt; 0 &amp;&amp; ...}</code> deb yozing.</p>",
+        h: "&& — only when the condition is true",
+        html: "<p>If nothing should appear in the \"no\" case: <code>condition &amp;&amp; &lt;Element /&gt;</code>.</p><p>⚠️ Careful: <code>{0 &amp;&amp; ...}</code> shows <b>0</b> on the screen. With numbers write <code>{count &gt; 0 &amp;&amp; ...}</code>.</p>",
         code: `const { useState } = React;
 
 function App() {
-  const [xabarlar, setXabarlar] = useState(3);
+  const [messages, setMessages] = useState(3);
 
   return (
     <div>
       <span style={{ fontSize: 28 }}>🔔</span>
-      {xabarlar > 0 && <b style={{ color: "crimson" }}> {xabarlar} ta yangi</b>}
+      {messages > 0 && <b style={{ color: "crimson" }}> {messages} new</b>}
       <br />
-      <button onClick={() => setXabarlar(0)}>Hammasini o'qidim</button>
+      <button onClick={() => setMessages(0)}>Mark all as read</button>
     </div>
   );
 }`
       },
       {
-        h: "if bilan erta qaytish",
-        html: "<p>Murakkab holatlarda <code>return</code> dan oldin oddiy <code>if</code> ishlatiladi.</p>",
-        code: `function Savatcha({ mahsulotlar }) {
-  if (mahsulotlar.length === 0) {
-    return <p>🛒 Savatcha bo'sh</p>;
+        h: "Returning early with if",
+        html: "<p>In more complex cases a regular <code>if</code> is used before <code>return</code>.</p>",
+        code: `function Cart({ products }) {
+  if (products.length === 0) {
+    return <p>🛒 Your cart is empty</p>;
   }
-  return <p>🛒 Savatchada {mahsulotlar.length} ta mahsulot</p>;
+  return <p>🛒 Your cart has {products.length} products</p>;
 }
 
 function App() {
   return (
     <div>
-      <Savatcha mahsulotlar={[]} />
-      <Savatcha mahsulotlar={["Non", "Sut"]} />
+      <Cart products={[]} />
+      <Cart products={["Bread", "Milk"]} />
     </div>
   );
 }`
       }
     ],
     real: {
-      title: "Ma'lumot yuklanayotganda \"Loading\"",
-      html: "<p>Deyarli har bir ilovada ma'lumot serverdan kelguncha \"Yuklanmoqda...\" ko'rsatiladi, keyin esa ma'lumot. Bu — shartli ko'rsatish (keyingi darslardagi <code>useEffect</code> bilan birga):</p>",
+      title: "\"Loading\" while the data arrives",
+      html: "<p>Almost every app shows \"Loading...\" until the data comes from the server, and then the data. That is conditional rendering (together with <code>useEffect</code> from a later lesson):</p>",
       code: `const { useState } = React;
 
 function App() {
-  const [holat, setHolat] = useState("bosh"); // bosh | yuklanmoqda | tayyor
+  const [status, setStatus] = useState("idle"); // idle | loading | ready
 
-  function yukla() {
-    setHolat("yuklanmoqda");
-    setTimeout(() => setHolat("tayyor"), 1500); // server javobini taqlid qilamiz
+  function load() {
+    setStatus("loading");
+    setTimeout(() => setStatus("ready"), 1500); // pretend to wait for the server
   }
 
   return (
     <div style={{ fontFamily: "system-ui" }}>
-      {holat === "bosh" && <button onClick={yukla}>Mahsulotlarni yuklash</button>}
-      {holat === "yuklanmoqda" && <p>⏳ Yuklanmoqda...</p>}
-      {holat === "tayyor" && <p>✅ 24 ta mahsulot topildi</p>}
+      {status === "idle" && <button onClick={load}>Load products</button>}
+      {status === "loading" && <p>⏳ Loading...</p>}
+      {status === "ready" && <p>✅ 24 products found</p>}
     </div>
   );
 }`
     },
     exercise: {
-      task: "<ol><li><code>ochiq</code> state'i yarating (boshida <code>false</code>).</li><li><code>id=\"btn\"</code> tugmasi bosilganda <code>ochiq</code> qiymati teskarisiga almashsin.</li><li><code>ochiq</code> rost bo'lsagina <code>&lt;p id=\"matn\"&gt;Salom! 👋&lt;/p&gt;</code> ko'rinsin.</li><li>Tugma matni: yopiq bo'lsa <code>Ko'rsatish</code>, ochiq bo'lsa <code>Yashirish</code>.</li></ol>",
+      task: "<ol><li>Create an <code>open</code> state (<code>false</code> at the start).</li><li>When the <code>id=\"btn\"</code> button is clicked, flip the value of <code>open</code>.</li><li>Show <code>&lt;p id=\"text\"&gt;Hello! 👋&lt;/p&gt;</code> only when <code>open</code> is true.</li><li>Button text: <code>Show</code> when closed, <code>Hide</code> when open.</li></ol>",
       css: `body { font-family: system-ui; padding: 10px; }
 button { padding: 8px 14px; border-radius: 10px; border: 1px solid #ccc; font-size: 15px; cursor: pointer; }`,
       starter: `const { useState } = React;
 
 function App() {
-  // ochiq state'i
+  // the open state
 
   return (
     <div>
-      <button id="btn">Ko'rsatish</button>
-      {/* shart bilan p */}
+      <button id="btn">Show</button>
+      {/* the p with a condition */}
     </div>
   );
 }`,
-      hint: "<code>const [ochiq, setOchiq] = useState(false);</code>, <code>onClick={() =&gt; setOchiq(!ochiq)}</code>, <code>{ochiq &amp;&amp; &lt;p id=\"matn\"&gt;Salom! 👋&lt;/p&gt;}</code>, tugma matni: <code>{ochiq ? \"Yashirish\" : \"Ko'rsatish\"}</code>",
+      hint: "<code>const [open, setOpen] = useState(false);</code>, <code>onClick={() =&gt; setOpen(!open)}</code>, <code>{open &amp;&amp; &lt;p id=\"text\"&gt;Hello! 👋&lt;/p&gt;}</code>, button text: <code>{open ? \"Hide\" : \"Show\"}</code>",
       solution: `const { useState } = React;
 
 function App() {
-  const [ochiq, setOchiq] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <div>
-      <button id="btn" onClick={() => setOchiq(!ochiq)}>
-        {ochiq ? "Yashirish" : "Ko'rsatish"}
+      <button id="btn" onClick={() => setOpen(!open)}>
+        {open ? "Hide" : "Show"}
       </button>
-      {ochiq && <p id="matn">Salom! 👋</p>}
+      {open && <p id="text">Hello! 👋</p>}
     </div>
   );
 }`,
       test: `await wait(80);
 const btn = q("#btn");
-assert(btn, "#btn tugmasi topilmadi");
-assert(!q("#matn"), "Boshida #matn ko'rinmasligi kerak");
-assert(btn.textContent.trim() === "Ko'rsatish", "Boshida tugma matni \\"Ko'rsatish\\" bo'lishi kerak");
+assert(btn, "The #btn button was not found");
+assert(!q("#text"), "#text must not be visible at the start");
+assert(btn.textContent.trim() === "Show", "At the start the button text should be \\"Show\\"");
 btn.click(); await wait(60);
-assert(q("#matn") && q("#matn").textContent.includes("Salom!"), "Bosilgandan keyin #matn (Salom! 👋) ko'rinishi kerak");
-assert(btn.textContent.trim() === "Yashirish", "Ochiq holatda tugma matni \\"Yashirish\\" bo'lishi kerak");
+assert(q("#text") && q("#text").textContent.includes("Hello!"), "After the click #text (Hello! 👋) should be visible");
+assert(btn.textContent.trim() === "Hide", "When open, the button text should be \\"Hide\\"");
 btn.click(); await wait(60);
-assert(!q("#matn"), "Yana bosilganda #matn yashirinishi kerak");`
+assert(!q("#text"), "After another click #text should be hidden");`
     }
   },
 
   // ---------------------------------------------------------------- R6
   {
     id: "forms",
-    title: "Formalar va input",
+    title: "Forms and inputs",
     emoji: "📝",
     minutes: 10,
     project: null,
-    intro: "Qidiruv maydoni, ro'yxatdan o'tish formasi, izoh yozish — foydalanuvchi kiritgan ma'lumot React'da <b>state</b>'da saqlanadi. Bunday input <b>\"boshqariladigan\"</b> (controlled) deyiladi.",
+    intro: "A search box, a sign-up form, writing a comment — in React the data the user types is stored in <b>state</b>. Such an input is called <b>\"controlled\"</b>.",
     sections: [
       {
-        h: "Controlled input: value + onChange",
-        html: "<p>Input qiymati state'dan olinadi (<code>value</code>), har bir harf yozilganda esa state yangilanadi (<code>onChange</code>). Yozilgan matn <code>e.target.value</code> da bo'ladi.</p>",
+        h: "A controlled input: value + onChange",
+        html: "<p>The input's value comes from state (<code>value</code>), and every typed character updates the state (<code>onChange</code>). The typed text is in <code>e.target.value</code>.</p>",
         code: `const { useState } = React;
 
 function App() {
-  const [ism, setIsm] = useState("");
+  const [name, setName] = useState("");
 
   return (
     <div>
       <input
-        value={ism}
-        onChange={(e) => setIsm(e.target.value)}
-        placeholder="Ismingiz..."
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Your name..."
       />
-      <h2>Salom, {ism || "mehmon"}!</h2>
-      <p>{ism.length} ta harf</p>
+      <h2>Hello, {name || "guest"}!</h2>
+      <p>{name.length} letters</p>
     </div>
   );
 }`
       },
       {
-        h: "onSubmit va tekshiruv (validatsiya)",
-        html: "<p>Forma yuborilganda <code>e.preventDefault()</code> — sahifa qayta yuklanmasin. Xato xabari ham state'da turadi.</p>",
+        h: "onSubmit and validation",
+        html: "<p>When the form is submitted, call <code>e.preventDefault()</code> so the page doesn't reload. The error message lives in state too.</p>",
         code: `const { useState } = React;
 
 function App() {
   const [email, setEmail] = useState("");
-  const [xato, setXato] = useState("");
-  const [yuborildi, setYuborildi] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
 
-  function yubor(e) {
+  function submit(e) {
     e.preventDefault();
     if (!email.includes("@")) {
-      setXato("Email noto'g'ri ❌");
+      setError("Invalid email ❌");
       return;
     }
-    setXato("");
-    setYuborildi(true);
+    setError("");
+    setSent(true);
   }
 
-  if (yuborildi) return <h3>✅ Rahmat! {email} ga xat yubordik.</h3>;
+  if (sent) return <h3>✅ Thank you! We sent a letter to {email}.</h3>;
 
   return (
-    <form onSubmit={yubor}>
+    <form onSubmit={submit}>
       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-      <button>Obuna bo'lish</button>
-      {xato && <p style={{ color: "crimson" }}>{xato}</p>}
+      <button>Subscribe</button>
+      {error && <p style={{ color: "crimson" }}>{error}</p>}
     </form>
   );
 }`
       },
       {
-        h: "Checkbox va select",
-        html: "<p>Checkbox uchun <code>checked</code> va <code>e.target.checked</code>, select uchun xuddi input kabi <code>value</code>.</p>",
+        h: "Checkbox and select",
+        html: "<p>For a checkbox use <code>checked</code> and <code>e.target.checked</code>; a select works just like an input, with <code>value</code>.</p>",
         code: `const { useState } = React;
 
 function App() {
-  const [shahar, setShahar] = useState("Toshkent");
-  const [rozi, setRozi] = useState(false);
+  const [city, setCity] = useState("Tashkent");
+  const [agree, setAgree] = useState(false);
 
   return (
     <div>
-      <select value={shahar} onChange={(e) => setShahar(e.target.value)}>
-        <option>Toshkent</option>
-        <option>Samarqand</option>
-        <option>Buxoro</option>
+      <select value={city} onChange={(e) => setCity(e.target.value)}>
+        <option>Tashkent</option>
+        <option>Samarkand</option>
+        <option>Bukhara</option>
       </select>
       <label>
-        <input type="checkbox" checked={rozi} onChange={(e) => setRozi(e.target.checked)} />
-        Shartlarga roziman
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        I agree to the terms
       </label>
-      <p>{shahar} · {rozi ? "✅ rozi" : "❌ rozi emas"}</p>
+      <p>{city} · {agree ? "✅ agreed" : "❌ not agreed"}</p>
     </div>
   );
 }`
       }
     ],
     real: {
-      title: "Jonli qidiruv (har bir harfda filtr)",
-      html: "<p>Do'kon yoki kontaktlar ro'yxatidagi qidiruv: input — state, ro'yxat esa shu state bo'yicha <code>filter</code> qilinib chiziladi. Hammasi bor-yo'g'i bir necha qator:</p>",
+      title: "Live search (filtering on every letter)",
+      html: "<p>Search in a shop or a contact list: the input is state, and the list is filtered by that state and drawn. All of it in just a few lines:</p>",
       code: `const { useState } = React;
 
-const kontaktlar = ["Aziz", "Akmal", "Bekzod", "Dilnoza", "Madina", "Sardor", "Zarina"];
+const contacts = ["Aziz", "Akmal", "Bekzod", "Dilnoza", "Madina", "Sardor", "Zarina"];
 
 function App() {
   const [q, setQ] = useState("");
-  const natija = kontaktlar.filter((k) => k.toLowerCase().includes(q.toLowerCase()));
+  const found = contacts.filter((c) => c.toLowerCase().includes(q.toLowerCase()));
 
   return (
     <div style={{ fontFamily: "system-ui" }}>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔎 Qidirish..." />
-      <p>{natija.length} ta topildi</p>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔎 Search..." />
+      <p>{found.length} found</p>
       <ul>
-        {natija.map((k) => <li key={k}>{k}</li>)}
+        {found.map((c) => <li key={c}>{c}</li>)}
       </ul>
     </div>
   );
 }`
     },
     exercise: {
-      task: "<ol><li><code>ism</code> state'i yarating (boshida <code>\"\"</code>).</li><li><code>&lt;input id=\"ism\"&gt;</code> ni shu state bilan bog'lang (<code>value</code> va <code>onChange</code>).</li><li><code>&lt;h2&gt;</code> da <code>Salom, {ism}!</code> ko'rinsin.</li></ol>",
+      task: "<ol><li>Create a <code>name</code> state (<code>\"\"</code> at the start).</li><li>Connect <code>&lt;input id=\"name\"&gt;</code> to that state (<code>value</code> and <code>onChange</code>).</li><li>Show <code>Hello, {name}!</code> in the <code>&lt;h2&gt;</code>.</li></ol>",
       css: `body { font-family: system-ui; padding: 10px; }
 input { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #ccc; }`,
       starter: `const { useState } = React;
 
 function App() {
-  // ism state'i
+  // the name state
 
   return (
     <div>
-      <input id="ism" placeholder="Ismingiz..." />
-      <h2>Salom, !</h2>
+      <input id="name" placeholder="Your name..." />
+      <h2>Hello, !</h2>
     </div>
   );
 }`,
-      hint: "<code>const [ism, setIsm] = useState(\"\");</code>, <code>&lt;input id=\"ism\" value={ism} onChange={(e) =&gt; setIsm(e.target.value)} /&gt;</code>, <code>&lt;h2&gt;Salom, {ism}!&lt;/h2&gt;</code>",
+      hint: "<code>const [name, setName] = useState(\"\");</code>, <code>&lt;input id=\"name\" value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;</code>, <code>&lt;h2&gt;Hello, {name}!&lt;/h2&gt;</code>",
       solution: `const { useState } = React;
 
 function App() {
-  const [ism, setIsm] = useState("");
+  const [name, setName] = useState("");
 
   return (
     <div>
-      <input id="ism" value={ism} onChange={(e) => setIsm(e.target.value)} placeholder="Ismingiz..." />
-      <h2>Salom, {ism}!</h2>
+      <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name..." />
+      <h2>Hello, {name}!</h2>
     </div>
   );
 }`,
       test: `await wait(80);
-const inp = q("#ism"), h = q("#root h2");
-assert(inp && h, "input#ism va h2 topilmadi");
+const inp = q("#name"), h = q("#root h2");
+assert(inp && h, "input#name and h2 were not found");
 typeInto(inp, "Ali"); await wait(60);
-assert(h.textContent.trim() === "Salom, Ali!", "\\"Ali\\" yozilganda h2: \\"Salom, Ali!\\" bo'lishi kerak, hozir: \\"" + h.textContent + "\\"");
+assert(h.textContent.trim() === "Hello, Ali!", "After typing \\"Ali\\" the h2 should be \\"Hello, Ali!\\", but it is: \\"" + h.textContent + "\\"");
 typeInto(inp, "Madina"); await wait(60);
-assert(h.textContent.trim() === "Salom, Madina!", "h2 yozilgan ismga qarab yangilanishi kerak");
-assert(/onChange/.test(code) && /value=/.test(code), "Input value va onChange bilan boshqarilishi kerak");`
+assert(h.textContent.trim() === "Hello, Madina!", "The h2 should update with the typed name");
+assert(/onChange/.test(code) && /value=/.test(code), "The input must be controlled with value and onChange");`
     }
   }
 );

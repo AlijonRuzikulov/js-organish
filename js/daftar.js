@@ -10,12 +10,12 @@
   const view = $("#daftarView");
   if (!view) return;
 
-  const START = `// 📝 Kod daftari — bu yerda erkin yozing va mashq qiling.
-// Ctrl + Enter — ishga tushirish. Yozganlaringiz avtomatik saqlanadi.
-// Yozganda takliflar chiqadi: ↑↓ — tanlash, Enter / Tab — qo'yish, Ctrl + Space — ro'yxatni ochish.
-// ➕ Yangi — yangi daftar ochish, 📚 — barcha daftarlaringiz.
+  const START = `// 📝 Code notebook — write freely and practice here.
+// Ctrl + Enter — run. Everything you type is saved automatically.
+// Suggestions appear while you type: ↑↓ — choose, Enter / Tab — insert, Ctrl + Space — open the list.
+// ➕ New — create a new notebook, 📚 — all your notebooks.
 
-console.log("Salom, dunyo!");
+console.log("Hello, world!");
 `;
 
   // =====================================================================
@@ -26,7 +26,7 @@ console.log("Salom, dunyo!");
   let notes = store.get("daftar:notes", null);
   if (!Array.isArray(notes) || !notes.length) {
     // eski (bitta daftarli) versiyadan ko'chirish
-    notes = [{ id: uid(), title: "Daftar 1", code: store.get("daftar:code", START), mode: store.get("daftar:mode", "js"), updated: Date.now() }];
+    notes = [{ id: uid(), title: "Notebook 1", code: store.get("daftar:code", START), mode: store.get("daftar:mode", "js"), updated: Date.now() }];
   }
   let currentId = store.get("daftar:current", notes[0].id);
   if (!notes.some((n) => n.id === currentId)) currentId = notes[0].id;
@@ -39,46 +39,46 @@ console.log("Salom, dunyo!");
 
   view.innerHTML = `
     <div class="df-bar">
-      <button class="df-btn" data-act="back" title="Orqaga">←</button>
-      <button class="df-btn df-list-btn" data-act="list" title="Daftarlarim">📚 <span id="dfCount">1</span></button>
-      <input class="df-name" id="dfName" maxlength="40" spellcheck="false" autocomplete="off" title="Daftar nomini o'zgartirish uchun bosing">
+      <button class="df-btn" data-act="back" title="Back">←</button>
+      <button class="df-btn df-list-btn" data-act="list" title="My notebooks">📚 <span id="dfCount">1</span></button>
+      <input class="df-name" id="dfName" maxlength="40" spellcheck="false" autocomplete="off" title="Click to rename the notebook">
       <div class="df-mode" role="tablist">
         <button data-mode="js">JS</button>
         <button data-mode="react">⚛️ React</button>
       </div>
-      <span class="df-saved" id="dfSaved">✓ saqlandi</span>
+      <span class="df-saved" id="dfSaved">✓ saved</span>
       <span class="df-space"></span>
-      <button class="df-btn df-new" data-act="new" title="Yangi daftar">➕ <span>Yangi</span></button>
-      <button class="df-btn" data-act="smaller" title="Shriftni kichraytirish">A−</button>
-      <button class="df-btn" data-act="bigger" title="Shriftni kattalashtirish">A+</button>
-      <button class="df-btn" data-act="copy" title="Hammasini nusxalash">📋</button>
-      <button class="df-btn" data-act="clear" title="Shu daftardagi kodni tozalash">🧹</button>
-      <button class="df-btn df-run" data-act="run" title="Ctrl + Enter">▶ <span>Ishga tushirish</span></button>
+      <button class="df-btn df-new" data-act="new" title="New notebook">➕ <span>New</span></button>
+      <button class="df-btn" data-act="smaller" title="Smaller font">A−</button>
+      <button class="df-btn" data-act="bigger" title="Bigger font">A+</button>
+      <button class="df-btn" data-act="copy" title="Copy everything">📋</button>
+      <button class="df-btn" data-act="clear" title="Clear the code in this notebook">🧹</button>
+      <button class="df-btn df-run" data-act="run" title="Ctrl + Enter">▶ <span>Run</span></button>
     </div>
     <div class="df-editor">
       <pre class="df-lines" id="dfLines">1</pre>
       <textarea id="dfText" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
-        placeholder="Kod yozishni boshlang..."></textarea>
+        placeholder="Start writing code..."></textarea>
     </div>
     <div class="df-out hidden" id="dfOut">
       <div class="df-out-head">
-        <span id="dfOutTitle">Konsol</span>
+        <span id="dfOutTitle">Console</span>
         <span class="df-space"></span>
-        <button class="df-btn" data-act="clear-out">Tozalash</button>
-        <button class="df-btn" data-act="close-out" title="Yopish (Esc)">✕</button>
+        <button class="df-btn" data-act="clear-out">Clear</button>
+        <button class="df-btn" data-act="close-out" title="Close (Esc)">✕</button>
       </div>
-      <iframe id="dfFrame" title="Natija" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+      <iframe id="dfFrame" title="Result" sandbox="allow-scripts allow-modals allow-forms"></iframe>
       <div class="console-body df-console" id="dfConsole"></div>
     </div>
     <div class="df-dim hidden" id="dfDim"></div>
-    <aside class="df-drawer hidden" id="dfDrawer" aria-label="Daftarlarim">
+    <aside class="df-drawer hidden" id="dfDrawer" aria-label="My notebooks">
       <div class="df-drawer-head">
-        <b>📚 Daftarlarim</b>
+        <b>📚 My notebooks</b>
         <span class="df-space"></span>
-        <button class="df-btn" data-act="close-list" title="Yopish (Esc)">✕</button>
+        <button class="df-btn" data-act="close-list" title="Close (Esc)">✕</button>
       </div>
-      <button class="df-btn df-run df-new-big" data-act="new">➕ Yangi daftar</button>
-      <input class="df-search" id="dfSearch" placeholder="🔎 Qidirish..." spellcheck="false" autocomplete="off">
+      <button class="df-btn df-run df-new-big" data-act="new">➕ New notebook</button>
+      <input class="df-search" id="dfSearch" placeholder="🔎 Search..." spellcheck="false" autocomplete="off">
       <ul class="df-list" id="dfList"></ul>
     </aside>`;
 
@@ -101,7 +101,7 @@ console.log("Salom, dunyo!");
   function applyMode() {
     view.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
     view.classList.toggle("react-mode", mode === "react");
-    $("#dfOutTitle").textContent = mode === "react" ? "Natija va konsol" : "Konsol";
+    $("#dfOutTitle").textContent = mode === "react" ? "Result and console" : "Console";
     const n = cur();
     if (n && n.mode !== mode) { n.mode = mode; saveNotes(); renderList(); }
   }
@@ -120,7 +120,7 @@ console.log("Salom, dunyo!");
     updateLines();
     out.classList.add("hidden");
     con.innerHTML = "";
-    saved.textContent = "✓ saqlandi";
+    saved.textContent = "✓ saved";
     saveNotes();
     renderList();
     if (mode === "react") api.preloadReact();
@@ -128,8 +128,8 @@ console.log("Salom, dunyo!");
 
   function nextTitle() {
     let max = 0;
-    notes.forEach((n) => { const m = /^Daftar (\d+)$/.exec(n.title); if (m) max = Math.max(max, Number(m[1])); });
-    return "Daftar " + (max + 1);
+    notes.forEach((n) => { const m = /^(?:Notebook|Daftar) (\d+)$/.exec(n.title); if (m) max = Math.max(max, Number(m[1])); });
+    return "Notebook " + (max + 1);
   }
 
   function createNote() {
@@ -138,19 +138,19 @@ console.log("Salom, dunyo!");
     notes.unshift(n);
     openNote(n.id);
     closeDrawer();
-    toast(`➕ "${n.title}" yaratildi`);
+    toast(`➕ "${n.title}" created`);
     setTimeout(() => ta.focus(), 30);
   }
 
   function deleteNote(id) {
     const n = notes.find((x) => x.id === id);
     if (!n) return;
-    if (n.code.trim() && !confirm(`"${n.title}" o'chirilsinmi? Ichidagi kod butunlay yo'qoladi.`)) return;
+    if (n.code.trim() && !confirm(`Delete "${n.title}"? The code inside will be lost forever.`)) return;
     notes = notes.filter((x) => x.id !== id);
-    if (!notes.length) notes.push({ id: uid(), title: "Daftar 1", code: "", mode: "js", updated: Date.now() });
+    if (!notes.length) notes.push({ id: uid(), title: "Notebook 1", code: "", mode: "js", updated: Date.now() });
     if (id === currentId) openNote(sorted()[0].id);
     else { saveNotes(); renderList(); }
-    toast("🗑 Daftar o'chirildi");
+    toast("🗑 Notebook deleted");
   }
 
   // ---------- Ro'yxat (alohida panel) ----------
@@ -161,13 +161,13 @@ console.log("Salom, dunyo!");
     const dayStart = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
     const diff = Math.round((dayStart(now) - dayStart(d)) / 86400000);
     const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
-    if (diff === 0) return "bugun " + hm;
-    if (diff === 1) return "kecha " + hm;
+    if (diff === 0) return "today " + hm;
+    if (diff === 1) return "yesterday " + hm;
     return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear();
   }
   function preview(code) {
     const line = (code || "").split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("//"));
-    return line ? (line.length > 52 ? line.slice(0, 50) + "…" : line) : "(bo'sh)";
+    return line ? (line.length > 52 ? line.slice(0, 50) + "…" : line) : "(empty)";
   }
 
   function renderList() {
@@ -183,7 +183,7 @@ console.log("Salom, dunyo!");
           <code class="df-item-prev"></code>
           <small>${when(n.updated)}</small>
         </div>
-        <button class="df-btn df-del" title="O'chirish">🗑</button>`;
+        <button class="df-btn df-del" title="Delete">🗑</button>`;
       li.querySelector(".df-item-title").textContent = n.title;
       li.querySelector(".df-item-prev").textContent = preview(n.code);
       li.addEventListener("click", (e) => {
@@ -194,7 +194,7 @@ console.log("Salom, dunyo!");
       });
       list.appendChild(li);
     });
-    if (!items.length) list.innerHTML = `<li class="df-empty">Hech narsa topilmadi 🤷</li>`;
+    if (!items.length) list.innerHTML = `<li class="df-empty">Nothing found 🤷</li>`;
   }
 
   function openDrawer() {
@@ -232,7 +232,7 @@ console.log("Salom, dunyo!");
   });
   nameInput.addEventListener("blur", () => {
     const n = cur();
-    if (!n.title.trim()) { n.title = "Nomsiz daftar"; nameInput.value = n.title; }
+    if (!n.title.trim()) { n.title = "Untitled notebook"; nameInput.value = n.title; }
     saveNotes();
     renderList();
   });
@@ -259,7 +259,7 @@ console.log("Salom, dunyo!");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       flushSave();
-      saved.textContent = "✓ saqlandi";
+      saved.textContent = "✓ saved";
     }, 400);
   });
   ta.addEventListener("scroll", () => { lines.scrollTop = ta.scrollTop; });
@@ -315,8 +315,8 @@ console.log("Salom, dunyo!");
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
       flushSave();
-      saved.textContent = "✓ saqlandi";
-      toast("💾 Saqlandi");
+      saved.textContent = "✓ saved";
+      toast("💾 Saved");
       return;
     }
     if (e.key === "Tab" && !e.shiftKey) {
@@ -334,7 +334,7 @@ console.log("Salom, dunyo!");
     if (d.type === "esc") { out.classList.add("hidden"); ta.focus(); return; }
     if (d.type === "noview") {
       frame.classList.add("empty");
-      logTo(con, "info", "ℹ️ Ekranga chiqarish uchun komponent topilmadi. Masalan: function App() { return <h1>Salom</h1>; }");
+      logTo(con, "info", "ℹ️ No component was found to render. For example: function App() { return <h1>Hello</h1>; }");
       return;
     }
     if (d.type === "log" || d.type === "info" || d.type === "warn" || d.type === "error") {
@@ -352,12 +352,12 @@ console.log("Salom, dunyo!");
     if (mode === "js" && looksReact(ta.value)) {
       mode = "react";
       applyMode();
-      toast("⚛️ Kodda JSX bor — React rejimiga o'tkazildi");
+      toast("⚛️ The code contains JSX — switched to React mode");
     }
     const my = ++ticket;
     out.classList.remove("hidden");
     frame.classList.remove("empty");
-    con.innerHTML = `<div class="empty">${mode === "react" && !api.reactReady() ? "⏳ React yuklanmoqda..." : "Ishga tushirildi — console.log natijalari shu yerda chiqadi"}</div>`;
+    con.innerHTML = `<div class="empty">${mode === "react" && !api.reactReady() ? "⏳ Loading React..." : "Running — console.log output appears here"}</div>`;
     const r = await makeDoc({ code: ta.value, react: mode === "react" });
     if (my !== ticket) return;
     if (r.error) {
@@ -366,7 +366,7 @@ console.log("Salom, dunyo!");
       frame = api.loadFrame(frame, "<!DOCTYPE html><body></body>");
       return;
     }
-    if (mode === "react") con.innerHTML = `<div class="empty">Konsol</div>`;
+    if (mode === "react") con.innerHTML = `<div class="empty">Console</div>`;
     frame = api.loadFrame(frame, r.doc);
     const btn = view.querySelector(".df-run");
     btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
@@ -384,10 +384,10 @@ console.log("Salom, dunyo!");
       case "smaller": size = Math.max(12, size - 2); applySize(); break;
       case "bigger": size = Math.min(28, size + 2); applySize(); break;
       case "copy":
-        try { navigator.clipboard.writeText(ta.value); toast("📋 Nusxalandi"); } catch (err) { /* e'tiborsiz */ }
+        try { navigator.clipboard.writeText(ta.value); toast("📋 Copied"); } catch (err) { /* ignore */ }
         break;
       case "clear":
-        if (!ta.value || confirm("Shu daftardagi hamma kod o'chiriladi. Davom etamizmi?")) {
+        if (!ta.value || confirm("All the code in this notebook will be deleted. Continue?")) {
           ta.value = "";
           ta.dispatchEvent(new Event("input"));
           ta.focus();
@@ -420,7 +420,7 @@ console.log("Salom, dunyo!");
     showView("daftar");
     // React'ni orqa fonda oldindan yuklaymiz (JS rejimida biroz kechiktirib)
     setTimeout(api.preloadReact, mode === "react" || looksReact(ta.value) ? 0 : 1500);
-    document.title = "Kod daftari — JS Organish";
+    document.title = "Code notebook — JS Organish";
     updateLines();
     setTimeout(() => ta.focus(), 50);
   });
@@ -431,7 +431,7 @@ console.log("Salom, dunyo!");
     if (!ul) return;
     const li = document.createElement("li");
     li.className = "project-item";
-    li.innerHTML = `<span class="num">📝</span><span class="name">Kod daftari</span><span class="side-meta">${notes.length} ta daftar</span>`;
+    li.innerHTML = `<span class="num">📝</span><span class="name">Code notebook</span><span class="side-meta">${notes.length} ${notes.length === 1 ? "notebook" : "notebooks"}</span>`;
     li.addEventListener("click", () => go("daftar"));
     ul.appendChild(li);
   });

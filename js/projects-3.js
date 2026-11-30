@@ -1,29 +1,29 @@
-// Loyihalar ro'yxati (3-qism).
+// Projects (part 3).
 window.PROJECTS = window.PROJECTS || [];
 
 window.PROJECTS.push(
   // ---------------------------------------------------------------- 8
   {
     id: "slider",
-    title: "Rasm slayderi",
+    title: "Image slider",
     emoji: "🖼️",
     level: 2,
-    desc: "Slaydlar chapga-o'ngga silliq suriladi, nuqtalar orqali kerakli slaydga o'tish mumkin va har 4 soniyada avtomatik almashadi.",
+    desc: "Slides move smoothly left and right, the dots take you to any slide, and they change automatically every 4 seconds.",
     tasks: [
-      "<code>index</code> o'zgaruvchisi bilan joriy slaydni saqlang.",
-      "<code>track.style.transform = translateX(-index * 100%)</code> orqali suring.",
-      "Oxirgi slayddan keyin birinchisiga qayting (<code>%</code> operatori).",
-      "Har slayd uchun nuqta (dot) yarating va faolini belgilang.",
-      "<code>setInterval</code> bilan avtomatik o'tishni qo'shing, sichqoncha ustida turganda to'xtasin."
+      "Keep the current slide in the <code>index</code> variable.",
+      "Move the track with <code>track.style.transform = translateX(-index * 100%)</code>.",
+      "After the last slide go back to the first one (the <code>%</code> operator).",
+      "Create a dot for every slide and mark the active one.",
+      "Add automatic sliding with <code>setInterval</code>, and pause it while the mouse is over the slider."
     ],
-    concepts: ["transform: translateX", "% (qoldiq)", "setInterval / clearInterval", "mouseenter"],
+    concepts: ["transform: translateX", "% (remainder)", "setInterval / clearInterval", "mouseenter"],
     starter: {
       html: `<div class="slider" id="slider">
   <div class="track" id="track">
-    <div class="slide" style="--c1:#f97316;--c2:#ec4899">🌅<h2>Tong</h2></div>
-    <div class="slide" style="--c1:#0ea5e9;--c2:#22d3ee">🌊<h2>Dengiz</h2></div>
-    <div class="slide" style="--c1:#22c55e;--c2:#84cc16">🌲<h2>O'rmon</h2></div>
-    <div class="slide" style="--c1:#6366f1;--c2:#a855f7">🌌<h2>Tun</h2></div>
+    <div class="slide" style="--c1:#f97316;--c2:#ec4899">🌅<h2>Morning</h2></div>
+    <div class="slide" style="--c1:#0ea5e9;--c2:#22d3ee">🌊<h2>Sea</h2></div>
+    <div class="slide" style="--c1:#22c55e;--c2:#84cc16">🌲<h2>Forest</h2></div>
+    <div class="slide" style="--c1:#6366f1;--c2:#a855f7">🌌<h2>Night</h2></div>
   </div>
   <button class="arrow prev" id="prev">‹</button>
   <button class="arrow next" id="next">›</button>
@@ -49,13 +49,13 @@ const slides = track.children;
 let index = 0;
 
 function goTo(i) {
-  // TODO: index ni chegaralang (manfiy bo'lsa oxiriga o'tsin)
+  // TODO: keep index in range (if it is negative, go to the last slide)
   index = i;
   track.style.transform = \`translateX(-\${index * 100}%)\`;
 }
 
 document.querySelector("#next").addEventListener("click", () => goTo(index + 1));
-// TODO: prev tugmasi, nuqtalar va avtomatik o'tish`
+// TODO: the prev button, the dots and automatic sliding`
     },
     solution: {
       js: `const slider = document.querySelector("#slider");
@@ -65,7 +65,7 @@ const count = track.children.length;
 let index = 0;
 let timer = null;
 
-// Nuqtalarni yaratamiz
+// Create the dots
 const dots = Array.from({ length: count }, (_, i) => {
   const d = document.createElement("span");
   d.className = "dot";
@@ -75,7 +75,7 @@ const dots = Array.from({ length: count }, (_, i) => {
 });
 
 function goTo(i) {
-  index = (i + count) % count; // -1 → oxirgi, count → 0
+  index = (i + count) % count; // -1 → the last one, count → 0
   track.style.transform = \`translateX(-\${index * 100}%)\`;
   dots.forEach((d, n) => d.classList.toggle("active", n === index));
 }
@@ -88,7 +88,7 @@ const stop = () => clearInterval(timer);
 slider.addEventListener("mouseenter", stop);
 slider.addEventListener("mouseleave", play);
 
-// Klaviatura strelkalari
+// Keyboard arrows
 document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") goTo(index + 1);
   if (e.key === "ArrowLeft") goTo(index - 1);
@@ -102,22 +102,22 @@ play();`
   // ---------------------------------------------------------------- 9
   {
     id: "quiz",
-    title: "Viktorina o'yini",
+    title: "Quiz game",
     emoji: "❓",
     level: 2,
-    desc: "JavaScript bo'yicha savollar. To'g'ri javob yashil, noto'g'ri qizil bo'lib 'silkinadi'. Oxirida natija va qayta o'ynash.",
+    desc: "Questions about JavaScript. A correct answer turns green, a wrong one turns red and \"shakes\". At the end you see your result and can play again.",
     tasks: [
-      "Savollarni obyektlar massivi ko'rinishida saqlang.",
-      "<code>showQuestion()</code> da javob tugmalarini dinamik yarating.",
-      "Javob tanlanganda to'g'ri/noto'g'ri klasslarini qo'shing va ballni hisoblang.",
-      "Progress chizig'ini <code>width</code> orqali yangilang.",
-      "Oxirida natijani ko'rsating va qayta boshlash tugmasini qo'shing."
+      "Store the questions as an array of objects.",
+      "Create the answer buttons dynamically in <code>showQuestion()</code>.",
+      "When an answer is chosen, add the correct/wrong classes and count the score.",
+      "Update the progress bar through its <code>width</code>.",
+      "At the end show the result and add a button to play again."
     ],
     concepts: ["array of objects", "forEach", "disabled", "setTimeout", "CSS shake animation"],
     starter: {
       html: `<div class="quiz">
   <div class="bar"><div class="fill" id="fill"></div></div>
-  <h2 id="question">Savol</h2>
+  <h2 id="question">Question</h2>
   <div class="answers" id="answers"></div>
   <p class="score" id="score"></p>
 </div>`,
@@ -137,9 +137,9 @@ h2 { font-size: 20px; min-height: 52px; animation: fade .4s; }
 @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }`,
       js: `const questions = [
-  { q: "typeof null nima qaytaradi?", a: ["'null'", "'object'", "'undefined'"], correct: 1 },
-  { q: "Qaysi biri o'zgarmas (qayta tayinlanmaydigan) o'zgaruvchi?", a: ["var", "let", "const"], correct: 2 },
-  // TODO: yana savollar qo'shing
+  { q: "What does typeof null return?", a: ["'null'", "'object'", "'undefined'"], correct: 1 },
+  { q: "Which one is a constant (can't be reassigned) variable?", a: ["var", "let", "const"], correct: 2 },
+  // TODO: add more questions
 ];
 
 let current = 0;
@@ -150,19 +150,19 @@ function showQuestion() {
   document.querySelector("#question").textContent = item.q;
   const box = document.querySelector("#answers");
   box.innerHTML = "";
-  // TODO: har bir javob uchun tugma yarating
+  // TODO: create a button for every answer
 }
 
 showQuestion();`
     },
     solution: {
       js: `const questions = [
-  { q: "typeof null nima qaytaradi?", a: ["'null'", "'object'", "'undefined'"], correct: 1 },
-  { q: "Qaysi biri o'zgarmas (qayta tayinlanmaydigan) o'zgaruvchi?", a: ["var", "let", "const"], correct: 2 },
-  { q: "[1, 2, 3].map(x => x * 2) natijasi?", a: ["[2, 4, 6]", "[1, 2, 3]", "6"], correct: 0 },
-  { q: "'5' + 3 nimaga teng?", a: ["8", "'53'", "NaN"], correct: 1 },
-  { q: "DOM elementini id orqali qaysi metod topadi?", a: ["getElementById", "findId", "querySelectorAll"], correct: 0 },
-  { q: "0.1 + 0.2 === 0.3 ?", a: ["true", "false", "Xato beradi"], correct: 1 }
+  { q: "What does typeof null return?", a: ["'null'", "'object'", "'undefined'"], correct: 1 },
+  { q: "Which one is a constant (can't be reassigned) variable?", a: ["var", "let", "const"], correct: 2 },
+  { q: "What is the result of [1, 2, 3].map(x => x * 2)?", a: ["[2, 4, 6]", "[1, 2, 3]", "6"], correct: 0 },
+  { q: "What is '5' + 3 equal to?", a: ["8", "'53'", "NaN"], correct: 1 },
+  { q: "Which method finds a DOM element by its id?", a: ["getElementById", "findId", "querySelectorAll"], correct: 0 },
+  { q: "0.1 + 0.2 === 0.3 ?", a: ["true", "false", "It throws an error"], correct: 1 }
 ];
 
 const qEl = document.querySelector("#question");
@@ -176,7 +176,7 @@ function showQuestion() {
   qEl.textContent = \`\${current + 1}. \${item.q}\`;
   qEl.style.animation = "none"; void qEl.offsetWidth; qEl.style.animation = "";
   box.innerHTML = "";
-  scoreEl.textContent = \`Ball: \${score}\`;
+  scoreEl.textContent = \`Score: \${score}\`;
   fill.style.width = (current / questions.length) * 100 + "%";
 
   item.a.forEach((text, i) => {
@@ -205,11 +205,11 @@ function choose(i, btn) {
 function finish() {
   fill.style.width = "100%";
   const percent = Math.round((score / questions.length) * 100);
-  qEl.textContent = percent >= 70 ? "Zo'r! 🏆" : "Yana urinib ko'ring 💪";
+  qEl.textContent = percent >= 70 ? "Great! 🏆" : "Try again 💪";
   box.innerHTML = "";
-  scoreEl.textContent = \`Natija: \${score} / \${questions.length} (\${percent}%)\`;
+  scoreEl.textContent = \`Result: \${score} / \${questions.length} (\${percent}%)\`;
   const again = document.createElement("button");
-  again.textContent = "🔁 Qayta o'ynash";
+  again.textContent = "🔁 Play again";
   again.addEventListener("click", () => { current = 0; score = 0; showQuestion(); });
   box.appendChild(again);
 }
@@ -221,21 +221,21 @@ showQuestion();`
   // ---------------------------------------------------------------- 10
   {
     id: "typing",
-    title: "Yozuv mashinkasi effekti",
+    title: "Typewriter effect",
     emoji: "⌨️",
     level: 2,
-    desc: "Matn harfma-harf yoziladi, so'ng o'chiriladi va keyingi so'zga o'tadi. Kursor CSS animatsiyasi bilan miltillaydi.",
+    desc: "The text is typed letter by letter, then erased, and the next phrase starts. The cursor blinks with a CSS animation.",
     tasks: [
-      "So'zlar massivini yarating.",
-      "<code>setTimeout</code> bilan har bir harfni ketma-ket qo'shing.",
-      "So'z to'liq yozilgach biroz kutib, harflarni o'chiring.",
-      "Keyingi so'zga o'ting va jarayonni cheksiz takrorlang.",
-      "Bonus: yozish va o'chirish tezligini har xil qiling."
+      "Create an array of phrases.",
+      "Add the letters one after another with <code>setTimeout</code>.",
+      "When a phrase is fully typed, wait a little and erase the letters.",
+      "Move on to the next phrase and repeat the process forever.",
+      "Bonus: make the typing and erasing speeds different."
     ],
     concepts: ["setTimeout", "recursion", "slice", "async/await (bonus)"],
     starter: {
-      html: `<h1>Men <span id="word"></span><span class="cursor">|</span></h1>
-<p>JavaScript dasturchi bo'lish yo'lida 🚀</p>`,
+      html: `<h1>I <span id="word"></span><span class="cursor">|</span></h1>
+<p>On my way to becoming a JavaScript developer 🚀</p>`,
       css: `body { margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
   background: #0b0f19; color: #e2e8f0; font-family: system-ui; }
 h1 { font-size: clamp(28px, 6vw, 52px); margin: 0; }
@@ -244,7 +244,7 @@ h1 { font-size: clamp(28px, 6vw, 52px); margin: 0; }
 @keyframes blink { 50% { opacity: 0; } }
 p { color: #64748b; }`,
       js: `const wordEl = document.querySelector("#word");
-const words = ["dasturchiman", "JS o'rganyapman", "loyihalar qilaman"];
+const words = ["am a developer", "am learning JS", "build projects"];
 
 let wordIndex = 0;
 let charIndex = 0;
@@ -256,21 +256,21 @@ function type() {
     wordEl.textContent = word.slice(0, charIndex);
     setTimeout(type, 100);
   } else {
-    // TODO: 1.5 soniya kutib, erase() ni chaqiring
+    // TODO: wait 1.5 seconds, then call erase()
   }
 }
 
 function erase() {
-  // TODO: harflarni birma-bir o'chiring, so'ng keyingi so'zga o'ting
+  // TODO: erase the letters one by one, then move to the next phrase
 }
 
 type();`
     },
     solution: {
       js: `const wordEl = document.querySelector("#word");
-const words = ["dasturchiman", "JS o'rganyapman", "loyihalar qilaman", "hech qachon taslim bo'lmayman"];
+const words = ["am a developer", "am learning JS", "build projects", "never give up"];
 
-// async/await bilan yozilgan zamonaviy variant
+// a modern version written with async/await
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function run() {
@@ -280,7 +280,7 @@ async function run() {
 
     for (let c = 1; c <= word.length; c++) {
       wordEl.textContent = word.slice(0, c);
-      await sleep(70 + Math.random() * 80); // odamga o'xshab yozadi
+      await sleep(70 + Math.random() * 80); // types like a human
     }
     await sleep(1500);
 

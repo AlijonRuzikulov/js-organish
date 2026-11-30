@@ -1,297 +1,297 @@
-// Darslar (1-qism): boshlovchilar uchun asoslar.
-// Har bir dars: sections — o'qish uchun qismlar, real — real loyihadagi misol,
-// exercise — mashq (test — "✓ Tekshirish" bosilganda bajariladigan tekshiruv).
+// Lessons (part 1): the basics for beginners.
+// Each lesson: sections — reading parts, real — an example from real projects,
+// exercise — practice (test runs when "✓ Check" is pressed).
 window.LESSONS = window.LESSONS || [];
 
 window.LESSONS.push(
   // ---------------------------------------------------------------- 1
   {
     id: "intro",
-    title: "JavaScript nima? console.log",
+    title: "What is JavaScript? console.log",
     emoji: "👋",
     minutes: 5,
     project: "counter",
-    intro: "Saytni odamga o'xshatsak: <b>HTML</b> — skelet, <b>CSS</b> — kiyim va tashqi ko'rinish, <b>JavaScript</b> esa — miya. Tugma bosilganda nimadir sodir bo'lishi, raqam o'zgarishi, oyna ochilishi — bularning hammasi JavaScript.",
+    intro: "Think of a website as a person: <b>HTML</b> is the skeleton, <b>CSS</b> is the clothes and the look, and <b>JavaScript</b> is the brain. When a button is clicked and something happens, a number changes or a window opens — that is all JavaScript.",
     sections: [
       {
-        h: "Birinchi buyruq: console.log",
-        html: "<p><code>console.log()</code> — qavs ichidagi narsani <b>konsolga</b> chiqaradi. Konsol — dasturchining \"daftari\": u yerda kod nima qilayotganini ko'rasiz. Oddiy foydalanuvchi uni ko'rmaydi.</p><p>Matnlar doim qo'shtirnoq ichida yoziladi: <code>\"salom\"</code> yoki <code>'salom'</code>.</p>",
-        code: `console.log("Salom, dunyo!");
-console.log("Men JavaScript o'rganyapman");
+        h: "Your first command: console.log",
+        html: "<p><code>console.log()</code> prints whatever is inside the parentheses to the <b>console</b>. The console is a developer's notebook: it shows you what your code is doing. Regular users never see it.</p><p>Text is always written inside quotes: <code>\"hello\"</code> or <code>'hello'</code>.</p>",
+        code: `console.log("Hello, world!");
+console.log("I am learning JavaScript");
 console.log(2 + 3);`
       },
       {
-        h: "Izohlar (komentariya)",
-        html: "<p><code>//</code> dan keyin yozilgan narsa <b>izoh</b> — kompyuter uni o'qimaydi. Izohlar odamlar uchun: kod nima qilishini tushuntirish uchun yoziladi.</p>",
-        code: `// Bu qator bajarilmaydi
-console.log("Bu esa bajariladi"); // qator oxirida ham izoh yozish mumkin`
+        h: "Comments",
+        html: "<p>Anything after <code>//</code> is a <b>comment</b> — the computer ignores it. Comments are for people: they explain what the code does.</p>",
+        code: `// This line is not executed
+console.log("This one is executed"); // you can also add a comment at the end of a line`
       },
       {
-        h: "Har bir buyruq — yangi qatorda",
-        html: "<p>Kompyuter kodni <b>yuqoridan pastga</b>, qatorma-qator bajaradi. Buyruq oxiriga <code>;</code> qo'yish odat tusiga kirgan.</p>",
-        code: `console.log("1-qadam: uyg'ondim");
-console.log("2-qadam: nonushta qildim");
-console.log("3-qadam: JS o'rganishga o'tirdim 💻");`
+        h: "One command per line",
+        html: "<p>The computer runs code <b>from top to bottom</b>, line by line. It is a common habit to end each command with <code>;</code>.</p>",
+        code: `console.log("Step 1: I woke up");
+console.log("Step 2: I had breakfast");
+console.log("Step 3: I sat down to learn JS 💻");`
       }
     ],
     real: {
-      title: "Dasturchilar xatoni qanday topadi?",
-      html: "<p>Real loyihalarda <code>console.log</code> eng ko'p ishlatiladigan \"tergovchi\" asbob. Masalan, onlayn do'konda savatcha summasi noto'g'ri chiqsa, dasturchi har bir qadamni konsolga chiqarib, xato qayerda ekanini topadi. Brauzerda <kbd>F12</kbd> bosib, istalgan saytning konsolini ko'rishingiz mumkin.</p>",
-      code: `console.log("Savatchaga qo'shildi: Telefon");
-console.log("Narxi:", 2500000);
-console.warn("Omborda faqat 1 ta qoldi!");
-console.error("To'lov amalga oshmadi");`
+      title: "How do developers find bugs?",
+      html: "<p>In real projects <code>console.log</code> is the most used \"detective\" tool. For example, if the cart total in an online shop is wrong, a developer logs every step to the console to find where the mistake is. Press <kbd>F12</kbd> in your browser to see the console of any website.</p>",
+      code: `console.log("Added to cart: Phone");
+console.log("Price:", 250);
+console.warn("Only 1 left in stock!");
+console.error("Payment failed");`
     },
     exercise: {
-      task: "<ol><li>Konsolga aynan <code>Salom, dunyo!</code> matnini chiqaring.</li><li>Keyingi qatorda o'z ismingizni chiqaring.</li></ol>",
-      starter: `// Shu yerga yozing 👇
+      task: "<ol><li>Print exactly <code>Hello, world!</code> to the console.</li><li>On the next line, print your name.</li></ol>",
+      starter: `// Write your code here 👇
 `,
-      hint: "Matnni qo'shtirnoq ichiga yozing: <code>console.log(\"Salom, dunyo!\");</code>",
-      solution: `console.log("Salom, dunyo!");
+      hint: "Put the text inside quotes: <code>console.log(\"Hello, world!\");</code>",
+      solution: `console.log("Hello, world!");
 console.log("Alijon");`,
-      test: `assert(logs.includes("Salom, dunyo!"), "Konsolda aynan \\"Salom, dunyo!\\" matni topilmadi (katta-kichik harf va belgilarni tekshiring)");
-assert(logs.length >= 2, "Ikkinchi console.log da ismingizni ham chiqaring");`
+      test: `assert(logs.includes("Hello, world!"), "The console does not show exactly \\"Hello, world!\\" (check upper/lower case and punctuation)");
+assert(logs.length >= 2, "Print your name with a second console.log");`
     }
   },
 
   // ---------------------------------------------------------------- 2
   {
     id: "variables",
-    title: "O'zgaruvchilar: let va const",
+    title: "Variables: let and const",
     emoji: "📦",
     minutes: 7,
     project: "counter",
-    intro: "O'zgaruvchi — bu <b>nomi yozilgan quti</b>. Qutiga ma'lumot solib qo'yasiz va keyin uni nomi orqali ishlatasiz.",
+    intro: "A variable is a <b>labeled box</b>. You put data into the box and later use it by its name.",
     sections: [
       {
-        h: "let — qiymati o'zgaradigan quti",
-        html: "<p><code>let</code> bilan yaratilgan o'zgaruvchining qiymatini keyin o'zgartirish mumkin.</p>",
-        code: `let ball = 0;
-console.log(ball); // 0
+        h: "let — a box whose value can change",
+        html: "<p>A variable created with <code>let</code> can be given a new value later.</p>",
+        code: `let score = 0;
+console.log(score); // 0
 
-ball = 10;         // yangi qiymat
-console.log(ball); // 10
+score = 10;          // a new value
+console.log(score); // 10
 
-ball = ball + 5;   // eski qiymatga 5 qo'shamiz
-console.log(ball); // 15`
+score = score + 5;   // add 5 to the old value
+console.log(score); // 15`
       },
       {
-        h: "const — o'zgarmas quti",
-        html: "<p><code>const</code> bilan yaratilgan qiymatni qayta tayinlab bo'lmaydi. <b>Qoida:</b> avval doim <code>const</code> yozing, qiymat o'zgarishi kerak bo'lsagina <code>let</code> ishlating.</p>",
-        code: `const ism = "Dilnoza";
-const tugilganYil = 2004;
-console.log(ism, tugilganYil);
+        h: "const — a box that can't be reassigned",
+        html: "<p>A value created with <code>const</code> can't be reassigned. <b>Rule of thumb:</b> always start with <code>const</code>, and use <code>let</code> only when the value needs to change.</p>",
+        code: `const name = "Dilnoza";
+const birthYear = 2004;
+console.log(name, birthYear);
 
-// ism = "Aziz"; // ❌ Xato beradi: const ni o'zgartirib bo'lmaydi`
+// name = "Aziz"; // ❌ Error: you can't reassign a const`
       },
       {
-        h: "Nom berish qoidalari",
-        html: "<ul><li>Nom harf, <code>_</code> yoki <code>$</code> bilan boshlanadi (raqam bilan emas).</li><li>Bo'sh joy bo'lmaydi. Bir necha so'z <b>camelCase</b> bilan yoziladi: <code>foydalanuvchiIsmi</code>, <code>jamiNarx</code>.</li><li>Nom ma'noli bo'lsin: <code>x</code> emas, <code>narx</code>.</li></ul>",
-        code: `let jamiNarx = 0;      // ✅ yaxshi
-let savatdagiSoni = 3; // ✅ yaxshi
-// let 2narx = 5;      // ❌ raqam bilan boshlanmaydi
-// let jami narx = 5;  // ❌ bo'sh joy bo'lmaydi
-console.log(jamiNarx, savatdagiSoni);`
+        h: "Naming rules",
+        html: "<ul><li>A name starts with a letter, <code>_</code> or <code>$</code> (not a digit).</li><li>No spaces. Several words are written in <b>camelCase</b>: <code>userName</code>, <code>totalPrice</code>.</li><li>Use meaningful names: <code>price</code>, not <code>x</code>.</li></ul>",
+        code: `let totalPrice = 0;    // ✅ good
+let itemsInCart = 3;   // ✅ good
+// let 2price = 5;     // ❌ can't start with a digit
+// let total price = 5; // ❌ no spaces allowed
+console.log(totalPrice, itemsInCart);`
       },
       {
-        h: "Qisqa yozuvlar",
-        html: "<p>Real kodda bularni juda ko'p uchratasiz: <code>+=</code>, <code>-=</code>, <code>++</code>, <code>--</code>.</p>",
+        h: "Shortcuts",
+        html: "<p>You will see these a lot in real code: <code>+=</code>, <code>-=</code>, <code>++</code>, <code>--</code>.</p>",
         code: `let likes = 120;
 likes += 1;  // likes = likes + 1
-likes++;     // yana 1 ga oshirish
-likes -= 2;  // 2 ga kamaytirish
+likes++;     // add 1 again
+likes -= 2;  // subtract 2
 console.log(likes); // 120`
       }
     ],
     real: {
-      title: "Instagram'dagi \"like\" va do'kondagi savatcha",
-      html: "<p>Har bir saytda ma'lumotlar o'zgaruvchilarda saqlanadi. Postga like bosganingizda <code>likes</code> o'zgaruvchisi 1 ga oshadi, onlayn do'konda esa narx va soni o'zgaruvchilarda turadi:</p>",
-      code: `const mahsulot = "Simsiz quloqchin";
-const narx = 250000;
-let soni = 1;
+      title: "Instagram \"likes\" and a shopping cart",
+      html: "<p>Every website stores its data in variables. When you like a post, the <code>likes</code> variable grows by 1. In an online shop the price and the quantity are stored in variables:</p>",
+      code: `const product = "Wireless earbuds";
+const price = 25;
+let quantity = 1;
 
-soni++; // foydalanuvchi "+" tugmasini bosdi
-const jami = narx * soni;
+quantity++; // the user clicked "+"
+const total = price * quantity;
 
-console.log(mahsulot, "x", soni, "=", jami, "so'm");`
+console.log(product, "x", quantity, "=", total, "dollars");`
     },
     exercise: {
-      task: "<ol><li><code>const</code> bilan <code>ism</code> o'zgaruvchisini yarating va unga ismingizni yozing.</li><li><code>let</code> bilan <code>ball</code> yarating, qiymati <code>10</code> bo'lsin.</li><li>Keyingi qatorda <code>ball</code> ga <code>5</code> qo'shing (<code>+=</code> bilan).</li><li><code>ism</code> va <code>ball</code> ni konsolga chiqaring.</li></ol>",
-      starter: `// 1. ism
+      task: "<ol><li>Create a variable <code>name</code> with <code>const</code> and put your name in it.</li><li>Create <code>score</code> with <code>let</code>, with the value <code>10</code>.</li><li>On the next line add <code>5</code> to <code>score</code> (with <code>+=</code>).</li><li>Print <code>name</code> and <code>score</code> to the console.</li></ol>",
+      starter: `// 1. name
 
-// 2. ball
+// 2. score
 
-// 3. ball ga 5 qo'shing
+// 3. add 5 to score
 
-// 4. konsolga chiqaring
+// 4. print them
 `,
-      hint: "<code>const ism = \"Ali\";</code> → <code>let ball = 10;</code> → <code>ball += 5;</code> → <code>console.log(ism, ball);</code>",
-      solution: `const ism = "Alijon";
-let ball = 10;
-ball += 5;
-console.log(ism, ball);`,
-      test: `assert(typeof ism === "string" && ism.trim().length > 0, "ism — bo'sh bo'lmagan matn bo'lishi kerak (qo'shtirnoq ichida)");
-assert(/const\\s+ism\\b/.test(code), "ism ni const bilan yarating");
-assert(/let\\s+ball\\b/.test(code), "ball ni let bilan yarating");
-assert(ball === 15, "ball 15 bo'lishi kerak edi, hozir: " + ball);
-assert(logs.length > 0, "Natijani console.log bilan chiqaring");`
+      hint: "<code>const name = \"Ali\";</code> → <code>let score = 10;</code> → <code>score += 5;</code> → <code>console.log(name, score);</code>",
+      solution: `const name = "Alijon";
+let score = 10;
+score += 5;
+console.log(name, score);`,
+      test: `assert(typeof name === "string" && name.trim().length > 0, "name must be a non-empty string (inside quotes)");
+assert(/const\\s+name\\b/.test(code), "Create name with const");
+assert(/let\\s+score\\b/.test(code), "Create score with let");
+assert(score === 15, "score should be 15, but it is: " + score);
+assert(logs.length > 0, "Print the result with console.log");`
     }
   },
 
   // ---------------------------------------------------------------- 3
   {
     id: "types",
-    title: "Ma'lumot turlari va matnlar",
+    title: "Data types and strings",
     emoji: "🔤",
     minutes: 8,
     project: "color-flipper",
-    intro: "Qutilarga turli narsalar solinadi: son, matn, ha/yo'q javobi. JavaScript bularni <b>turlar</b> deb ataydi.",
+    intro: "Different things go into the boxes: numbers, text, yes/no answers. JavaScript calls these <b>types</b>.",
     sections: [
       {
-        h: "Asosiy turlar",
-        html: "<ul><li><b>number</b> — son: <code>25</code>, <code>3.14</code>, <code>-7</code></li><li><b>string</b> — matn: <code>\"salom\"</code></li><li><b>boolean</b> — rost/yolg'on: <code>true</code> yoki <code>false</code></li><li><b>undefined</b> — qiymat hali berilmagan</li><li><b>null</b> — ataylab \"bo'sh\" qilingan</li></ul><p><code>typeof</code> qiymat turini aytib beradi.</p>",
-        code: `console.log(typeof 25);         // number
-console.log(typeof "salom");    // string
-console.log(typeof true);       // boolean
-let bosh;
-console.log(typeof bosh);       // undefined`
+        h: "The main types",
+        html: "<ul><li><b>number</b> — a number: <code>25</code>, <code>3.14</code>, <code>-7</code></li><li><b>string</b> — text: <code>\"hello\"</code></li><li><b>boolean</b> — true/false: <code>true</code> or <code>false</code></li><li><b>undefined</b> — no value has been given yet</li><li><b>null</b> — intentionally \"empty\"</li></ul><p><code>typeof</code> tells you the type of a value.</p>",
+        code: `console.log(typeof 25);       // number
+console.log(typeof "hello");  // string
+console.log(typeof true);     // boolean
+let empty;
+console.log(typeof empty);    // undefined`
       },
       {
-        h: "Matnlarni birlashtirish va template literal",
-        html: "<p>Matnlarni <code>+</code> bilan qo'shish mumkin. Lekin zamonaviy usul — <b>template literal</b>: matn <code>`</code> (backtick, <kbd>Esc</kbd> tagidagi tugma) ichida yoziladi, o'zgaruvchi esa <code>${...}</code> ichiga qo'yiladi.</p>",
-        code: `const ism = "Madina";
-const yosh = 20;
+        h: "Joining strings and template literals",
+        html: "<p>You can join strings with <code>+</code>. The modern way is a <b>template literal</b>: the text goes inside <code>`</code> (backtick, the key under <kbd>Esc</kbd>) and variables go inside <code>${...}</code>.</p>",
+        code: `const name = "Madina";
+const age = 20;
 
-// eski usul
-console.log("Salom, " + ism + "! Siz " + yosh + " yoshdasiz.");
+// the old way
+console.log("Hi, " + name + "! You are " + age + " years old.");
 
-// zamonaviy usul ✨
-console.log(\`Salom, \${ism}! Siz \${yosh} yoshdasiz.\`);
-console.log(\`Keyingi yil \${yosh + 1} yoshga kirasiz\`);`
+// the modern way ✨
+console.log(\`Hi, \${name}! You are \${age} years old.\`);
+console.log(\`Next year you will be \${age + 1}\`);`
       },
       {
-        h: "Diqqat: \"5\" + 3",
-        html: "<p>Agar biri matn bo'lsa, <code>+</code> sonlarni qo'shmaydi — <b>yopishtiradi</b>. Formadan kelgan qiymatlar doim matn bo'ladi, shuning uchun ularni <code>Number()</code> bilan songa aylantiring.</p>",
+        h: "Watch out: \"5\" + 3",
+        html: "<p>If one side is a string, <code>+</code> does not add — it <b>glues</b> them together. Values from a form are always strings, so convert them with <code>Number()</code>.</p>",
         code: `console.log("5" + 3);         // "53" 😮
 console.log(Number("5") + 3); // 8 ✅
-console.log("5" * 3);         // 15 (bu yerda avtomatik songa aylanadi)`
+console.log("5" * 3);         // 15 (here it is converted to a number automatically)`
       },
       {
-        h: "Matn bilan foydali amallar",
-        html: "<p>Matnlarning o'z \"metodlari\" bor — nuqtadan keyin yoziladi.</p>",
-        code: `const xabar = "  JavaScript Zo'r  ";
-console.log(xabar.length);        // uzunligi
-console.log(xabar.trim());        // chetdagi bo'sh joylarni olib tashlaydi
-console.log(xabar.toUpperCase()); // KATTA HARFLAR
-console.log(xabar.includes("Zo'r")); // true`
+        h: "Useful things you can do with strings",
+        html: "<p>Strings have their own \"methods\" — you write them after a dot.</p>",
+        code: `const message = "  JavaScript Rocks  ";
+console.log(message.length);         // its length
+console.log(message.trim());         // removes spaces at both ends
+console.log(message.toUpperCase());  // UPPER CASE
+console.log(message.includes("Rocks")); // true`
       }
     ],
     real: {
-      title: "Telegram bot xabari va narxni chiroyli yozish",
-      html: "<p>Bot sizga \"Salom, Ali! Sizda 3 ta yangi buyurtma bor\" deb yozsa — bu template literal. Narxlarni <code>2 500 000 so'm</code> ko'rinishida chiqarish uchun esa <code>toLocaleString</code> ishlatiladi:</p>",
-      code: `const mijoz = "Ali";
-const buyurtmalar = 3;
-const narx = 2500000;
+      title: "A Telegram bot message and a nicely formatted price",
+      html: "<p>When a bot writes \"Hi, Ali! You have 3 new orders\", that is a template literal. To show prices like <code>2,500,000</code>, developers use <code>toLocaleString</code>:</p>",
+      code: `const customer = "Ali";
+const orders = 3;
+const price = 2500000;
 
-console.log(\`Salom, \${mijoz}! Sizda \${buyurtmalar} ta yangi buyurtma bor.\`);
-console.log(\`Jami: \${narx.toLocaleString("ru-RU")} so'm\`);`
+console.log(\`Hi, \${customer}! You have \${orders} new orders.\`);
+console.log(\`Total: \${price.toLocaleString("en-US")} UZS\`);`
     },
     exercise: {
-      task: "<p>Berilgan <code>ism</code> va <code>xabarlar</code> o'zgaruvchilaridan foydalanib, template literal bilan <code>matn</code> o'zgaruvchisini yarating:</p><p><code>Salom, Ali! Sizda 3 ta yangi xabar bor.</code></p><p>Ism va son o'zgaruvchilardan olinsin (qo'lda yozmang!). So'ng <code>matn</code> ni konsolga chiqaring.</p>",
-      starter: `const ism = "Ali";
-const xabarlar = 3;
+      task: "<p>Using the given <code>name</code> and <code>messages</code> variables, create a variable <code>text</code> with a template literal:</p><p><code>Hi, Ali! You have 3 new messages.</code></p><p>The name and the number must come from the variables (don't type them by hand!). Then print <code>text</code> to the console.</p>",
+      starter: `const name = "Ali";
+const messages = 3;
 
-// matn ni shu yerda yarating 👇
+// create text here 👇
 `,
-      hint: "<code>const matn = `Salom, ${ism}! Sizda ${xabarlar} ta yangi xabar bor.`;</code>",
-      solution: `const ism = "Ali";
-const xabarlar = 3;
+      hint: "<code>const text = `Hi, ${name}! You have ${messages} new messages.`;</code>",
+      solution: `const name = "Ali";
+const messages = 3;
 
-const matn = \`Salom, \${ism}! Sizda \${xabarlar} ta yangi xabar bor.\`;
-console.log(matn);`,
-      test: `assert(typeof matn === "string", "matn o'zgaruvchisi topilmadi");
-assert(matn === "Salom, " + ism + "! Sizda " + xabarlar + " ta yangi xabar bor.", "matn kutilganidan farq qiladi. Hozir: \\"" + matn + "\\"");
-assert(code.includes("\${ism}") && code.includes("\${xabarlar}"), "Ism va sonni \${ism} va \${xabarlar} orqali qo'ying");`
+const text = \`Hi, \${name}! You have \${messages} new messages.\`;
+console.log(text);`,
+      test: `assert(typeof text === "string", "The variable text was not found");
+assert(text === "Hi, " + name + "! You have " + messages + " new messages.", "text is different from what we expect. Now it is: \\"" + text + "\\"");
+assert(code.includes("\${name}") && code.includes("\${messages}"), "Put the name and the number in with \${name} and \${messages}");`
     }
   },
 
   // ---------------------------------------------------------------- 4
   {
     id: "functions",
-    title: "Funksiyalar",
+    title: "Functions",
     emoji: "⚙️",
     minutes: 9,
     project: "calculator",
-    intro: "Funksiya — bu <b>retsept</b>. Bir marta yozib qo'yasiz, keyin xohlagancha marta ishlatasiz. Unga \"masalliq\" (parametr) berasiz, u sizga \"taom\" (natija) qaytaradi.",
+    intro: "A function is a <b>recipe</b>. You write it once and use it as many times as you like. You give it \"ingredients\" (parameters) and it gives you back a \"dish\" (a result).",
     sections: [
       {
-        h: "Funksiya yaratish va chaqirish",
-        html: "<p><code>function</code> so'zi, nomi, qavs ichida parametrlar va <code>{ }</code> ichida bajariladigan kod. Funksiya <b>chaqirilgandagina</b> ishlaydi.</p>",
-        code: `function salomlash(ism) {
-  console.log(\`Salom, \${ism}!\`);
+        h: "Creating and calling a function",
+        html: "<p>The word <code>function</code>, a name, parameters in parentheses, and the code to run inside <code>{ }</code>. A function runs <b>only when it is called</b>.</p>",
+        code: `function greet(name) {
+  console.log(\`Hello, \${name}!\`);
 }
 
-salomlash("Aziz");   // chaqiramiz
-salomlash("Malika"); // yana chaqiramiz`
+greet("Aziz");   // we call it
+greet("Malika"); // and call it again`
       },
       {
-        h: "return — natija qaytarish",
-        html: "<p><code>return</code> funksiyadan qiymat qaytaradi. Uni o'zgaruvchiga saqlash yoki boshqa joyda ishlatish mumkin. <code>return</code> dan keyingi kod bajarilmaydi.</p>",
-        code: `function kvadrat(son) {
-  return son * son;
+        h: "return — giving back a result",
+        html: "<p><code>return</code> sends a value back from the function. You can store it in a variable or use it somewhere else. Code after <code>return</code> does not run.</p>",
+        code: `function square(n) {
+  return n * n;
 }
 
-const natija = kvadrat(7);
-console.log(natija);            // 49
-console.log(kvadrat(3) + 1);    // 10`
+const result = square(7);
+console.log(result);         // 49
+console.log(square(3) + 1);  // 10`
       },
       {
-        h: "Bir nechta parametr",
-        html: "<p>Parametrlar vergul bilan ajratiladi. Ularning tartibi muhim.</p>",
-        code: `function toliqIsm(ism, familiya) {
-  return ism + " " + familiya;
+        h: "Several parameters",
+        html: "<p>Parameters are separated by commas. Their order matters.</p>",
+        code: `function fullName(firstName, lastName) {
+  return firstName + " " + lastName;
 }
-console.log(toliqIsm("Alisher", "Navoiy"));`
+console.log(fullName("Alisher", "Navoi"));`
       },
       {
-        h: "Arrow (o'q) funksiya",
-        html: "<p>Zamonaviy kodda funksiyalar ko'pincha qisqa <b>arrow</b> ko'rinishda yoziladi: <code>=&gt;</code>. Agar tanasi bitta ifoda bo'lsa, <code>return</code> va <code>{ }</code> shart emas.</p>",
-        code: `const ikkiBaravar = (son) => son * 2;
-const qoshish = (a, b) => a + b;
+        h: "Arrow functions",
+        html: "<p>In modern code functions are often written as short <b>arrow</b> functions: <code>=&gt;</code>. If the body is a single expression, you don't need <code>return</code> and <code>{ }</code>.</p>",
+        code: `const double = (n) => n * 2;
+const add = (a, b) => a + b;
 
-console.log(ikkiBaravar(21)); // 42
-console.log(qoshish(2, 3));   // 5`
+console.log(double(21)); // 42
+console.log(add(2, 3));  // 5`
       }
     ],
     real: {
-      title: "Savatcha summasini hisoblash",
-      html: "<p>Real loyihada bir xil hisob-kitob ko'p joyda kerak bo'ladi: savatchada, buyurtma sahifasida, chekda. Uni funksiyaga chiqarib qo'yiladi va hamma joyda shu bitta funksiya ishlatiladi. Xato bo'lsa — faqat bir joyda tuzatiladi.</p>",
-      code: `function jamiNarx(narx, soni, chegirmaFoiz = 0) {
-  const summa = narx * soni;
-  const chegirma = summa * chegirmaFoiz / 100;
-  return summa - chegirma;
+      title: "Calculating the cart total",
+      html: "<p>In a real project the same calculation is needed in many places: in the cart, on the order page, on the receipt. So it is moved into one function and used everywhere. If there is a bug, it is fixed in only one place.</p>",
+      code: `function totalPrice(price, quantity, discountPercent = 0) {
+  const sum = price * quantity;
+  const discount = sum * discountPercent / 100;
+  return sum - discount;
 }
 
-console.log(jamiNarx(120000, 2));      // 240000
-console.log(jamiNarx(120000, 2, 10));  // 216000 (10% chegirma)`
+console.log(totalPrice(120, 2));      // 240
+console.log(totalPrice(120, 2, 10));  // 216 (10% off)`
     },
     exercise: {
-      task: "<p><code>jami</code> nomli funksiya yozing: u <code>narx</code> va <code>soni</code> parametrlarini olib, ularning ko'paytmasini <b>qaytarsin</b> (<code>return</code>).</p><p>Masalan: <code>jami(1000, 3)</code> → <code>3000</code></p>",
-      starter: `function jami(narx, soni) {
-  // shu yerda natijani qaytaring
+      task: "<p>Write a function called <code>total</code>: it takes <code>price</code> and <code>quantity</code> and <b>returns</b> their product (<code>return</code>).</p><p>For example: <code>total(1000, 3)</code> → <code>3000</code></p>",
+      starter: `function total(price, quantity) {
+  // return the result here
 }
 
-console.log(jami(1000, 3));`,
-      hint: "Funksiya ichida <code>return narx * soni;</code> deb yozing.",
-      solution: `function jami(narx, soni) {
-  return narx * soni;
+console.log(total(1000, 3));`,
+      hint: "Inside the function write <code>return price * quantity;</code>",
+      solution: `function total(price, quantity) {
+  return price * quantity;
 }
 
-console.log(jami(1000, 3));`,
-      test: `assert(typeof jami === "function", "jami nomli funksiya topilmadi");
-assert(jami(1000, 3) === 3000, "jami(1000, 3) 3000 qaytarishi kerak, hozir: " + jami(1000, 3));
-assert(jami(25000, 2) === 50000, "jami(25000, 2) 50000 qaytarishi kerak");
-assert(jami(5, 0) === 0, "jami(5, 0) 0 qaytarishi kerak");`
+console.log(total(1000, 3));`,
+      test: `assert(typeof total === "function", "A function named total was not found");
+assert(total(1000, 3) === 3000, "total(1000, 3) should return 3000, but it returns: " + total(1000, 3));
+assert(total(25000, 2) === 50000, "total(25000, 2) should return 50000");
+assert(total(5, 0) === 0, "total(5, 0) should return 0");`
     }
   }
 );

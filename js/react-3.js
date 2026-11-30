@@ -1,251 +1,251 @@
-// React darslari (3-qism)
+// React lessons (part 3)
 window.REACT_LESSONS = window.REACT_LESSONS || [];
 
 window.REACT_LESSONS.push(
   // ---------------------------------------------------------------- R7
   {
     id: "effect",
-    title: "useEffect: taymer, sarlavha, server",
+    title: "useEffect: timers, titles, servers",
     emoji: "⏱️",
     minutes: 11,
     project: "clock",
-    intro: "Komponentning asosiy vazifasi — ekranni chizish. Lekin ba'zan \"tashqi\" ishlar ham kerak: taymer ishga tushirish, serverdan ma'lumot olish, sahifa sarlavhasini o'zgartirish. Bular <b>side effect</b> deyiladi va <code>useEffect</code> ichida yoziladi.",
+    intro: "The main job of a component is to draw the screen. But sometimes \"outside\" work is needed too: starting a timer, loading data from a server, changing the page title. These are called <b>side effects</b>, and they go inside <code>useEffect</code>.",
     sections: [
       {
-        h: "useEffect tuzilishi",
-        html: "<p><code>useEffect(funksiya, [bog'liqliklar])</code>. Ikkinchi qism — <b>qachon</b> ishlashini aytadi:</p><ul><li><code>[]</code> — faqat bir marta, komponent paydo bo'lganda</li><li><code>[son]</code> — har safar <code>son</code> o'zgarganda</li><li>umuman yozilmasa — har bir chizishda (kamdan-kam kerak)</li></ul>",
+        h: "How useEffect works",
+        html: "<p><code>useEffect(function, [dependencies])</code>. The second part says <b>when</b> it runs:</p><ul><li><code>[]</code> — only once, when the component appears</li><li><code>[count]</code> — every time <code>count</code> changes</li><li>not written at all — on every render (rarely needed)</li></ul>",
         code: `const { useState, useEffect } = React;
 
 function App() {
-  const [son, setSon] = useState(0);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
-    console.log("Komponent paydo bo'ldi (faqat 1 marta)");
+    console.log("The component appeared (only once)");
   }, []);
 
   useEffect(() => {
-    console.log("son o'zgardi:", son);
-  }, [son]);
+    console.log("count changed:", count);
+  }, [count]);
 
-  return <button onClick={() => setSon(son + 1)}>Bosildi: {son}</button>;
+  return <button onClick={() => setCount(count + 1)}>Clicked: {count}</button>;
 }`
       },
       {
-        h: "Tozalash (cleanup)",
-        html: "<p>Agar effekt taymer yoki obuna ochsa, uni <b>yopish</b> kerak — aks holda komponent yo'qolgandan keyin ham ishlab, xotirani band qiladi. Buning uchun effektdan <b>funksiya qaytariladi</b>.</p>",
+        h: "Cleanup",
+        html: "<p>If an effect starts a timer or a subscription, it must be <b>stopped</b> — otherwise it keeps running after the component is gone and wastes memory. To do this, the effect <b>returns a function</b>.</p>",
         code: `const { useState, useEffect } = React;
 
-function Soat() {
-  const [vaqt, setVaqt] = useState(new Date());
+function Clock() {
+  const [time, setTime] = useState(new Date());
 
   useEffect(() => {
-    const id = setInterval(() => setVaqt(new Date()), 1000);
-    return () => clearInterval(id); // 🧹 tozalash
+    const id = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(id); // 🧹 cleanup
   }, []);
 
-  return <h1>🕐 {vaqt.toLocaleTimeString("uz-UZ")}</h1>;
+  return <h1>🕐 {time.toLocaleTimeString("en-GB")}</h1>;
 }
 
 function App() {
-  const [korinadi, setKorinadi] = useState(true);
+  const [visible, setVisible] = useState(true);
   return (
     <div>
-      <button onClick={() => setKorinadi(!korinadi)}>Soatni {korinadi ? "yashirish" : "ko'rsatish"}</button>
-      {korinadi && <Soat />}
+      <button onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"} the clock</button>
+      {visible && <Clock />}
     </div>
   );
 }`
       },
       {
-        h: "Sahifa sarlavhasini o'zgartirish",
-        html: "<p>Telegram veb-versiyasida o'qilmagan xabarlar soni brauzer tab'ida ko'rinadi: <code>(3) Telegram</code>. Bu <code>document.title</code> ni effekt ichida o'zgartirish orqali qilinadi.</p>",
+        h: "Changing the page title",
+        html: "<p>In Telegram Web the number of unread messages appears in the browser tab: <code>(3) Telegram</code>. This is done by changing <code>document.title</code> inside an effect.</p>",
         code: `const { useState, useEffect } = React;
 
 function App() {
-  const [xabarlar, setXabarlar] = useState(0);
+  const [messages, setMessages] = useState(0);
 
   useEffect(() => {
-    document.title = xabarlar > 0 ? "(" + xabarlar + ") Chat" : "Chat";
-    console.log("Sarlavha:", document.title);
-  }, [xabarlar]);
+    document.title = messages > 0 ? "(" + messages + ") Chat" : "Chat";
+    console.log("Title:", document.title);
+  }, [messages]);
 
-  return <button onClick={() => setXabarlar(xabarlar + 1)}>Yangi xabar keldi 📩</button>;
+  return <button onClick={() => setMessages(messages + 1)}>A new message arrived 📩</button>;
 }`
       }
     ],
     real: {
-      title: "Serverdan mahsulotlarni yuklash",
-      html: "<p>Real ilovalarda sahifa ochilganda ma'lumot serverdan <code>fetch</code> bilan olinadi. Bu — eng klassik <code>useEffect</code>. Bu yerda server javobini <code>setTimeout</code> bilan taqlid qilamiz; real kodda <code>serverdanOl</code> o'rnida <code>fetch(\"/api/products\").then(r =&gt; r.json())</code> bo'ladi:</p>",
+      title: "Loading products from a server",
+      html: "<p>In real apps the data is loaded from a server with <code>fetch</code> when the page opens. That is the most classic <code>useEffect</code>. Here we pretend to be the server with <code>setTimeout</code>; in real code <code>loadFromServer</code> would be <code>fetch(\"/api/products\").then(r =&gt; r.json())</code>:</p>",
       code: `const { useState, useEffect } = React;
 
-// Server o'rniga: 1 soniyadan keyin ma'lumot qaytaradi
-function serverdanOl() {
+// Instead of a server: returns data after 1 second
+function loadFromServer() {
   return new Promise((resolve) =>
     setTimeout(() => resolve([
-      { id: 1, nomi: "Noutbuk", narx: 8500000 },
-      { id: 2, nomi: "Planshet", narx: 3900000 },
-      { id: 3, nomi: "Smart soat", narx: 1200000 }
+      { id: 1, name: "Laptop", price: 850 },
+      { id: 2, name: "Tablet", price: 390 },
+      { id: 3, name: "Smart watch", price: 120 }
     ]), 1000)
   );
 }
 
 function App() {
-  const [mahsulotlar, setMahsulotlar] = useState([]);
-  const [yuklanmoqda, setYuklanmoqda] = useState(true);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    serverdanOl().then((data) => {
-      setMahsulotlar(data);
-      setYuklanmoqda(false);
+    loadFromServer().then((data) => {
+      setProducts(data);
+      setLoading(false);
     });
   }, []);
 
-  if (yuklanmoqda) return <p style={{ fontFamily: "system-ui" }}>⏳ Yuklanmoqda...</p>;
+  if (loading) return <p style={{ fontFamily: "system-ui" }}>⏳ Loading...</p>;
 
   return (
     <ul style={{ fontFamily: "system-ui" }}>
-      {mahsulotlar.map((m) => (
-        <li key={m.id}>{m.nomi} — {m.narx.toLocaleString("ru-RU")} so'm</li>
+      {products.map((p) => (
+        <li key={p.id}>{p.name} — \${p.price}</li>
       ))}
     </ul>
   );
 }`
     },
     exercise: {
-      task: "<p>Sekundomer yasang:</p><ol><li><code>soniya</code> state'i (boshida <code>0</code>).</li><li><code>useEffect</code> ichida <code>setInterval</code> bilan har 1000 ms da <code>soniya</code> 1 ga oshsin.</li><li>Tozalash funksiyasida <code>clearInterval</code> qiling.</li><li><code>&lt;h2 id=\"vaqt\"&gt;</code> ichida <code>soniya</code> ko'rinsin.</li></ol><p>(Tekshiruv 2 soniya kutadi)</p>",
+      task: "<p>Build a stopwatch:</p><ol><li>A <code>seconds</code> state (<code>0</code> at the start).</li><li>Inside <code>useEffect</code>, use <code>setInterval</code> to add 1 to <code>seconds</code> every 1000 ms.</li><li>Call <code>clearInterval</code> in the cleanup function.</li><li>Show <code>seconds</code> inside <code>&lt;h2 id=\"time\"&gt;</code>.</li></ol><p>(The check waits 2 seconds)</p>",
       css: `body { font-family: system-ui; padding: 10px; }
-#vaqt { font-size: 48px; color: #7c5cff; }`,
+#time { font-size: 48px; color: #7c5cff; }`,
       starter: `const { useState, useEffect } = React;
 
 function App() {
-  const [soniya, setSoniya] = useState(0);
+  const [seconds, setSeconds] = useState(0);
 
-  // useEffect bilan taymer
+  // a timer with useEffect
 
-  return <h2 id="vaqt">{soniya}</h2>;
+  return <h2 id="time">{seconds}</h2>;
 }`,
-      hint: "<code>useEffect(() =&gt; { const id = setInterval(() =&gt; setSoniya((s) =&gt; s + 1), 1000); return () =&gt; clearInterval(id); }, []);</code>",
+      hint: "<code>useEffect(() =&gt; { const id = setInterval(() =&gt; setSeconds((s) =&gt; s + 1), 1000); return () =&gt; clearInterval(id); }, []);</code>",
       solution: `const { useState, useEffect } = React;
 
 function App() {
-  const [soniya, setSoniya] = useState(0);
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setSoniya((s) => s + 1);
+      setSeconds((s) => s + 1);
     }, 1000);
     return () => clearInterval(id);
   }, []);
 
-  return <h2 id="vaqt">{soniya}</h2>;
+  return <h2 id="time">{seconds}</h2>;
 }`,
       test: `await wait(80);
-const v = q("#vaqt");
-assert(v, "h2#vaqt topilmadi");
-assert(v.textContent.trim() === "0", "Boshida 0 bo'lishi kerak");
+const v = q("#time");
+assert(v, "h2#time was not found");
+assert(v.textContent.trim() === "0", "It should be 0 at the start");
 await wait(2200);
 const n = Number(v.textContent);
-assert(n >= 2 && n <= 3, "2 soniyadan keyin 2 bo'lishi kerak, hozir: " + v.textContent + " (useEffect ga [] berdingizmi?)");
-assert(/useEffect/.test(code), "useEffect dan foydalaning");
-assert(/clearInterval/.test(code), "Tozalash funksiyasida clearInterval qiling");`
+assert(n >= 2 && n <= 3, "After 2 seconds it should be 2, but it is: " + v.textContent + " (did you pass [] to useEffect?)");
+assert(/useEffect/.test(code), "Use useEffect");
+assert(/clearInterval/.test(code), "Call clearInterval in the cleanup function");`
     }
   },
 
   // ---------------------------------------------------------------- R8
   {
     id: "todo-app",
-    title: "Mini loyiha: React'da Todo",
+    title: "Mini project: a Todo app in React",
     emoji: "✅",
     minutes: 14,
     project: "todo",
-    intro: "Endi hamma bilimlarni birlashtiramiz: state, forma, ro'yxat, shartli ko'rsatish. Oddiy JS'dagi <b>Todo</b> loyihasini React'da qanchalik qisqa yozish mumkinligini ko'rasiz.",
+    intro: "Now we combine everything: state, forms, lists and conditional rendering. You will see how much shorter the <b>Todo</b> project from plain JS becomes in React.",
     sections: [
       {
-        h: "Muhim qoida: state'ni to'g'ridan-to'g'ri o'zgartirmang",
-        html: "<p>React state'dagi massiv yoki obyektni <b>o'zgartirmaydi</b> — har doim <b>yangisini</b> yaratadi. Aks holda React o'zgarishni sezmaydi.</p><ul><li>Qo'shish: <code>[...eski, yangi]</code> (spread) — <code>push</code> emas</li><li>O'chirish: <code>eski.filter(...)</code></li><li>O'zgartirish: <code>eski.map(...)</code></li></ul>",
-        code: `const eski = ["Dars", "Sport"];
+        h: "An important rule: don't change state directly",
+        html: "<p>React does not <b>change</b> an array or object in state — it always creates a <b>new</b> one. Otherwise React won't notice the change.</p><ul><li>Add: <code>[...old, item]</code> (spread) — not <code>push</code></li><li>Remove: <code>old.filter(...)</code></li><li>Change: <code>old.map(...)</code></li></ul>",
+        code: `const old = ["Study", "Workout"];
 
-const qoshildi = [...eski, "Kitob"];           // qo'shish
-const ochirildi = eski.filter((t) => t !== "Sport"); // o'chirish
-const ozgardi = eski.map((t) => (t === "Dars" ? "Dars ✅" : t)); // o'zgartirish
+const added = [...old, "Book"];                         // add
+const removed = old.filter((t) => t !== "Workout");     // remove
+const changed = old.map((t) => (t === "Study" ? "Study ✅" : t)); // change
 
-console.log(eski);      // eski massiv o'zgarmadi!
-console.log(qoshildi);
-console.log(ochirildi);
-console.log(ozgardi);`
+console.log(old);      // the old array did not change!
+console.log(added);
+console.log(removed);
+console.log(changed);`
       },
       {
-        h: "To'liq Todo ilova",
-        html: "<p>O'qing va ishga tushiring: qo'shish, bajarildi deb belgilash, o'chirish va statistika. Har bir qism avvalgi darslarda o'rgangan narsangiz.</p>",
+        h: "The full Todo app",
+        html: "<p>Read it and run it: adding, marking as done, deleting and a counter. Every part is something you learned in the previous lessons.</p>",
         code: `const { useState } = React;
 
 function App() {
   const [todos, setTodos] = useState([
-    { id: 1, matn: "React o'rganish", bajarildi: false }
+    { id: 1, text: "Learn React", done: false }
   ]);
-  const [matn, setMatn] = useState("");
+  const [text, setText] = useState("");
 
-  function qosh(e) {
+  function add(e) {
     e.preventDefault();
-    if (!matn.trim()) return;
-    setTodos([...todos, { id: Date.now(), matn: matn.trim(), bajarildi: false }]);
-    setMatn("");
+    if (!text.trim()) return;
+    setTodos([...todos, { id: Date.now(), text: text.trim(), done: false }]);
+    setText("");
   }
 
-  function almashtir(id) {
-    setTodos(todos.map((t) => (t.id === id ? { ...t, bajarildi: !t.bajarildi } : t)));
+  function toggle(id) {
+    setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
   }
 
-  function ochir(id) {
+  function remove(id) {
     setTodos(todos.filter((t) => t.id !== id));
   }
 
-  const qoldi = todos.filter((t) => !t.bajarildi).length;
+  const left = todos.filter((t) => !t.done).length;
 
   return (
     <div style={{ fontFamily: "system-ui", maxWidth: 320 }}>
-      <form onSubmit={qosh}>
-        <input value={matn} onChange={(e) => setMatn(e.target.value)} placeholder="Yangi vazifa..." />
-        <button>Qo'shish</button>
+      <form onSubmit={add}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="A new task..." />
+        <button>Add</button>
       </form>
       <ul style={{ paddingLeft: 18 }}>
         {todos.map((t) => (
           <li key={t.id}>
-            <span onClick={() => almashtir(t.id)}
-              style={{ cursor: "pointer", textDecoration: t.bajarildi ? "line-through" : "none" }}>
-              {t.matn}
+            <span onClick={() => toggle(t.id)}
+              style={{ cursor: "pointer", textDecoration: t.done ? "line-through" : "none" }}>
+              {t.text}
             </span>{" "}
-            <button onClick={() => ochir(t.id)}>🗑</button>
+            <button onClick={() => remove(t.id)}>🗑</button>
           </li>
         ))}
       </ul>
-      <p>{todos.length === 0 ? "Vazifa yo'q 🎉" : qoldi + " ta vazifa qoldi"}</p>
+      <p>{todos.length === 0 ? "No tasks 🎉" : left + " tasks left"}</p>
     </div>
   );
 }`
       }
     ],
     real: {
-      title: "Komponentlarga bo'lish",
-      html: "<p>Real loyihada hammasi bitta <code>App</code> da turmaydi. Ilova kichik komponentlarga bo'linadi: <code>TodoForm</code>, <code>TodoItem</code>. State esa ularning umumiy \"otasi\"da turadi va funksiyalar <b>props</b> orqali uzatiladi — bu React'ning eng muhim g'oyalaridan biri:</p>",
+      title: "Splitting into components",
+      html: "<p>In a real project not everything lives in one <code>App</code>. The app is split into small components: <code>TodoForm</code>, <code>TodoItem</code>. The state lives in their common \"parent\", and functions are passed down through <b>props</b> — one of React's most important ideas:</p>",
       code: `const { useState } = React;
 
 function TodoItem({ todo, onToggle }) {
   return (
     <li onClick={() => onToggle(todo.id)} style={{ cursor: "pointer" }}>
-      {todo.bajarildi ? "✅" : "⬜"} {todo.matn}
+      {todo.done ? "✅" : "⬜"} {todo.text}
     </li>
   );
 }
 
 function App() {
   const [todos, setTodos] = useState([
-    { id: 1, matn: "Komponentlarga bo'lish", bajarildi: true },
-    { id: 2, matn: "Props orqali funksiya uzatish", bajarildi: false }
+    { id: 1, text: "Split into components", done: true },
+    { id: 2, text: "Pass a function through props", done: false }
   ]);
 
   const toggle = (id) =>
-    setTodos(todos.map((t) => (t.id === id ? { ...t, bajarildi: !t.bajarildi } : t)));
+    setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
 
   return (
     <ul style={{ fontFamily: "system-ui", listStyle: "none", padding: 0 }}>
@@ -255,52 +255,52 @@ function App() {
 }`
     },
     exercise: {
-      task: "<p>Vazifa qo'shishni yozing:</p><ol><li><code>todos</code> (massiv, boshida <code>[]</code>) va <code>matn</code> (boshida <code>\"\"</code>) state'lari.</li><li><code>&lt;input id=\"input\"&gt;</code> — <code>matn</code> bilan bog'langan.</li><li><code>&lt;form id=\"forma\"&gt;</code> yuborilganda <code>matn</code> ro'yxatga qo'shilsin (<code>[...todos, matn]</code>) va input tozalansin.</li><li><code>&lt;ul id=\"royxat\"&gt;</code> ichida har bir vazifa <code>&lt;li&gt;</code> bo'lsin.</li></ol>",
+      task: "<p>Write the \"add a task\" part:</p><ol><li>The <code>todos</code> (an array, <code>[]</code> at the start) and <code>text</code> (<code>\"\"</code> at the start) states.</li><li><code>&lt;input id=\"input\"&gt;</code> — connected to <code>text</code>.</li><li>When <code>&lt;form id=\"form\"&gt;</code> is submitted, add <code>text</code> to the list (<code>[...todos, text]</code>) and clear the input.</li><li>Inside <code>&lt;ul id=\"list\"&gt;</code> every task is an <code>&lt;li&gt;</code>.</li></ol>",
       css: `body { font-family: system-ui; padding: 10px; }
 input, button { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ccc; }`,
       starter: `const { useState } = React;
 
 function App() {
-  // todos va matn state'lari
+  // the todos and text states
 
-  function qosh(e) {
+  function add(e) {
     e.preventDefault();
-    // yangi vazifani qo'shing va inputni tozalang
+    // add the new task and clear the input
   }
 
   return (
     <div>
-      <form id="forma" onSubmit={qosh}>
-        <input id="input" placeholder="Vazifa..." />
-        <button>Qo'shish</button>
+      <form id="form" onSubmit={add}>
+        <input id="input" placeholder="Task..." />
+        <button>Add</button>
       </form>
-      <ul id="royxat">
+      <ul id="list">
         {/* todos.map(...) */}
       </ul>
     </div>
   );
 }`,
-      hint: "<code>const [todos, setTodos] = useState([]);</code> va <code>const [matn, setMatn] = useState(\"\");</code>. Qo'shishda: <code>setTodos([...todos, matn]); setMatn(\"\");</code>. Ro'yxat: <code>{todos.map((t, i) =&gt; &lt;li key={i}&gt;{t}&lt;/li&gt;)}</code>",
+      hint: "<code>const [todos, setTodos] = useState([]);</code> and <code>const [text, setText] = useState(\"\");</code>. When adding: <code>setTodos([...todos, text]); setText(\"\");</code>. The list: <code>{todos.map((t, i) =&gt; &lt;li key={i}&gt;{t}&lt;/li&gt;)}</code>",
       solution: `const { useState } = React;
 
 function App() {
   const [todos, setTodos] = useState([]);
-  const [matn, setMatn] = useState("");
+  const [text, setText] = useState("");
 
-  function qosh(e) {
+  function add(e) {
     e.preventDefault();
-    if (!matn.trim()) return;
-    setTodos([...todos, matn.trim()]);
-    setMatn("");
+    if (!text.trim()) return;
+    setTodos([...todos, text.trim()]);
+    setText("");
   }
 
   return (
     <div>
-      <form id="forma" onSubmit={qosh}>
-        <input id="input" value={matn} onChange={(e) => setMatn(e.target.value)} placeholder="Vazifa..." />
-        <button>Qo'shish</button>
+      <form id="form" onSubmit={add}>
+        <input id="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Task..." />
+        <button>Add</button>
       </form>
-      <ul id="royxat">
+      <ul id="list">
         {todos.map((t, i) => (
           <li key={i}>{t}</li>
         ))}
@@ -309,43 +309,43 @@ function App() {
   );
 }`,
       test: `await wait(80);
-const inp = q("#input"), forma = q("#forma");
-assert(inp && forma, "#input va #forma topilmadi");
-typeInto(inp, "Dars qilish"); await wait(40);
-forma.requestSubmit(); await wait(80);
-let li = qa("#royxat li");
-assert(li.length === 1, "Birinchi vazifa qo'shilgandan keyin 1 ta li bo'lishi kerak, hozir: " + li.length);
-assert(li[0] && li[0].textContent.includes("Dars qilish"), "li matni yozilgan vazifa bo'lishi kerak");
-assert(q("#input").value === "", "Qo'shilgandan keyin input tozalanishi kerak (setMatn(\\"\\"))");
-typeInto(q("#input"), "Sport"); await wait(40);
-forma.requestSubmit(); await wait(80);
-li = qa("#royxat li");
-assert(li.length === 2, "Ikkinchi vazifadan keyin 2 ta li bo'lishi kerak, hozir: " + li.length);`
+const inp = q("#input"), form = q("#form");
+assert(inp && form, "#input and #form were not found");
+typeInto(inp, "Study"); await wait(40);
+form.requestSubmit(); await wait(80);
+let li = qa("#list li");
+assert(li.length === 1, "After adding the first task there should be 1 li, but there are: " + li.length);
+assert(li[0] && li[0].textContent.includes("Study"), "The li text should be the typed task");
+assert(q("#input").value === "", "The input should be cleared after adding (setText(\\"\\"))");
+typeInto(q("#input"), "Workout"); await wait(40);
+form.requestSubmit(); await wait(80);
+li = qa("#list li");
+assert(li.length === 2, "After the second task there should be 2 li elements, but there are: " + li.length);`
     }
   },
 
   // ---------------------------------------------------------------- R9
   {
     id: "vite",
-    title: "Haqiqiy React loyiha: Vite",
+    title: "A real React project: Vite",
     emoji: "🚀",
     minutes: 12,
     project: null,
-    intro: "Shu paytgacha React'ni shu ilova ichida yozdingiz. Haqiqiy loyiha esa kompyuteringizda, alohida fayllarda yoziladi va <b>Vite</b> degan asbob bilan ishga tushiriladi. Bu dars — sizning birinchi haqiqiy React loyihangiz uchun yo'riqnoma.",
+    intro: "Until now you wrote React inside this app. A real project lives on your computer in separate files and is run with a tool called <b>Vite</b>. This lesson is a guide for your first real React project.",
     sections: [
       {
-        h: "1-qadam: Node.js va loyiha yaratish",
-        html: "<p>Avval <b>Node.js</b> ni o'rnating (nodejs.org dan <i>LTS</i> versiyasi). Keyin terminalda (Windows'da — <i>PowerShell</i>) quyidagilarni ketma-ket yozing:</p>",
+        h: "Step 1: Node.js and creating the project",
+        html: "<p>First install <b>Node.js</b> (the <i>LTS</i> version from nodejs.org). Then type these commands one after another in a terminal (on Windows — <i>PowerShell</i>):</p>",
         lang: "TERMINAL",
         run: false,
-        code: `npm create vite@latest mening-ilovam -- --template react
-cd mening-ilovam
+        code: `npm create vite@latest my-app -- --template react
+cd my-app
 npm install
 npm run dev`
       },
       {
-        h: "2-qadam: Fayllar tuzilishi",
-        html: "<p><code>npm run dev</code> dan keyin brauzerda <code>http://localhost:5173</code> ni oching. Loyiha papkasi shunday ko'rinadi:</p><ul><li><code>index.html</code> — yagona HTML sahifa, ichida <code>&lt;div id=\"root\"&gt;</code></li><li><code>src/main.jsx</code> — React'ni <code>#root</code> ga ulaydi</li><li><code>src/App.jsx</code> — asosiy komponent (shu yerdan boshlaysiz)</li><li><code>src/components/</code> — o'z komponentlaringiz uchun papka (o'zingiz yaratasiz)</li><li><code>package.json</code> — loyiha sozlamalari va kutubxonalar ro'yxati</li></ul><p><code>src/main.jsx</code> ichida aynan shu kod bo'ladi (bu ilovada buni o'zimiz qilib berardik):</p>",
+        h: "Step 2: The file structure",
+        html: "<p>After <code>npm run dev</code>, open <code>http://localhost:5173</code> in your browser. The project folder looks like this:</p><ul><li><code>index.html</code> — the only HTML page, with a <code>&lt;div id=\"root\"&gt;</code> inside</li><li><code>src/main.jsx</code> — connects React to <code>#root</code></li><li><code>src/App.jsx</code> — the main component (you start here)</li><li><code>src/components/</code> — a folder for your own components (you create it)</li><li><code>package.json</code> — the project settings and the list of libraries</li></ul><p>This is exactly the code inside <code>src/main.jsx</code> (in this app we did it for you):</p>",
         lang: "MAIN.JSX",
         run: false,
         code: `import { StrictMode } from "react";
@@ -360,13 +360,13 @@ createRoot(document.getElementById("root")).render(
 );`
       },
       {
-        h: "3-qadam: import va export",
-        html: "<p>Har bir komponent odatda alohida faylda bo'ladi. <code>export default</code> — faylni tashqariga \"chiqaradi\", <code>import</code> — boshqa faylda ishlatadi. Hook'lar ham <code>import { useState } from \"react\"</code> deb olinadi (bu ilovada <code>React.useState</code> yoki <code>const { useState } = React</code> yozganimiz shuning o'rnida edi).</p>",
+        h: "Step 3: import and export",
+        html: "<p>Each component usually lives in its own file. <code>export default</code> \"exports\" something from a file, and <code>import</code> uses it in another file. Hooks are also imported: <code>import { useState } from \"react\"</code> (in this app, writing <code>React.useState</code> or <code>const { useState } = React</code> did the same job).</p>",
         lang: "SRC/COMPONENTS/HEADER.JSX  →  SRC/APP.JSX",
         run: false,
         code: `// src/components/Header.jsx
-export default function Header({ sarlavha }) {
-  return <header className="header">{sarlavha}</header>;
+export default function Header({ title }) {
+  return <header className="header">{title}</header>;
 }
 
 // src/App.jsx
@@ -374,59 +374,59 @@ import { useState } from "react";
 import Header from "./components/Header.jsx";
 
 export default function App() {
-  const [son, setSon] = useState(0);
+  const [count, setCount] = useState(0);
   return (
     <>
-      <Header sarlavha="Mening ilovam" />
-      <button onClick={() => setSon(son + 1)}>{son}</button>
+      <Header title="My app" />
+      <button onClick={() => setCount(count + 1)}>{count}</button>
     </>
   );
 }`
       },
       {
-        h: "4-qadam: Internetga chiqarish",
-        html: "<p>Tayyor loyihani yig'ish: <code>npm run build</code> — natija <code>dist/</code> papkasiga tushadi. Uni Cloudflare, Vercel yoki Netlify'ga joylaysiz. Eng oson yo'l — kodni <b>GitHub</b> ga yuklab, Cloudflare'da <i>Connect to Git</i> qilish (bu ilovani ham aynan shunday joyladik!). Sozlamalar: build buyrug'i <code>npm run build</code>, natija papkasi <code>dist</code>.</p>",
+        h: "Step 4: Publishing on the internet",
+        html: "<p>To build the finished project run <code>npm run build</code> — the result goes into the <code>dist/</code> folder. You host it on Cloudflare, Vercel or Netlify. The easiest way is to push the code to <b>GitHub</b> and use <i>Connect to Git</i> in Cloudflare (this app was published exactly like that!). Settings: build command <code>npm run build</code>, output folder <code>dist</code>.</p>",
         lang: "TERMINAL",
         run: false,
         code: `npm run build
 git init
 git add .
-git commit -m "Birinchi React loyiham"`
+git commit -m "My first React project"`
       }
     ],
     real: {
-      title: "Real sintaksis shu yerda ham ishlaydi",
-      html: "<p>Bu ilova <code>import ... from \"react\"</code> va <code>export default</code> qatorlarini ham tushunadi. Quyidagi kod — haqiqiy loyihadagi <code>App.jsx</code> bilan bir xil. Ishga tushiring va tungi rejimni almashtiring:</p>",
+      title: "The real syntax works here too",
+      html: "<p>This app also understands <code>import ... from \"react\"</code> and <code>export default</code>. The code below is the same as an <code>App.jsx</code> in a real project. Run it and switch the dark mode:</p>",
       code: `import { useState } from "react";
 
 export default function App() {
   const [dark, setDark] = useState(false);
 
-  const stil = {
+  const style = {
     fontFamily: "system-ui", padding: 16, borderRadius: 12, transition: "all .3s",
     background: dark ? "#0f172a" : "#f8fafc",
     color: dark ? "#e2e8f0" : "#0f172a"
   };
 
   return (
-    <div style={stil}>
-      <h2>{dark ? "🌙 Tungi rejim" : "☀️ Kunduzgi rejim"}</h2>
-      <button onClick={() => setDark(!dark)}>Almashtirish</button>
+    <div style={style}>
+      <h2>{dark ? "🌙 Dark mode" : "☀️ Light mode"}</h2>
+      <button onClick={() => setDark(!dark)}>Switch</button>
     </div>
   );
 }`
     },
     exercise: {
-      task: "<p>Haqiqiy loyiha uslubida yozing:</p><ol><li>Birinchi qatorda <code>import { useState } from \"react\";</code></li><li><code>export default function App()</code> komponenti.</li><li><code>dark</code> state'i (boshida <code>false</code>).</li><li><code>&lt;div id=\"box\"&gt;</code> ning <code>className</code> i <code>dark</code> bo'lsa <code>\"dark\"</code>, aks holda <code>\"light\"</code> bo'lsin.</li><li>Ichidagi <code>&lt;button id=\"btn\"&gt;</code> <code>dark</code> ni almashtirsin.</li></ol>",
+      task: "<p>Write it in the style of a real project:</p><ol><li>On the first line: <code>import { useState } from \"react\";</code></li><li>An <code>export default function App()</code> component.</li><li>A <code>dark</code> state (<code>false</code> at the start).</li><li>The <code>className</code> of <code>&lt;div id=\"box\"&gt;</code> should be <code>\"dark\"</code> when dark is true, otherwise <code>\"light\"</code>.</li><li>A <code>&lt;button id=\"btn\"&gt;</code> inside it switches <code>dark</code>.</li></ol>",
       css: `body { font-family: system-ui; padding: 10px; }
 #box { padding: 16px; border-radius: 12px; transition: all .3s; }
 .light { background: #f1f5f9; color: #0f172a; }
 .dark { background: #0f172a; color: #e2e8f0; }`,
       starter: `// 1. import
 
-// 2-5. App komponenti
+// 2-5. the App component
 `,
-      hint: "<code>&lt;div id=\"box\" className={dark ? \"dark\" : \"light\"}&gt;</code> va <code>&lt;button id=\"btn\" onClick={() =&gt; setDark(!dark)}&gt;Almashtirish&lt;/button&gt;</code>",
+      hint: "<code>&lt;div id=\"box\" className={dark ? \"dark\" : \"light\"}&gt;</code> and <code>&lt;button id=\"btn\" onClick={() =&gt; setDark(!dark)}&gt;Switch&lt;/button&gt;</code>",
       solution: `import { useState } from "react";
 
 export default function App() {
@@ -434,21 +434,21 @@ export default function App() {
 
   return (
     <div id="box" className={dark ? "dark" : "light"}>
-      <h2>{dark ? "🌙 Tun" : "☀️ Kun"}</h2>
-      <button id="btn" onClick={() => setDark(!dark)}>Almashtirish</button>
+      <h2>{dark ? "🌙 Night" : "☀️ Day"}</h2>
+      <button id="btn" onClick={() => setDark(!dark)}>Switch</button>
     </div>
   );
 }`,
       test: `await wait(80);
-assert(/import\\s*\\{\\s*useState\\s*\\}\\s*from\\s*["']react["']/.test(code), "Birinchi qatorda: import { useState } from \\"react\\";");
-assert(/export\\s+default\\s+function\\s+App/.test(code), "export default function App() deb yozing");
+assert(/import\\s*\\{\\s*useState\\s*\\}\\s*from\\s*["']react["']/.test(code), "On the first line: import { useState } from \\"react\\";");
+assert(/export\\s+default\\s+function\\s+App/.test(code), "Write export default function App()");
 const box = q("#box"), btn = q("#btn");
-assert(box && btn, "#box va #btn topilmadi");
-assert(box.className === "light", "Boshida className \\"light\\" bo'lishi kerak, hozir: \\"" + box.className + "\\"");
+assert(box && btn, "#box and #btn were not found");
+assert(box.className === "light", "At the start className should be \\"light\\", but it is: \\"" + box.className + "\\"");
 btn.click(); await wait(60);
-assert(q("#box").className === "dark", "Bosilgandan keyin className \\"dark\\" bo'lishi kerak");
+assert(q("#box").className === "dark", "After the click className should be \\"dark\\"");
 btn.click(); await wait(60);
-assert(q("#box").className === "light", "Yana bosilganda \\"light\\" ga qaytishi kerak");`
+assert(q("#box").className === "light", "After another click it should go back to \\"light\\"");`
     }
   }
 );

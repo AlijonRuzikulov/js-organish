@@ -1,144 +1,142 @@
 # JS Organish 🚀
 
-JavaScriptni **real loyihalar** orqali o'rganish uchun interaktiv ilova.
-Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahoti ko'rasiz.
+An interactive app for learning JavaScript by building **real projects**.
+In every project you write the HTML, CSS and JS yourself and see the result instantly.
 
-## Imkoniyatlar
+**🇺🇿 Hover translation:** the whole app is in English. Rest your mouse on any word you don't know
+(no click needed) and a small tooltip shows its Uzbek translation — great practice for English job interviews.
+Word forms are recognised (`variables` → variable, `returns` → return, `running` → run), and code
+identifiers are split into words (`getElementById` → get + element + by + id).
 
-- 📚 **12 ta dars (boshlovchilar uchun)**: sodda tushuntirish, ishga tushirib va o'zgartirib ko'riladigan misollar,
-  "🏢 Real loyihada" bo'limi (Instagram, Telegram, onlayn do'konlarda qanday ishlatiladi) va
-  avtomatik tekshiriladigan mashq (**✓ Tekshirish**)
-- ⌨️ **Aqlli muharrir**: yozayotganda takliflar (kalit so'zlar, buyruqlar, o'z o'zgaruvchilaringiz) — ↑↓ tanlash,
-  Enter / Tab qo'yish, `Ctrl + Space` ochish; qavs va qo'shtirnoqlar avtomatik yopiladi
-- 💡 **O'zbekcha xato tushuntirishlari**: `x is not defined` kabi xatolar sodda tilda izohlanadi
-- 🔥 **Kunlik seriya va maqsad**: har kuni mashq qilsangiz seriya o'sadi; kunlik maqsad (1/3/5 ⭐), haftalik kalendar
-- 🔁 **Takrorlash**: o'tilgan darslardan 63 ta savol oraliqli takrorlash usulida qaytadi (1, 3, 7, 14, 30 kun)
-- 🐞 **Xatoni top**: 13 ta xatoli kod (JS va React) — eng ko'p uchraydigan xatolarni topib tuzatish
-- 📝 **Kod daftari**: faqat kod ko'rinadigan butun ekranli oyna — erkin yozish uchun. Enter yangi qatorni boshidan ochadi,
-  kod avtomatik saqlanadi, `Ctrl + Enter` bilan ishga tushadi (JS yoki React). **➕ Yangi** — xohlagancha daftar,
-  **📚** — daftarlar ro'yxati (alohida panel: qidiruv, nom o'zgartirish, o'chirish)
-- 🧩 **13 ta real loyiha**: osondan qiyingacha
-- ⚛️ **9 ta React darsi**: komponentlar, props, useState, ro'yxatlar, formalar, useEffect, React'da Todo
-  va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Sucrase orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
-- ✍️ **Kod muharriri**: HTML / CSS / JS tablari, qator raqamlari, `Tab` bilan surish, qavslarni avtomatik yopish
-- 👀 **Jonli natija**: kod yozganingiz sari natija avtomatik yangilanadi (`Ctrl + Enter` bilan qo'lda ishga tushirish)
-- 🖥️ **Ichki konsol**: `console.log`, ogohlantirishlar va xatolar shu yerda ko'rinadi
-- 📋 **Vazifalar va tushunchalar**: har bir loyihada nima qilish kerakligi bosqichma-bosqich yozilgan
-- 🔑 **Yechim**: qiynalsangiz tayyor yechimni ko'rishingiz mumkin
-- 💾 **Saqlash**: kodingiz va progressingiz brauzerda saqlanadi
-- ✨ **Animatsiyalar**: 3D kub, ripple tugmalar, konfetti, silliq o'tishlar
-- 🌗 Tun / kun rejimi, 📱 telefonda ham ishlaydi
+## Features
 
-## Darslar
+- 📚 **12 lessons for beginners**: simple explanations, examples you can run and edit,
+  an "🏢 In real projects" part (how it is used on Instagram, Telegram, in online shops) and
+  an exercise that is checked automatically (**✓ Check**)
+- ⚛️ **9 React lessons**: components, props, useState, lists, forms, useEffect, a Todo app in React
+  and setting up a real project with Vite. JSX runs in the browser through Sucrase; `import`/`export` lines are understood too
+- 🧩 **13 real projects**: from easy to hard
+- 🐞 **Find the bug**: 13 snippets (JS and React) with the mistakes beginners make most often
+- 🔁 **Review**: 63 questions from the lessons you finished come back with spaced repetition (1, 3, 7, 14, 30 days)
+- 🔥 **Daily streak and goal**: practise every day and your streak grows; daily goal (1/3/5 ⭐), weekly calendar
+- 📝 **Code notebook**: a full-screen, code-only editor for free practice. Enter starts a new line at the beginning,
+  code is saved automatically, `Ctrl + Enter` runs it (JS or React). **➕ New** — as many notebooks as you like,
+  **📚** — the list of notebooks (a separate panel: search, rename, delete)
+- ⌨️ **Smart editor**: suggestions while you type (keywords, commands, your own variables) — ↑↓ choose,
+  Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically
+- 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
+- 👀 **Live result** and a built-in **console** for `console.log`, warnings and errors
+- 💾 **Saved in the browser**: your code and progress are kept in localStorage
+- ✨ Animations, 🌗 dark / light mode, 📱 works on phones
 
-| # | Dars | Real loyihada |
-|---|------|---------------|
-| 1 | 👋 JavaScript nima? console.log | Xatolarni topish (debug) |
-| 2 | 📦 O'zgaruvchilar: let va const | Like soni, savatcha |
-| 3 | 🔤 Ma'lumot turlari va matnlar | Telegram bot xabari, narx formati |
-| 4 | ⚙️ Funksiyalar | Savatcha summasini hisoblash |
-| 5 | 🔀 Shartlar: if / else | Bepul yetkazib berish, login tekshiruvi |
-| 6 | 📚 Massivlar | Todo ro'yxat, pleylist |
-| 7 | 🔁 Sikllar va massiv metodlari | Do'kondagi qidiruv va filtr |
-| 8 | 🧱 Obyektlar | Serverdan keladigan JSON |
-| 9 | 🌳 DOM | Bildirishnomalar soni, mahsulotlar ro'yxati |
-| 10 | 👆 Hodisalar | Like tugmasi, jonli qidiruv |
-| 11 | ⏳ setTimeout, setInterval | Toast xabarlar, SMS kod taymeri |
-| 12 | 💾 localStorage | Tungi rejimni eslab qolish |
+## Lessons
 
-## React darslari
+| # | Lesson | In real projects |
+|---|--------|------------------|
+| 1 | 👋 What is JavaScript? console.log | Finding bugs (debugging) |
+| 2 | 📦 Variables: let and const | Like counts, a shopping cart |
+| 3 | 🔤 Data types and strings | A Telegram bot message, price formatting |
+| 4 | ⚙️ Functions | Calculating the cart total |
+| 5 | 🔀 Conditions: if / else | Free delivery, a login check |
+| 6 | 📚 Arrays | A todo list, a playlist |
+| 7 | 🔁 Loops and array methods | Search and filters in a shop |
+| 8 | 🧱 Objects | JSON from a server |
+| 9 | 🌳 The DOM | A notification counter, a product list |
+| 10 | 👆 Events | A like button, live search |
+| 11 | ⏳ setTimeout, setInterval | Toast messages, an SMS code timer |
+| 12 | 💾 localStorage | Remembering dark mode |
 
-| # | Dars | Real loyihada |
-|---|------|---------------|
-| 1 | ⚛️ React nima? Komponent va JSX | Instagram — komponentlar daraxti |
-| 2 | 🎁 Props | Do'kondagi mahsulot kartochkalari |
-| 3 | 🔄 useState | Savatchadagi mahsulot soni |
-| 4 | 📋 Ro'yxatlar va key | Telegram chat xabarlari |
-| 5 | 🔀 Shartli ko'rsatish | "Yuklanmoqda..." holati |
-| 6 | 📝 Formalar va input | Jonli qidiruv |
-| 7 | ⏱️ useEffect | Serverdan ma'lumot yuklash |
-| 8 | ✅ Mini loyiha: React'da Todo | Komponentlarga bo'lish |
-| 9 | 🚀 Haqiqiy loyiha: Vite | `npm create vite`, fayllar tuzilishi, deploy |
+## React lessons
 
-## Loyihalar
+| # | Lesson | In real projects |
+|---|--------|------------------|
+| 1 | ⚛️ What is React? Components and JSX | Instagram — a tree of components |
+| 2 | 🎁 Props | Product cards in a shop |
+| 3 | 🔄 useState | The quantity of a product in the cart |
+| 4 | 📋 Lists and keys | Telegram chat messages |
+| 5 | 🔀 Conditional rendering | The "Loading..." state |
+| 6 | 📝 Forms and inputs | Live search |
+| 7 | ⏱️ useEffect | Loading data from a server |
+| 8 | ✅ Mini project: a Todo app in React | Splitting into components |
+| 9 | 🚀 A real project: Vite | `npm create vite`, the file structure, deploying |
 
-| # | Loyiha | Daraja | Nimani o'rganasiz |
-|---|--------|--------|-------------------|
-| 1 | 🔢 Hisoblagich | Oson | `querySelector`, `addEventListener`, `classList` |
-| 2 | 🎨 Rang o'zgartiruvchi | Oson | `Math.random`, `style`, `keydown` |
-| 3 | ⏰ Raqamli va analog soat | Oson | `Date`, `setInterval`, `transform: rotate` |
-| 4 | 🪟 Modal oyna | Oson | `classList`, `event.target`, CSS transition |
-| 5 | ✅ Todo ro'yxat | O'rta | massivlar, `createElement`, `localStorage` |
-| 6 | ⏱️ Sekundomer | O'rta | `requestAnimationFrame`, SVG animatsiya |
-| 7 | 🧮 Kalkulyator | O'rta | event delegation, `dataset`, `switch` |
-| 8 | 🖼️ Rasm slayderi | O'rta | `translateX`, `%` operatori, avtoplay |
-| 9 | ❓ Viktorina o'yini | O'rta | obyektlar massivi, `setTimeout` |
-| 10 | ⌨️ Yozuv mashinkasi effekti | O'rta | `setTimeout`, `async/await` |
-| 11 | 🗂️ Kanban (Drag & Drop) | Qiyin | HTML5 Drag & Drop API |
-| 12 | 🐍 Ilon o'yini | Qiyin | `canvas`, o'yin sikli |
-| 13 | ✨ Zarralar animatsiyasi | Qiyin | `class`, `requestAnimationFrame`, `Math.hypot` |
+## Projects
 
-## Ishga tushirish
+| # | Project | Level | What you learn |
+|---|---------|-------|----------------|
+| 1 | 🔢 Counter | Easy | `querySelector`, `addEventListener`, `classList` |
+| 2 | 🎨 Color flipper | Easy | `Math.random`, `style`, `keydown` |
+| 3 | ⏰ Digital and analog clock | Easy | `Date`, `setInterval`, `transform: rotate` |
+| 4 | 🪟 Modal window | Easy | `classList`, `event.target`, CSS transitions |
+| 5 | ✅ Todo list | Medium | arrays, `createElement`, `localStorage` |
+| 6 | ⏱️ Stopwatch | Medium | `requestAnimationFrame`, SVG animation |
+| 7 | 🧮 Calculator | Medium | event delegation, `dataset`, `switch` |
+| 8 | 🖼️ Image slider | Medium | `translateX`, the `%` operator, autoplay |
+| 9 | ❓ Quiz game | Medium | arrays of objects, `setTimeout` |
+| 10 | ⌨️ Typewriter effect | Medium | `setTimeout`, `async/await` |
+| 11 | 🗂️ Kanban (Drag & Drop) | Hard | the HTML5 Drag & Drop API |
+| 12 | 🐍 Snake game | Hard | `canvas`, the game loop |
+| 13 | ✨ Particle animation | Hard | `class`, `requestAnimationFrame`, `Math.hypot` |
 
-Hech narsa o'rnatish shart emas. `index.html` faylini brauzerda oching.
+## Running it
 
-Yoki lokal server bilan:
+Nothing to install — just open `index.html` in a browser.
+
+Or with a local server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-So'ng brauzerda `http://localhost:8000` ni oching.
+Then open `http://localhost:8000` in your browser.
 
 ### Cloudflare Workers
 
-Loyiha Cloudflare'ga GitHub orqali ulangan: shu branch'ga har push qilinganda sayt avtomatik qayta yuklanadi.
-Sozlama `wrangler.jsonc` da, yuklanmaydigan fayllar esa `.assetsignore` da yozilgan.
+The project is connected to Cloudflare through GitHub: every push to this branch redeploys the site automatically.
+The settings are in `wrangler.jsonc`, and the files that are not uploaded are listed in `.assetsignore`.
 
-Qo'lda yuklash uchun:
+To deploy by hand:
 
 ```bash
 npx wrangler deploy
 ```
 
-### GitHub Pages orqali internetga chiqarish
-
-Repo sozlamalarida: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)`** ni tanlang.
-Bir necha daqiqadan so'ng ilova `https://<username>.github.io/js-organish/` manzilida ochiladi.
-
-## Fayl tuzilishi
+## File structure
 
 ```
-index.html          — sahifa tuzilishi
-css/style.css       — dizayn va animatsiyalar
-js/app.js           — ilova mantiqi (muharrir, natija, konsol, progress)
-js/projects-1..4.js — loyihalar: vazifalar, boshlang'ich kod va yechimlar
-js/lessons-1..3.js  — darslar: tushuntirish, misollar, mashq va tekshiruvlar
-js/react-1..3.js    — React darslari
-js/bugs.js          — "Xatoni top" mashqlari
-js/review.js        — takrorlash savollari
-js/practice.js      — kunlik seriya, maqsad va takrorlash mexanizmi (plagin)
-js/daftar.js        — kod daftari (plagin)
-js/autocomplete.js  — muharrirdagi takliflar (plagin)
-vendor/             — React 18.3.1 (MIT) va Sucrase 3.35 JSX tarjimoni (MIT; litsenziyalar LICENSE-*.txt da)
+index.html          — the page structure
+css/style.css       — design and animations
+js/app.js           — app logic (editor, results, console, progress, plugin API)
+js/projects-1..4.js — projects: tasks, starter code and solutions
+js/lessons-1..3.js  — lessons: explanations, examples, exercises and checks
+js/react-1..3.js    — React lessons
+js/bugs.js          — "Find the bug" exercises
+js/review.js        — review questions
+js/practice.js      — daily streak, goal and spaced repetition (plugin)
+js/daftar.js        — the code notebook (plugin)
+js/autocomplete.js  — editor suggestions (plugin)
+js/translate.js     — hover translation English → Uzbek
+js/dict-1..3.js     — the English → Uzbek dictionary
+vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)
 ```
 
-## Yangi loyiha qo'shish
+## Adding a new project
 
-`js/projects-4.js` (yoki yangi fayl) ichida `window.PROJECTS.push({...})` qiling:
+Call `window.PROJECTS.push({...})` in `js/projects-4.js` (or a new file):
 
 ```js
 {
-  id: "my-project",            // URL uchun noyob nom
-  title: "Mening loyiham",
+  id: "my-project",            // a unique name for the URL
+  title: "My project",
   emoji: "🎯",
-  level: 1,                    // 1 — oson, 2 — o'rta, 3 — qiyin
-  desc: "Qisqa tavsif",
-  tasks: ["1-vazifa", "2-vazifa"],
+  level: 1,                    // 1 — easy, 2 — medium, 3 — hard
+  desc: "A short description",
+  tasks: ["Task 1", "Task 2"],
   concepts: ["addEventListener"],
   starter:  { html: "...", css: "...", js: "..." },
-  solution: { js: "..." }      // html/css berilmasa starter'dagisi olinadi
+  solution: { js: "..." }      // if html/css are missing, the starter's are used
 }
 ```
 
-Yangi fayl yaratsangiz, uni `index.html` da `app.js` dan **oldin** ulang.
+If you create a new file, include it in `index.html` **before** `app.js`.
+New English words can be added to `js/dict-*.js` so they get a hover translation.

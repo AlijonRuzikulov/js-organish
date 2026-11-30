@@ -12,7 +12,7 @@
     r: { items: REACT_LESSONS, react: true },
     b: { items: BUGS, react: false }
   };
-  const LEVELS = { 1: "Oson", 2: "O'rta", 3: "Qiyin" };
+  const LEVELS = { 1: "Easy", 2: "Medium", 3: "Hard" };
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const stripHtml = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent; };
@@ -27,10 +27,10 @@
       } catch (e) { return fallback; }
     },
     set(key, value) {
-      try { localStorage.setItem("jso:" + key, JSON.stringify(value)); } catch (e) { /* e'tiborsiz */ }
+      try { localStorage.setItem("jso:" + key, JSON.stringify(value)); } catch (e) { /* ignore */ }
     },
     remove(key) {
-      try { localStorage.removeItem("jso:" + key); } catch (e) { /* e'tiborsiz */ }
+      try { localStorage.removeItem("jso:" + key); } catch (e) { /* ignore */ }
     }
   };
 
@@ -173,7 +173,7 @@
     });
 
     [el.lessonList, el.list, el.reactList, el.bugList].forEach((ul) => {
-      if (!ul.children.length) ul.innerHTML = `<li class="project-item">Hech narsa topilmadi 🤷</li>`;
+      if (!ul.children.length) ul.innerHTML = `<li class="project-item">Nothing found 🤷</li>`;
     });
     hooks.list.forEach((fn) => fn());
   }
@@ -191,7 +191,7 @@
         <span class="card-emoji">${l.emoji}</span><h3></h3><p></p>
         <div class="card-foot">${track === "b"
           ? `<span class="badge lvl-${l.level}">${LEVELS[l.level]}</span><span>${l.react ? "⚛️ React" : "JavaScript"}</span>`
-          : `<span>⏱ ${l.minutes} daqiqa</span><span>✍️ mashq bor</span>`}</div>`;
+          : `<span>⏱ ${l.minutes} min</span><span>✍️ exercise</span>`}</div>`;
       card.querySelector("h3").textContent = l.title;
       const intro = stripHtml(l.intro);
       card.querySelector("p").textContent = intro.length > 110 ? intro.slice(0, 107) + "..." : intro;
@@ -212,7 +212,7 @@
       card.innerHTML = `<span class="card-emoji">${p.emoji}</span>
         <h3></h3><p></p>
         <div class="card-foot"><span class="badge lvl-${p.level}">${LEVELS[p.level]}</span>
-        <span>${p.tasks.length} ta vazifa</span></div>`;
+        <span>${p.tasks.length} tasks</span></div>`;
       card.querySelector("h3").textContent = `${i + 1}. ${p.title}`;
       card.querySelector("p").textContent = p.desc;
       card.addEventListener("click", () => go("p/" + p.id));
@@ -290,7 +290,7 @@
     renderCards();
     renderList();
     hooks.home.forEach((fn) => fn());
-    document.title = "JS Organish — Real loyihalar";
+    document.title = "JS Organish — Learn by building real projects";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -367,7 +367,7 @@
   window.addEventListener("error", function (e) {
     // qator raqamini foydalanuvchi kodiga nisbatan hisoblaymiz
     var ln = e.lineno ? e.lineno - (window.__off || 0) : 0;
-    send("error", [e.message + (ln > 0 ? " (" + ln + "-qator)" : "")]);
+    send("error", [e.message + (ln > 0 ? " (line " + ln + ")" : "")]);
   });
   window.addEventListener("unhandledrejection", function (e) { send("error", ["Promise: " + (e.reason && e.reason.message || e.reason)]); });
   document.addEventListener("keydown", function (e) {
@@ -413,10 +413,10 @@ ${test.replace(/<\/script/gi, "<\\/script")}
     var m2 = /Cannot access '(\\w+)' before initialization/.exec(e.message);
     var m3 = /(\\w+) is not a function/.exec(e.message);
     fails.push(
-      m1 ? "«" + m1[1] + "» topilmadi — u e'lon qilinganini va nomi to'g'ri yozilganini tekshiring" :
-      m2 ? "«" + m2[1] + "» e'lon qilinishidan oldin ishlatilgan yoki kodda xato bor" :
-      m3 ? "«" + m3[1] + "» funksiya emas" :
-      "Xato: " + e.message
+      m1 ? '"' + m1[1] + '" was not found — check that it is declared and its name is spelled correctly' :
+      m2 ? '"' + m2[1] + '" is used before it is declared, or there is an error in the code' :
+      m3 ? '"' + m3[1] + '" is not a function' :
+      "Error: " + e.message
     );
   }
   parent.postMessage({ __jso: true, type: "check", pass: fails.length === 0, fails: fails }, "*");
@@ -449,7 +449,7 @@ ${test.replace(/<\/script/gi, "<\\/script")}
         .then(([, react, dom]) => (kit = { react, dom }))
         .catch((e) => {
           kitPromise = null;
-          throw new Error("React yuklanmadi — internet aloqasini tekshirib, qayta urinib ko'ring (" + e.message + ")");
+          throw new Error("React could not be loaded — check your internet connection and try again (" + e.message + ")");
         });
     }
     return kitPromise;
@@ -505,7 +505,7 @@ ${test.replace(/<\/script/gi, "<\\/script")}
   function compileMessage(e) {
     const line = e.loc ? e.loc.line : null;
     const msg = String(e.message).split("\n")[0].replace(/\s*\(\d+:\d+\)\s*$/, "");
-    return "SyntaxError: " + msg + (line ? " (" + line + "-qator)" : "");
+    return "SyntaxError: " + msg + (line ? " (line " + line + ")" : "");
   }
 
   // JS yoki React (JSX) kodidan iframe hujjatini tayyorlash
@@ -536,23 +536,23 @@ ${react ? reactScripts() : ""}
 
   // Ko'p uchraydigan xatolarni o'zbekcha tushuntirish
   const ERROR_TIPS = [
-    [/Unterminated regular expression/, () => "Ehtimol, JSX'da bir nechta element yonma-yon qaytarilgan — hammasini <div>...</div> yoki <>...</> ichiga o'rang. Yoki biror teg noto'g'ri yopilgan."],
-    [/Cannot use import statement|import declarations may only appear|'import' and 'export'/, () => "Bu yerda faqat \"react\" dan import ishlaydi. Boshqa fayllardan import (./App) faqat haqiqiy loyihada (Vite) ishlaydi — komponentni shu yerning o'zida yozing."],
-    [/Adjacent JSX elements must be wrapped/, () => "JSX bitta ota element ichida bo'lishi kerak: hammasini <div>...</div> yoki <>...</> bilan o'rang."],
-    [/Expected corresponding JSX closing tag|Unterminated JSX contents/, () => "Teg yopilmagan: har bir <teg> uchun </teg> yozing yoki o'zi yopiladigan <teg /> ishlating."],
-    [/unique "key" prop/, () => "Ro'yxatdagi har bir elementga noyob key bering, masalan: <li key={item.id}>"],
-    [/Objects are not valid as a React child/, () => "Obyektni to'g'ridan-to'g'ri JSX'ga qo'yib bo'lmaydi: uning xususiyatini chiqaring, masalan {user.ism}."],
-    [/Invalid hook call|Rendered (?:more|fewer) hooks/, () => "Hook'lar (useState, useEffect) faqat komponent ichida, eng yuqorida va shartsiz chaqiriladi."],
-    [/Too many re-renders/, () => "Cheksiz qayta chizish: onClick={setSon(1)} emas, onClick={() => setSon(1)} deb yozing."],
-    [/(use[A-Z]\w*) is not defined/, (m) => `«${m[1]}» topilmadi: kod boshiga const { ${m[1]} } = React; yoki import { ${m[1]} } from "react"; yozing.`],
-    [/Invalid DOM property `class`/, () => "JSX'da class emas, className yoziladi."],
-    [/(\w+) is not defined/, (m) => `«${m[1]}» e'lon qilinmagan: avval let/const bilan yarating yoki nomini to'g'ri yozganingizni tekshiring (katta-kichik harf ham muhim).`],
-    [/Assignment to constant variable/, () => "const qiymatini o'zgartirib bo'lmaydi — o'zgarishi kerak bo'lsa let ishlating."],
-    [/Cannot read propert(?:y|ies) of (null|undefined)/, () => "Element yoki qiymat topilmadi: querySelector dagi selektorni (#id, .klass) yoki o'zgaruvchi nomini tekshiring."],
-    [/(\S+) is not a function/, (m) => `«${m[1]}» funksiya emas: nomi to'g'ri yozilganini tekshiring.`],
+    [/Unterminated regular expression/, () => "Probably several JSX elements are returned side by side — wrap them all in <div>...</div> or <>...</>. Or a tag is not closed properly."],
+    [/Cannot use import statement|import declarations may only appear|'import' and 'export'/, () => "Only imports from \"react\" work here. Importing from other files (./App) works only in a real project (Vite) — write the component right here."],
+    [/Adjacent JSX elements must be wrapped/, () => "JSX must have one parent element: wrap everything in <div>...</div> or <>...</>."],
+    [/Expected corresponding JSX closing tag|Unterminated JSX contents/, () => "A tag is not closed: write </tag> for every <tag>, or use a self-closing <tag />."],
+    [/unique "key" prop/, () => "Give every item in a list a unique key, for example: <li key={item.id}>"],
+    [/Objects are not valid as a React child/, () => "You can't put an object directly into JSX: render one of its properties instead, for example {user.name}."],
+    [/Invalid hook call|Rendered (?:more|fewer) hooks/, () => "Hooks (useState, useEffect) can only be called inside a component, at the top level, and never inside conditions."],
+    [/Too many re-renders/, () => "Infinite re-render loop: write onClick={() => setCount(1)} instead of onClick={setCount(1)}."],
+    [/(use[A-Z]\w*) is not defined/, (m) => `"${m[1]}" was not found: add const { ${m[1]} } = React; or import { ${m[1]} } from "react"; at the top of your code.`],
+    [/Invalid DOM property `class`/, () => "In JSX you write className, not class."],
+    [/(\w+) is not defined/, (m) => `"${m[1]}" is not declared: create it first with let/const, or check the spelling (upper and lower case matter too).`],
+    [/Assignment to constant variable/, () => "You can't reassign a const — use let if the value needs to change."],
+    [/Cannot read propert(?:y|ies) of (null|undefined)/, () => "The element or value was not found: check the selector in querySelector (#id, .class) or the variable name."],
+    [/(\S+) is not a function/, (m) => `"${m[1]}" is not a function: check that the name is spelled correctly.`],
     [/Unexpected token|Unexpected end of input|Invalid or unexpected token|missing \) after|Unexpected identifier|Unexpected string/,
-      () => "Sintaksis xatosi: qavs ( ) { }, qo'shtirnoq yoki vergul tushib qolgan bo'lishi mumkin."],
-    [/has already been declared/, () => "Bu nomdagi o'zgaruvchi allaqachon bor — let/const ni bir marta yozing, keyin faqat nomini ishlating."]
+      () => "Syntax error: a bracket ( ) { }, a quote or a comma may be missing."],
+    [/has already been declared/, () => "A variable with this name already exists — write let/const only once, then use just the name."]
   ];
 
   // Faqat console.* xabarlari konsolga chiqadi (esc, noview kabi xizmat xabarlari emas)
@@ -622,7 +622,7 @@ ${react ? reactScripts() : ""}
   function handleKeys(e, ta, onRun) {
     const { selectionStart: start, selectionEnd: end, value } = ta;
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); onRun(); toast("💾 Saqlandi"); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); onRun(); toast("💾 Saved"); return; }
     if (e.key === "Tab") { e.preventDefault(); insertText(ta, "  "); return; }
     // Bo'sh juftni (), "", {} birdan o'chirish
     if (e.key === "Backspace" && start === end && start > 0 && PAIRS[value[start - 1]] === value[start]) {
@@ -808,44 +808,44 @@ ${react ? reactScripts() : ""}
 
   el.resetBtn.addEventListener("click", () => {
     const p = PROJECTS[state.index];
-    if (!p || !confirm("Kodingiz boshlang'ich holatga qaytadi. Davom etamizmi?")) return;
+    if (!p || !confirm("Your code will be reset to the starter code. Continue?")) return;
     state.code = starterOf(p);
     store.remove("code:" + p.id);
     setTab(state.tab);
     flash(el.editorWrap);
     run(true);
-    toast("↺ Boshlang'ich kod tiklandi");
+    toast("↺ Starter code restored");
   });
 
   el.solutionBtn.addEventListener("click", () => {
     const p = PROJECTS[state.index];
     if (!p) return;
-    if (!confirm("Avval o'zingiz urinib ko'rdingizmi? 🙂 Yechim kodingiz o'rniga yoziladi.")) return;
+    if (!confirm("Did you try it yourself first? 🙂 The solution will replace your code.")) return;
     state.code = solutionOf(p);
     store.set("code:" + p.id, state.code);
     setTab("js");
     flash(el.editorWrap);
     run(true);
-    toast("🔑 Yechim yuklandi — kodni o'qib, tushunishga harakat qiling");
+    toast("🔑 Solution loaded — read the code and try to understand it");
   });
 
   function updateDoneBtn() {
     const p = PROJECTS[state.index];
     const done = p && state.done.has(p.id);
     el.doneBtn.classList.toggle("is-done", !!done);
-    el.doneBtn.textContent = done ? "✓ Bajarilgan" : "Bajarildi deb belgilash";
+    el.doneBtn.textContent = done ? "✓ Done" : "Mark as done";
   }
 
   function toggleDone(key, title) {
     if (state.done.has(key)) {
       state.done.delete(key);
-      toast("Belgi olib tashlandi");
+      toast("Mark removed");
     } else {
       state.done.add(key);
       confetti();
       document.dispatchEvent(new CustomEvent("jso:activity", { detail: { id: key, points: key.includes(":") ? 1 : 2 } }));
       const all = state.done.size >= PROJECTS.length + LESSONS.length + REACT_LESSONS.length + BUGS.length;
-      toast(all ? "🏆 Hammasi bajarildi! Siz zo'rsiz!" : `🎉 Ajoyib! "${title}" bajarildi`);
+      toast(all ? "🏆 Everything is done! You're amazing!" : `🎉 Great job! "${title}" is done`);
     }
     store.set("done", [...state.done]);
     updateProgress();
@@ -903,9 +903,9 @@ ${react ? reactScripts() : ""}
     const box = document.createElement("div");
     box.className = "code-block";
     box.innerHTML = `<div class="code-bar"><span class="lang"></span>
-      ${runnable ? `<button class="btn btn-small btn-ghost" data-act="edit" title="Kodni o'zgartirib, natijani ko'ring">✏️ O'zgartirish</button>` : ""}
-      <button class="btn btn-small btn-ghost" data-act="copy" title="Nusxalash">📋</button>
-      ${runnable ? `<button class="btn btn-small btn-primary" data-act="run">▶ Ishga tushirish</button>` : ""}</div><pre></pre>`;
+      ${runnable ? `<button class="btn btn-small btn-ghost" data-act="edit" title="Change the code and see the result">✏️ Edit</button>` : ""}
+            <button class="btn btn-small btn-ghost" data-act="copy" title="Copy">📋</button>
+      ${runnable ? `<button class="btn btn-small btn-primary" data-act="run">▶ Run</button>` : ""}</div><pre></pre>`;
     box.querySelector(".lang").textContent = opts.lang || (react ? "JSX" : "JAVASCRIPT");
     let runTicket = 0;
     const pre = box.querySelector("pre");
@@ -919,7 +919,7 @@ ${react ? reactScripts() : ""}
         out.className = "run-out";
         frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts allow-modals allow-forms");
-        frame.title = "Misol natijasi";
+        frame.title = "Example result";
         if (!demo && !react) frame.style.display = "none";
         logs = document.createElement("div");
         logs.className = "console-body";
@@ -932,8 +932,8 @@ ${react ? reactScripts() : ""}
           }
         });
       }
-      const hint = demo || react ? "Yuqoridagi natija bilan ishlab ko'ring 👆" : "(konsolga hali hech narsa chiqmadi)";
-      logs.innerHTML = `<div class="empty">${react && !reactReady() ? "⏳ React yuklanmoqda..." : hint}</div>`;
+      const hint = demo || react ? "Try interacting with the result above 👆" : "(nothing has been logged yet)";
+      logs.innerHTML = `<div class="empty">${react && !reactReady() ? "⏳ Loading React..." : hint}</div>`;
       const ticket = ++runTicket;
       makeDoc({ html: demo || "", code: current(), react }).then((r) => {
         if (ticket !== runTicket) return;
@@ -951,7 +951,7 @@ ${react ? reactScripts() : ""}
 
     if (runnable) box.querySelector('[data-act="run"]').addEventListener("click", runIt);
     box.querySelector('[data-act="copy"]').addEventListener("click", () => {
-      try { navigator.clipboard.writeText(current()); toast("📋 Nusxalandi"); } catch (e) { /* e'tiborsiz */ }
+      try { navigator.clipboard.writeText(current()); toast("📋 Copied"); } catch (e) { /* ignore */ }
     });
     if (runnable) box.querySelector('[data-act="edit"]').addEventListener("click", (e) => {
       if (!ta) {
@@ -963,8 +963,8 @@ ${react ? reactScripts() : ""}
         ta.addEventListener("input", () => followCaret(ta));
         pre.replaceWith(ta);
         ta.focus();
-        e.currentTarget.textContent = "↺ Asliga qaytarish";
-        toast("✏️ Kodni o'zgartiring va ▶ ni bosing");
+        e.currentTarget.textContent = "↺ Restore original";
+        toast("✏️ Change the code and press ▶");
       } else {
         ta.value = code;
         ta.rows = code.split("\n").length + 1;
@@ -984,12 +984,12 @@ ${react ? reactScripts() : ""}
 
     const isBug = track === "b";
     const sections = l.sections || [];
-    el.lvNum.textContent = isBug ? `🐞 Xato #${i + 1}` : (T.react ? "⚛️ React · " : "") + (i + 1) + "-dars";
+    el.lvNum.textContent = isBug ? `🐞 Bug #${i + 1}` : (T.react ? "⚛️ React · " : "") + "Lesson " + (i + 1);
     el.lvNum.className = "badge " + (isBug ? "lvl-" + l.level : T.react ? "lvl-react" : "lvl-1");
     el.lvMeta.textContent = isBug
-      ? `${LEVELS[l.level]} · ⏱ ~${l.minutes} daqiqa · ${l.react ? "⚛️ React" : "JavaScript"}`
-      : `⏱ ${l.minutes} daqiqa · ${sections.length} bo'lim · ✍️ mashq`;
-    el.exHeading.textContent = isBug ? "🐞 Xatoni toping va tuzating" : "✍️ Mashq";
+      ? `${LEVELS[l.level]} · ⏱ ~${l.minutes} min · ${l.react ? "⚛️ React" : "JavaScript"}`
+      : `⏱ ${l.minutes} min · ${sections.length} sections · ✍️ exercise`;
+    el.exHeading.textContent = isBug ? "🐞 Find the bug and fix it" : "✍️ Exercise";
     el.lvTitle.textContent = `${l.emoji} ${l.title}`;
     el.lvIntro.innerHTML = l.intro;
 
@@ -1019,12 +1019,12 @@ ${react ? reactScripts() : ""}
     el.lvToc.classList.toggle("hidden", !sections.length);
     el.lvReal.innerHTML = "";
     if (l.real) {
-      el.lvReal.innerHTML = `<span class="real-label">🏢 REAL LOYIHADA</span><h3></h3><div class="real-body">${l.real.html}</div>`;
+      el.lvReal.innerHTML = `<span class="real-label">🏢 IN REAL PROJECTS</span><h3></h3><div class="real-body">${l.real.html}</div>`;
       el.lvReal.querySelector("h3").textContent = l.real.title;
       if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react }));
-      addToc("🏢 Real loyihada", el.lvReal);
+      addToc("🏢 In real projects", el.lvReal);
     }
-    addToc("✍️ Mashq", document.querySelector("#lvExercise"));
+    addToc("✍️ Exercise", document.querySelector("#lvExercise"));
 
     if (T.react || l.react) preloadReact();
     setupExercise(l);
@@ -1035,18 +1035,18 @@ ${react ? reactScripts() : ""}
     if (p) {
       el.lvProject.innerHTML = `<span class="pb-emoji">${p.emoji}</span>
         <div class="pb-text">${T.react
-          ? "<b>Taqqoslang:</b> shu narsaning oddiy JavaScript'dagi varianti — <b>" + esc(p.title) + "</b> loyihasi."
-          : "<b>Amalda ko'ring:</b> bu darsdagi bilimlar <b>" + esc(p.title) + "</b> loyihasida ishlatiladi."}<br>
+          ? "<b>Compare:</b> the plain JavaScript version of this is the <b>" + esc(p.title) + "</b> project."
+          : "<b>See it in practice:</b> what you learned here is used in the <b>" + esc(p.title) + "</b> project."}<br>
         <small>${esc(p.desc)}</small></div>
-        <button class="btn btn-ghost">Loyihaga o'tish →</button>`;
+        <button class="btn btn-ghost">Open the project →</button>`;
       el.lvProject.querySelector("button").addEventListener("click", () => go("p/" + p.id));
     }
 
     el.lvPrev.disabled = i === 0;
     el.lvNext.textContent = i === T.items.length - 1
-      ? (track !== "l" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
-      : isBug ? "Keyingi xato →" : "Keyingi dars →";
-    el.lvPrev.textContent = isBug ? "← Oldingi xato" : "← Oldingi dars";
+      ? (track !== "l" ? "Back to home 🏠" : "Go to projects 🧩")
+      : isBug ? "Next bug →" : "Next lesson →";
+    el.lvPrev.textContent = isBug ? "← Previous bug" : "← Previous lesson";
     updateLessonDone();
     document.title = `${l.title} — JS Organish`;
     renderList();
@@ -1069,7 +1069,7 @@ ${react ? reactScripts() : ""}
     const done = l && state.done.has(lessonKey(l.id, state.track));
     el.lvDone.classList.toggle("is-done", !!done);
     const isBug = state.track === "b";
-    el.lvDone.textContent = done ? (isBug ? "✓ Tuzatildi" : "✓ O'rganildi") : (isBug ? "Tuzatildi deb belgilash" : "O'rganildi deb belgilash");
+    el.lvDone.textContent = done ? (isBug ? "✓ Fixed" : "✓ Learned") : (isBug ? "Mark as fixed" : "Mark as learned");
   }
   el.lvDone.addEventListener("click", () => {
     const l = currentLesson();
@@ -1098,13 +1098,13 @@ ${react ? reactScripts() : ""}
   function setupExercise(l) {
     const ex = l.exercise;
     el.exTask.innerHTML = ex.task;
-    el.exHint.innerHTML = "💡 <b>Maslahat:</b> " + ex.hint;
+    el.exHint.innerHTML = "💡 <b>Hint:</b> " + ex.hint;
     el.exHint.classList.add("hidden");
     el.exResult.className = "ex-result";
     el.exResult.innerHTML = "";
     const hasView = !!ex.html || isReact();
     el.exOut.classList.toggle("no-html", !hasView);
-    el.exOutTitle.textContent = hasView ? "Natija va konsol" : "Konsol";
+    el.exOutTitle.textContent = hasView ? "Result and console" : "Console";
     el.exLang.textContent = isReact() ? "JSX" : "JS";
     exEditor.set(store.get("lcode:" + l.id, ex.starter));
     exRun();
@@ -1124,7 +1124,7 @@ ${react ? reactScripts() : ""}
     clearTimeout(checkTimer);
     const ticket = ++exTicket;
     const waitReact = isReact() && !reactReady();
-    el.exConsole.innerHTML = `<div class="empty">${waitReact ? "⏳ React yuklanmoqda..." : "Konsol: console.log natijalari shu yerda chiqadi"}</div>`;
+    el.exConsole.innerHTML = `<div class="empty">${waitReact ? "⏳ Loading React..." : "Console: console.log output appears here"}</div>`;
     const r = await exDoc(false);
     if (ticket !== exTicket) return;
     if (r.error) {
@@ -1133,7 +1133,7 @@ ${react ? reactScripts() : ""}
       el.exPreview = loadFrame(el.exPreview, "<!DOCTYPE html><body></body>");
       return;
     }
-    if (waitReact) el.exConsole.innerHTML = `<div class="empty">Konsol: console.log natijalari shu yerda chiqadi</div>`;
+    if (waitReact) el.exConsole.innerHTML = `<div class="empty">Console: console.log output appears here</div>`;
     el.exPreview = loadFrame(el.exPreview, r.doc);
   }
 
@@ -1142,19 +1142,19 @@ ${react ? reactScripts() : ""}
     const ticket = ++exTicket;
     el.exConsole.innerHTML = "";
     el.exResult.className = "ex-result wait";
-    el.exResult.textContent = "⏳ Tekshirilmoqda...";
+    el.exResult.textContent = "⏳ Checking...";
     el.exCheck.classList.remove("ex-check-pulse"); void el.exCheck.offsetWidth; el.exCheck.classList.add("ex-check-pulse");
     const r = await exDoc(true);
     if (ticket !== exTicket) return;
     if (r.error) {
       logTo(el.exConsole, "error", r.error);
-      showCheck({ pass: false, fails: ["Kodda sintaksis xatosi bor — konsoldagi izohga qarang: " + r.error] });
+      showCheck({ pass: false, fails: ["There is a syntax error in the code — see the hint in the console: " + r.error] });
       return;
     }
     el.exPreview = loadFrame(el.exPreview, r.doc);
     clearTimeout(checkTimer);
     checkTimer = setTimeout(() => {
-      showCheck({ pass: false, fails: ["Tekshiruv tugamadi. Kodda xato yoki cheksiz sikl bo'lishi mumkin — konsolni tekshiring."] });
+      showCheck({ pass: false, fails: ["The check did not finish. There may be an error or an infinite loop — look at the console."] });
     }, 7000);
   }
 
@@ -1166,12 +1166,12 @@ ${react ? reactScripts() : ""}
       el.exResult.className = "ex-result pass";
       const last = state.lessonIndex === TRACKS[state.track].items.length - 1;
       const isBug = state.track === "b";
-      el.exResult.innerHTML = `<b>🎉 To'g'ri! Ajoyib ish.</b><br>${isBug
-          ? "Xato topildi va tuzatildi — haqiqiy dasturchidek! 🕵️"
-          : "Mashq muvaffaqiyatli bajarildi — dars \"o'rganildi\" deb belgilandi."}
+      el.exResult.innerHTML = `<b>🎉 Correct! Great job.</b><br>${isBug
+          ? "Bug found and fixed — just like a real developer! 🕵️"
+          : "Exercise completed — the lesson is marked as \"learned\"."}
         <br><button class="btn btn-primary btn-small">${last
-          ? (state.track !== "l" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
-          : isBug ? "Keyingi xatoga o'tish →" : "Keyingi darsga o'tish →"}</button>`;
+          ? (state.track !== "l" ? "Back to home 🏠" : "Go to projects 🧩")
+          : isBug ? "Go to the next bug →" : "Go to the next lesson →"}</button>`;
       document.dispatchEvent(new CustomEvent("jso:activity", { detail: { id: lessonKey(l.id, state.track), points: 1 } }));
       el.exResult.querySelector("button").addEventListener("click", () => el.lvNext.click());
       if (!state.done.has(lessonKey(l.id, state.track))) {
@@ -1184,8 +1184,8 @@ ${react ? reactScripts() : ""}
       }
     } else {
       el.exResult.className = "ex-result fail";
-      el.exResult.innerHTML = `<b>🤔 Hali to'liq emas:</b><ul>${(d.fails || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-        <small>💡 "Maslahat" tugmasini bosing yoki konsoldagi xatolarga qarang. Xato qilish — o'rganishning bir qismi!</small>`;
+      el.exResult.innerHTML = `<b>🤔 Not quite yet:</b><ul>${(d.fails || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        <small>💡 Press "Hint" or look at the errors in the console. Making mistakes is part of learning!</small>`;
     }
   }
 
@@ -1200,7 +1200,7 @@ ${react ? reactScripts() : ""}
   el.exHintBtn.addEventListener("click", () => el.exHint.classList.toggle("hidden"));
   el.exReset.addEventListener("click", () => {
     const l = currentLesson();
-    if (!l || !confirm("Mashq kodi boshlang'ich holatga qaytadi. Davom etamizmi?")) return;
+    if (!l || !confirm("The exercise code will be reset to the starter code. Continue?")) return;
     store.remove("lcode:" + l.id);
     exEditor.set(l.exercise.starter);
     el.exResult.className = "ex-result"; el.exResult.innerHTML = "";
@@ -1209,11 +1209,11 @@ ${react ? reactScripts() : ""}
   el.exSolution.addEventListener("click", () => {
     const l = currentLesson();
     if (!l) return;
-    if (!confirm("Avval o'zingiz urinib ko'rdingizmi? 🙂 Yechim kodingiz o'rniga yoziladi.")) return;
+    if (!confirm("Did you try it yourself first? 🙂 The solution will replace your code.")) return;
     exEditor.set(l.exercise.solution);
     store.set("lcode:" + l.id, l.exercise.solution);
     exRun();
-    toast("🔑 Yechimni o'qing, so'ng ✓ Tekshirish ni bosing");
+    toast("🔑 Read the solution, then press ✓ Check");
   });
 
   // =====================================================================
@@ -1276,11 +1276,11 @@ ${react ? reactScripts() : ""}
     onListRender: (fn) => hooks.list.push(fn)
   };
   (window.JSO_PLUGINS || []).forEach((plugin) => {
-    try { plugin(api); } catch (e) { console.error("Plagin xatosi:", e); }
+    try { plugin(api); } catch (e) { console.error("Plugin error:", e); }
   });
 
   // ---------- Boshlash ----------
   updateProgress();
-  if (!store.get("last", null)) el.continueBtn.textContent = "Barcha darslar";
+  if (!store.get("last", null)) el.continueBtn.textContent = "All lessons";
   route();
 })();

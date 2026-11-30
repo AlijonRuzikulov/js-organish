@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JS Organish — Real loyihalar</title>
-  <meta name="description" content="JavaScriptni real loyihalar orqali o'rganing: HTML, CSS va JS ni yozing va natijani darhol ko'ring.">
+  <title>JS Organish — Learn by building real projects</title>
+  <meta name="description" content="Learn JavaScript by building real projects: write HTML, CSS and JS and see the result instantly.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,58 +13,59 @@
   </div>
 
   <header class="topbar">
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Loyihalar ro'yxati">☰</button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
     <a href="#" class="logo" id="homeLink">
       <span class="logo-mark">JS</span>
       <span class="logo-text">Organish</span>
     </a>
-    <div class="progress-wrap" title="Umumiy progress">
+    <div class="progress-wrap" title="Overall progress">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-text" id="progressText">0 / 0</span>
     </div>
-    <button class="streak-chip" id="streakChip" aria-label="Kunlik seriya">🔥 <b>0</b></button>
-    <button class="icon-btn" id="daftarBtn" title="Kod daftari — erkin yozish" aria-label="Kod daftari">📝</button>
-    <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish">🌙</button>
+    <button class="streak-chip" id="streakChip" aria-label="Daily streak">🔥 <b>0</b></button>
+    <button class="icon-btn" id="daftarBtn" title="Code notebook — free coding" aria-label="Code notebook">📝</button>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
   </header>
 
   <aside class="sidebar" id="sidebar">
     <div class="search">
-      <input type="search" id="searchInput" placeholder="Dars yoki loyiha qidirish...">
+      <input type="search" id="searchInput" placeholder="Search lessons or projects...">
     </div>
-    <div class="side-group">🔥 Bugun</div>
+    <div class="side-group">🔥 Today</div>
     <ul class="project-list" id="practiceNav"></ul>
-    <div class="side-group">📚 Darslar <span class="side-count" id="lessonCount"></span></div>
+    <div class="side-group">📚 Lessons <span class="side-count" id="lessonCount"></span></div>
     <ul class="project-list" id="lessonList"></ul>
-    <div class="side-group">🧩 Loyihalar <span class="side-count" id="projectCount"></span></div>
+    <div class="side-group">🧩 Projects <span class="side-count" id="projectCount"></span></div>
     <div class="filters" id="filters">
-      <button class="chip active" data-level="all">Hammasi</button>
-      <button class="chip" data-level="1">Oson</button>
-      <button class="chip" data-level="2">O'rta</button>
-      <button class="chip" data-level="3">Qiyin</button>
+      <button class="chip active" data-level="all">All</button>
+      <button class="chip" data-level="1">Easy</button>
+      <button class="chip" data-level="2">Medium</button>
+      <button class="chip" data-level="3">Hard</button>
     </div>
     <ul class="project-list" id="projectList"></ul>
     <div class="side-group">⚛️ React <span class="side-count" id="reactCount"></span></div>
     <ul class="project-list" id="reactList"></ul>
-    <div class="side-group">🐞 Xatoni top <span class="side-count" id="bugCount"></span></div>
+    <div class="side-group">🐞 Find the bug <span class="side-count" id="bugCount"></span></div>
     <ul class="project-list" id="bugList"></ul>
   </aside>
   <div class="overlay" id="overlay"></div>
 
   <main class="main" id="main">
-    <!-- Bosh sahifa -->
+    <!-- Home -->
     <section class="home" id="homeView" data-view="home">
       <div class="hero">
         <div class="hero-text">
         <h1 class="hero-title">
-          JavaScriptni <span class="grad">real loyihalar</span> bilan o'rganing
+          Learn JavaScript by building <span class="grad">real projects</span>
         </h1>
         <p class="hero-sub">
-          Avval <b>darslarni</b> o'qing: har birida sodda tushuntirish, real saytlardagi misollar va avtomatik
-          tekshiriladigan mashq bor. Keyin <b>real loyihalarda</b> HTML, CSS va JS ni o'zingiz yozib, natijani darhol ko'rasiz.
+          Start with the <b>lessons</b>: each one has a simple explanation, examples from real websites and an
+          exercise that is checked automatically. Then build <b>real projects</b> in HTML, CSS and JS and see the result instantly.
+          <span class="hero-tip">💡 Not sure what a word means? Rest your mouse on it to see the Uzbek translation.</span>
         </p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="startBtn">Darslardan boshlash 📚</button>
-          <button class="btn btn-ghost" id="continueBtn">Davom ettirish</button>
+          <button class="btn btn-primary" id="startBtn">Start with lessons 📚</button>
+          <button class="btn btn-ghost" id="continueBtn">Continue</button>
         </div>
         </div>
         <div class="hero-demo" aria-hidden="true">
@@ -81,45 +82,45 @@
       <section class="daily" id="dailyPanel"></section>
 
       <div class="roadmap">
-        <div class="road-step"><span class="road-num">1</span><div><b>Darslar</b><small>O'qing, misollarni ishga tushiring, mashqni bajaring</small></div></div>
+        <div class="road-step"><span class="road-num">1</span><div><b>Lessons</b><small>Read, run the examples, do the exercise</small></div></div>
         <div class="road-arrow">→</div>
-        <div class="road-step"><span class="road-num">2</span><div><b>Loyihalar</b><small>Bilimni real loyihalarda qo'llang</small></div></div>
+        <div class="road-step"><span class="road-num">2</span><div><b>Projects</b><small>Apply what you learned in real projects</small></div></div>
         <div class="road-arrow">→</div>
-        <div class="road-step"><span class="road-num">3</span><div><b>React</b><small>Zamonaviy saytlar kutubxonasi</small></div></div>
+        <div class="road-step"><span class="road-num">3</span><div><b>React</b><small>The library behind modern websites</small></div></div>
         <div class="road-arrow">→</div>
-        <div class="road-step"><span class="road-num">🏆</span><div><b>Dasturchi</b><small>O'z loyihalaringizni yarating</small></div></div>
+        <div class="road-step"><span class="road-num">🏆</span><div><b>Developer</b><small>Build your own projects</small></div></div>
       </div>
 
-      <h2 class="section-title" id="lessonsTitle">📚 1-qadam: Darslar <small>boshlovchilar uchun</small></h2>
+      <h2 class="section-title" id="lessonsTitle">📚 Step 1: Lessons <small>for beginners</small></h2>
       <div class="cards lesson-cards" id="lessonCards"></div>
 
-      <h2 class="section-title" id="projectsTitle">🧩 2-qadam: Real loyihalar</h2>
+      <h2 class="section-title" id="projectsTitle">🧩 Step 2: Real projects</h2>
       <div class="cards" id="cards"></div>
 
-      <h2 class="section-title" id="reactTitle">⚛️ 3-qadam: React <small>JavaScript darslari va loyihalardan keyin</small></h2>
-      <p class="section-note">React — Instagram, Facebook va Netflix kabi saytlar yozilgan kutubxona. Darslar xuddi shu tarzda:
-        o'qish, jonli misollar va tekshiriladigan mashqlar. Oxirgi darsda o'z kompyuteringizda haqiqiy React loyiha ochishni o'rganasiz.</p>
+      <h2 class="section-title" id="reactTitle">⚛️ Step 3: React <small>after the JavaScript lessons and projects</small></h2>
+      <p class="section-note">React is the library behind sites like Instagram, Facebook and Netflix. The lessons work the same way:
+        reading, live examples and exercises that are checked. In the last lesson you will set up a real React project on your own computer.</p>
       <div class="cards lesson-cards react-cards" id="reactCards"></div>
 
-      <h2 class="section-title" id="bugsTitle">🐞 Xatoni top <small>har qanday bosqichda</small></h2>
-      <p class="section-note">Haqiqiy dasturchi vaqtining katta qismini xatolarni topishga sarflaydi. Har bir kodda yangi o'rganuvchilar
-        eng ko'p qiladigan bitta xato bor — konsoldagi xabarni o'qing, toping va tuzating.</p>
+      <h2 class="section-title" id="bugsTitle">🐞 Find the bug <small>at any stage</small></h2>
+      <p class="section-note">Real developers spend a big part of their time finding bugs. Each snippet contains one mistake that
+        beginners make most often — read the console message, find the bug and fix it.</p>
       <div class="cards lesson-cards bug-cards" id="bugCards"></div>
     </section>
 
-    <!-- Takrorlash sahifasi (js/practice.js chizadi) -->
+    <!-- Review page (rendered by js/practice.js) -->
     <section class="review-view hidden" id="reviewView" data-view="review"></section>
 
-    <!-- Kod daftari (js/daftar.js chizadi) -->
+    <!-- Code notebook (rendered by js/daftar.js) -->
     <section class="daftar-view hidden" id="daftarView" data-view="daftar"></section>
 
-    <!-- Dars sahifasi -->
+    <!-- Lesson page -->
     <section class="lesson-view hidden" id="lessonView" data-view="lesson">
       <article class="article">
         <div class="article-head">
-          <span class="badge lvl-1" id="lvNum">1-dars</span>
+          <span class="badge lvl-1" id="lvNum">Lesson 1</span>
           <span class="article-meta" id="lvMeta"></span>
-          <button class="btn btn-small btn-done" id="lvDone">Bajarildi deb belgilash</button>
+          <button class="btn btn-small btn-done" id="lvDone">Mark as done</button>
         </div>
         <h1 class="article-title" id="lvTitle"></h1>
         <p class="article-intro" id="lvIntro"></p>
@@ -128,18 +129,18 @@
         <section class="real-box" id="lvReal"></section>
 
         <section class="exercise" id="lvExercise">
-          <h2 id="exHeading">✍️ Mashq</h2>
+          <h2 id="exHeading">✍️ Exercise</h2>
           <div class="ex-task" id="exTask"></div>
           <div class="ex-grid">
             <div class="editor-panel ex-editor">
               <div class="tabs">
                 <span class="tab active" id="exLang">JS</span>
                 <div class="tab-actions">
-                  <button class="btn btn-small btn-ghost" id="exReset" title="Boshlang'ich kodga qaytarish">↺</button>
-                  <button class="btn btn-small btn-ghost" id="exHintBtn">💡 Maslahat</button>
-                  <button class="btn btn-small btn-ghost" id="exSolution">🔑 Yechim</button>
-                  <button class="btn btn-small btn-ghost" id="exRun" title="Ctrl + Enter">▶ Ishga tushirish</button>
-                  <button class="btn btn-small btn-primary" id="exCheck">✓ Tekshirish</button>
+                  <button class="btn btn-small btn-ghost" id="exReset" title="Reset to starter code">↺</button>
+                  <button class="btn btn-small btn-ghost" id="exHintBtn">💡 Hint</button>
+                  <button class="btn btn-small btn-ghost" id="exSolution">🔑 Solution</button>
+                  <button class="btn btn-small btn-ghost" id="exRun" title="Ctrl + Enter">▶ Run</button>
+                  <button class="btn btn-small btn-primary" id="exCheck">✓ Check</button>
                 </div>
               </div>
               <div class="editor-wrap">
@@ -150,9 +151,9 @@
             <div class="preview-panel ex-out">
               <div class="preview-bar">
                 <span class="dots"><i></i><i></i><i></i></span>
-                <span class="preview-title" id="exOutTitle">Natija</span>
+                <span class="preview-title" id="exOutTitle">Result</span>
               </div>
-              <iframe id="exPreview" title="Mashq natijasi" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+              <iframe id="exPreview" title="Exercise result" sandbox="allow-scripts allow-modals allow-forms"></iframe>
               <div class="console-body ex-console" id="exConsole"></div>
             </div>
           </div>
@@ -163,27 +164,27 @@
         <section class="practice-box" id="lvProject"></section>
 
         <div class="lesson-nav">
-          <button class="btn btn-ghost" id="lvPrev">← Oldingi dars</button>
-          <button class="btn btn-primary" id="lvNext">Keyingi dars →</button>
+          <button class="btn btn-ghost" id="lvPrev">← Previous lesson</button>
+          <button class="btn btn-primary" id="lvNext">Next lesson →</button>
         </div>
       </article>
     </section>
 
-    <!-- Loyiha sahifasi -->
+    <!-- Project page -->
     <section class="workspace hidden" id="workspace" data-view="project">
       <div class="lesson">
         <div class="lesson-head">
-          <span class="badge" id="lessonLevel">Oson</span>
-          <h2 id="lessonTitle">Loyiha</h2>
-          <button class="btn btn-small btn-done" id="doneBtn">✓ Bajarildi</button>
+          <span class="badge" id="lessonLevel">Easy</span>
+          <h2 id="lessonTitle">Project</h2>
+          <button class="btn btn-small btn-done" id="doneBtn">✓ Done</button>
         </div>
         <p class="lesson-desc" id="lessonDesc"></p>
         <details class="lesson-box" open>
-          <summary>📋 Vazifalar</summary>
+          <summary>📋 Tasks</summary>
           <ol id="lessonTasks"></ol>
         </details>
         <details class="lesson-box">
-          <summary>💡 Yangi tushunchalar</summary>
+          <summary>💡 New concepts</summary>
           <div class="concepts" id="lessonConcepts"></div>
         </details>
       </div>
@@ -195,9 +196,9 @@
             <button class="tab" data-tab="css">CSS</button>
             <button class="tab" data-tab="js">JS</button>
             <div class="tab-actions">
-              <button class="btn btn-small btn-ghost" id="resetBtn" title="Boshlang'ich kodga qaytarish">↺ Qayta</button>
-              <button class="btn btn-small btn-ghost" id="solutionBtn" title="Tayyor yechimni ko'rsatish">🔑 Yechim</button>
-              <button class="btn btn-small btn-primary" id="runBtn" title="Ctrl + Enter">▶ Ishga tushirish</button>
+              <button class="btn btn-small btn-ghost" id="resetBtn" title="Reset to starter code">↺ Reset</button>
+              <button class="btn btn-small btn-ghost" id="solutionBtn" title="Show the solution">🔑 Solution</button>
+              <button class="btn btn-small btn-primary" id="runBtn" title="Ctrl + Enter">▶ Run</button>
             </div>
           </div>
           <div class="editor-wrap">
@@ -205,21 +206,21 @@
             <textarea id="editor" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
           </div>
           <label class="auto-run">
-            <input type="checkbox" id="autoRun" checked> Avtomatik yangilash
+            <input type="checkbox" id="autoRun" checked> Auto-refresh
           </label>
         </div>
 
         <div class="preview-panel">
           <div class="preview-bar">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span class="preview-title">Natija</span>
-            <button class="btn btn-small btn-ghost" id="fullBtn" title="To'liq ekran">⛶</button>
+            <span class="preview-title">Result</span>
+            <button class="btn btn-small btn-ghost" id="fullBtn" title="Full screen">⛶</button>
           </div>
-          <iframe id="preview" title="Natija" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+          <iframe id="preview" title="Result" sandbox="allow-scripts allow-modals allow-forms"></iframe>
           <div class="console" id="console">
             <div class="console-head">
-              <span>Konsol</span>
-              <button class="btn btn-small btn-ghost" id="clearConsole">Tozalash</button>
+              <span>Console</span>
+              <button class="btn btn-small btn-ghost" id="clearConsole">Clear</button>
             </div>
             <div class="console-body" id="consoleBody"></div>
           </div>
@@ -227,8 +228,8 @@
       </div>
 
       <div class="lesson-nav">
-        <button class="btn btn-ghost" id="prevBtn">← Oldingi</button>
-        <button class="btn btn-ghost" id="nextBtn">Keyingi →</button>
+        <button class="btn btn-ghost" id="prevBtn">← Previous</button>
+        <button class="btn btn-ghost" id="nextBtn">Next →</button>
       </div>
     </section>
   </main>
@@ -252,5 +253,9 @@
   <script src="js/daftar.js"></script>
   <script src="js/autocomplete.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/dict-1.js"></script>
+  <script src="js/dict-2.js"></script>
+  <script src="js/dict-3.js"></script>
+  <script src="js/translate.js"></script>
 </body>
 </html>

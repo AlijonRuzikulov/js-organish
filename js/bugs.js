@@ -1,365 +1,365 @@
-// "Xatoni top" mashqlari: kodda bitta (ba'zan ikkita) xato bor — uni topib tuzatish kerak.
-// Tuzilishi darslarga o'xshaydi (exercise + test), faqat o'qish qismi yo'q.
+// "Find the bug" exercises: each snippet has one (sometimes two) mistakes — find and fix them.
+// The structure is like a lesson (exercise + test), just without the reading part.
 window.BUGS = window.BUGS || [];
 
 window.BUGS.push(
   {
-    id: "typo", title: "Salomlashish chiqmayapti", emoji: "🔤", level: 1, minutes: 2,
-    intro: "Kod konsolga <code>Salom, Ali</code> deb yozishi kerak edi, lekin uning o'rniga <b>qizil xato</b> chiqyapti. Xato xabarini diqqat bilan o'qing — u ko'pincha javobni o'zi aytadi!",
+    id: "typo", title: "The greeting doesn't appear", emoji: "🔤", level: 1, minutes: 2,
+    intro: "The code should print <code>Hello, Ali</code> to the console, but a <b>red error</b> appears instead. Read the error message carefully — it often tells you the answer itself!",
     exercise: {
-      task: "<p>Kutilgan natija: konsolda <code>Salom, Ali</code>.</p>",
-      starter: `const ism = "Ali";
-consol.log("Salom, " + ism);`,
-      hint: "Xato xabarida qaysi so'z \"not defined\" deyilyapti? Uni to'g'ri yozing: <code>console</code>.",
-      solution: `const ism = "Ali";
-console.log("Salom, " + ism);`,
-      test: `assert(logs.includes("Salom, Ali"), "Konsolda \\"Salom, Ali\\" chiqmadi");`
+      task: "<p>Expected result: <code>Hello, Ali</code> in the console.</p>",
+      starter: `const name = "Ali";
+consol.log("Hello, " + name);`,
+      hint: "Which word does the error message call \"not defined\"? Spell it correctly: <code>console</code>.",
+      solution: `const name = "Ali";
+console.log("Hello, " + name);`,
+      test: `assert(logs.includes("Hello, Ali"), "\\"Hello, Ali\\" did not appear in the console");`
     }
   },
   {
-    id: "assign", title: "Har doim \"18 yosh\" deyapti", emoji: "🟰", level: 1, minutes: 3,
-    intro: "<code>tekshir</code> funksiyasi yosh aynan 18 bo'lsagina <code>\"Aynan 18 yosh\"</code> deyishi kerak. Lekin u <b>har qanday</b> yoshga shunday javob beryapti. Shartda nima noto'g'ri?",
+    id: "assign", title: "It always says \"exactly 18\"", emoji: "🟰", level: 1, minutes: 3,
+    intro: "The <code>check</code> function should return <code>\"Exactly 18\"</code> only when the age is exactly 18. But it gives that answer for <b>any</b> age. What is wrong with the condition?",
     exercise: {
-      task: "<p><code>tekshir(25)</code> → <code>\"18 emas\"</code>, <code>tekshir(18)</code> → <code>\"Aynan 18 yosh\"</code> bo'lishi kerak.</p>",
-      starter: `function tekshir(yosh) {
-  if (yosh = 18) {
-    return "Aynan 18 yosh";
+      task: "<p><code>check(25)</code> → <code>\"Not 18\"</code>, <code>check(18)</code> → <code>\"Exactly 18\"</code>.</p>",
+      starter: `function check(age) {
+  if (age = 18) {
+    return "Exactly 18";
   }
-  return "18 emas";
+  return "Not 18";
 }
 
-console.log(tekshir(25)); // "18 emas" chiqishi kerak`,
-      hint: "Bitta <code>=</code> — qiymat <b>tayinlash</b>, uchta <code>===</code> — <b>taqqoslash</b>.",
-      solution: `function tekshir(yosh) {
-  if (yosh === 18) {
-    return "Aynan 18 yosh";
+console.log(check(25)); // should print "Not 18"`,
+      hint: "One <code>=</code> means <b>assignment</b>, three <code>===</code> mean <b>comparison</b>.",
+      solution: `function check(age) {
+  if (age === 18) {
+    return "Exactly 18";
   }
-  return "18 emas";
+  return "Not 18";
 }
 
-console.log(tekshir(25));`,
-      test: `assert(tekshir(25) === "18 emas", "tekshir(25) \\"18 emas\\" qaytarishi kerak, hozir: " + JSON.stringify(tekshir(25)));
-assert(tekshir(18) === "Aynan 18 yosh", "tekshir(18) \\"Aynan 18 yosh\\" qaytarishi kerak");
-assert(tekshir(7) === "18 emas", "tekshir(7) \\"18 emas\\" qaytarishi kerak");`
+console.log(check(25));`,
+      test: `assert(check(25) === "Not 18", "check(25) should return \\"Not 18\\", but it returns: " + JSON.stringify(check(25)));
+assert(check(18) === "Exactly 18", "check(18) should return \\"Exactly 18\\"");
+assert(check(7) === "Not 18", "check(7) should return \\"Not 18\\"");`
     }
   },
   {
-    id: "concat", title: "Jami summa juda katta chiqdi", emoji: "💸", level: 1, minutes: 3,
-    intro: "Savatcha jami summasi <code>65000</code> bo'lishi kerak edi, lekin ekranda <code>5000015000</code> chiqyapti! 😱 Formadan kelgan qiymatlar doim <b>matn</b> bo'lishini eslang.",
+    id: "concat", title: "The total is way too big", emoji: "💸", level: 1, minutes: 3,
+    intro: "The cart total should be <code>65000</code>, but the screen shows <code>5000015000</code>! 😱 Remember that values coming from a form are always <b>strings</b>.",
     exercise: {
-      task: "<p><code>jami</code> son bo'lsin va <code>65000</code> ga teng bo'lsin.</p>",
-      starter: `// Formadan kelgan qiymatlar doim matn bo'ladi
-const narx = "25000";
-const soni = "2";
-const yetkazish = "15000";
+      task: "<p><code>total</code> should be a number equal to <code>65000</code>.</p>",
+      starter: `// Values from a form are always strings
+const price = "25000";
+const quantity = "2";
+const delivery = "15000";
 
-const jami = narx * soni + yetkazish;
-console.log("Jami:", jami); // 65000 bo'lishi kerak`,
-      hint: "<code>*</code> matnni avtomatik songa aylantiradi, <code>+</code> esa yo'q — matnlarni yopishtiradi. <code>Number(yetkazish)</code> ishlating.",
-      solution: `const narx = "25000";
-const soni = "2";
-const yetkazish = "15000";
+const total = price * quantity + delivery;
+console.log("Total:", total); // should be 65000`,
+      hint: "<code>*</code> converts strings to numbers automatically, but <code>+</code> doesn't — it glues strings together. Use <code>Number(delivery)</code>.",
+      solution: `const price = "25000";
+const quantity = "2";
+const delivery = "15000";
 
-const jami = Number(narx) * Number(soni) + Number(yetkazish);
-console.log("Jami:", jami);`,
-      test: `assert(jami === 65000, "jami 65000 (son) bo'lishi kerak, hozir: " + JSON.stringify(jami));`
+const total = Number(price) * Number(quantity) + Number(delivery);
+console.log("Total:", total);`,
+      test: `assert(total === 65000, "total should be 65000 (a number), but it is: " + JSON.stringify(total));`
     }
   },
   {
-    id: "no-return", title: "Funksiya undefined qaytaryapti", emoji: "🕳️", level: 1, minutes: 2,
-    intro: "<code>kvadrat(4)</code> <code>16</code> qaytarishi kerak, lekin konsolda <code>undefined</code> chiqyapti. Funksiya hisoblayapti-ku... yoki yo'qmi?",
+    id: "no-return", title: "The function returns undefined", emoji: "🕳️", level: 1, minutes: 2,
+    intro: "<code>square(4)</code> should return <code>16</code>, but the console shows <code>undefined</code>. The function does the calculation... or does it?",
     exercise: {
-      task: "<p><code>kvadrat(4)</code> → <code>16</code>, <code>kvadrat(5)</code> → <code>25</code>.</p>",
-      starter: `function kvadrat(son) {
-  son * son;
+      task: "<p><code>square(4)</code> → <code>16</code>, <code>square(5)</code> → <code>25</code>.</p>",
+      starter: `function square(n) {
+  n * n;
 }
 
-console.log(kvadrat(4)); // 16 bo'lishi kerak`,
-      hint: "Hisoblangan natijani funksiyadan <b>qaytarish</b> kerak: <code>return</code>.",
-      solution: `function kvadrat(son) {
-  return son * son;
+console.log(square(4)); // should be 16`,
+      hint: "The calculated result must be <b>returned</b> from the function: <code>return</code>.",
+      solution: `function square(n) {
+  return n * n;
 }
 
-console.log(kvadrat(4));`,
-      test: `assert(kvadrat(4) === 16, "kvadrat(4) 16 qaytarishi kerak, hozir: " + kvadrat(4));
-assert(kvadrat(5) === 25, "kvadrat(5) 25 qaytarishi kerak");`
+console.log(square(4));`,
+      test: `assert(square(4) === 16, "square(4) should return 16, but it returns: " + square(4));
+assert(square(5) === 25, "square(5) should return 25");`
     }
   },
   {
-    id: "const", title: "Like bosib bo'lmayapti", emoji: "🔒", level: 1, minutes: 2,
-    intro: "Like soni 1 ga oshishi kerak, lekin kod <b>TypeError</b> beryapti. Xato xabarida \"constant\" so'ziga e'tibor bering.",
+    id: "const", title: "The like button doesn't work", emoji: "🔒", level: 1, minutes: 2,
+    intro: "The number of likes should grow by 1, but the code throws a <b>TypeError</b>. Pay attention to the word \"constant\" in the error message.",
     exercise: {
-      task: "<p><code>likes</code> oxirida <code>11</code> bo'lsin.</p>",
+      task: "<p>At the end <code>likes</code> should be <code>11</code>.</p>",
       starter: `const likes = 10;
 likes = likes + 1;
 console.log(likes); // 11`,
-      hint: "Qiymati o'zgaradigan o'zgaruvchi <code>const</code> emas, <code>let</code> bilan yaratiladi.",
+      hint: "A variable whose value changes is created with <code>let</code>, not <code>const</code>.",
       solution: `let likes = 10;
 likes = likes + 1;
 console.log(likes);`,
-      test: `assert(likes === 11, "likes 11 bo'lishi kerak, hozir: " + likes);`
+      test: `assert(likes === 11, "likes should be 11, but it is: " + likes);`
     }
   },
   {
-    id: "off-by-one", title: "O'rtacha ball NaN chiqyapti", emoji: "📏", level: 2, minutes: 4,
-    intro: "Uchta ballning o'rtachasi chiqishi kerak, lekin natija <code>NaN</code> (\"son emas\"). Sikl massiv chegarasidan chiqib ketmayaptimi? <code>ballar[3]</code> nimaga teng?",
+    id: "off-by-one", title: "The average score is NaN", emoji: "📏", level: 2, minutes: 4,
+    intro: "We want the average of three scores, but the result is <code>NaN</code> (\"Not a Number\"). Does the loop go past the end of the array? What is <code>scores[3]</code>?",
     exercise: {
-      task: "<p><code>jami</code> <code>245</code> bo'lsin, o'rtacha esa <code>81.66...</code></p>",
-      starter: `const ballar = [80, 95, 70];
-let jami = 0;
+      task: "<p><code>total</code> should be <code>245</code>, and the average <code>81.66...</code></p>",
+      starter: `const scores = [80, 95, 70];
+let total = 0;
 
-for (let i = 0; i <= ballar.length; i++) {
-  jami += ballar[i];
+for (let i = 0; i <= scores.length; i++) {
+  total += scores[i];
 }
 
-console.log("Jami:", jami);
-console.log("O'rtacha:", jami / ballar.length);`,
-      hint: "Indekslar 0, 1, 2. <code>ballar.length</code> esa 3. Shart <code>i &lt;= 3</code> bo'lsa, oxirida <code>ballar[3]</code> — <code>undefined</code> qo'shiladi. <code>&lt;=</code> ni <code>&lt;</code> ga almashtiring.",
-      solution: `const ballar = [80, 95, 70];
-let jami = 0;
+console.log("Total:", total);
+console.log("Average:", total / scores.length);`,
+      hint: "The indexes are 0, 1, 2, but <code>scores.length</code> is 3. With the condition <code>i &lt;= 3</code>, at the end <code>scores[3]</code> — which is <code>undefined</code> — gets added. Change <code>&lt;=</code> to <code>&lt;</code>.",
+      solution: `const scores = [80, 95, 70];
+let total = 0;
 
-for (let i = 0; i < ballar.length; i++) {
-  jami += ballar[i];
+for (let i = 0; i < scores.length; i++) {
+  total += scores[i];
 }
 
-console.log("Jami:", jami);
-console.log("O'rtacha:", jami / ballar.length);`,
-      test: `assert(jami === 245, "jami 245 bo'lishi kerak, hozir: " + jami);`
+console.log("Total:", total);
+console.log("Average:", total / scores.length);`,
+      test: `assert(total === 245, "total should be 245, but it is: " + total);`
     }
   },
   {
-    id: "selector", title: "Tugma ishlamayapti (null)", emoji: "🎯", level: 2, minutes: 3,
-    intro: "Tugma bosilganda \"Bosildi! ✅\" yozuvi chiqishi kerak. Lekin sahifa ochilishi bilan konsolda <code>Cannot read properties of null</code> xatosi chiqyapti — ya'ni element <b>topilmagan</b>.",
+    id: "selector", title: "The button doesn't work (null)", emoji: "🎯", level: 2, minutes: 3,
+    intro: "When the button is clicked, \"Clicked! ✅\" should appear. But as soon as the page opens, the console shows <code>Cannot read properties of null</code> — which means the element was <b>not found</b>.",
     exercise: {
-      task: "<p>Tugma bosilganda <code>#javob</code> ichida <code>Bosildi! ✅</code> yozilsin.</p>",
-      html: `<button id="btn">Bos meni</button>
-<p id="javob"></p>`,
+      task: "<p>When the button is clicked, <code>#answer</code> should show <code>Clicked! ✅</code>.</p>",
+      html: `<button id="btn">Click me</button>
+<p id="answer"></p>`,
       css: `body { font-family: system-ui; padding: 10px; }
 button { padding: 8px 14px; border-radius: 10px; border: 1px solid #ccc; font-size: 15px; }`,
       starter: `const btn = document.querySelector("btn");
-const javob = document.querySelector("#javob");
+const answer = document.querySelector("#answer");
 
 btn.addEventListener("click", () => {
-  javob.textContent = "Bosildi! ✅";
+  answer.textContent = "Clicked! ✅";
 });`,
-      hint: "id bo'yicha qidirishda selektor oldiga <code>#</code> qo'yiladi: <code>\"#btn\"</code>.",
+      hint: "When you search by id, the selector starts with <code>#</code>: <code>\"#btn\"</code>.",
       solution: `const btn = document.querySelector("#btn");
-const javob = document.querySelector("#javob");
+const answer = document.querySelector("#answer");
 
 btn.addEventListener("click", () => {
-  javob.textContent = "Bosildi! ✅";
+  answer.textContent = "Clicked! ✅";
 });`,
       test: `q("#btn").click(); await wait(30);
-assert(q("#javob").textContent === "Bosildi! ✅", "Tugma bosilganda #javob da \\"Bosildi! ✅\\" chiqishi kerak");`
+assert(q("#answer").textContent === "Clicked! ✅", "After the click #answer should show \\"Clicked! ✅\\"");`
     }
   },
   {
-    id: "call-now", title: "Yozuv bosilmasdan chiqib qolyapti", emoji: "⚡", level: 2, minutes: 3,
-    intro: "\"Salom! 👋\" yozuvi tugma <b>bosilgandan keyin</b> chiqishi kerak. Lekin u sahifa ochilishi bilanoq chiqib turibdi, tugma esa hech narsa qilmayapti. Qavslarga e'tibor bering!",
+    id: "call-now", title: "The text appears without a click", emoji: "⚡", level: 2, minutes: 3,
+    intro: "The \"Hello! 👋\" text should appear <b>after the button is clicked</b>. But it is already there when the page opens, and the button does nothing. Look at the parentheses!",
     exercise: {
-      task: "<p>Boshida <code>#javob</code> bo'sh bo'lsin, tugma bosilgandagina <code>Salom! 👋</code> chiqsin.</p>",
-      html: `<button id="btn">Salom de</button>
-<p id="javob"></p>`,
+      task: "<p><code>#answer</code> should be empty at the start, and <code>Hello! 👋</code> should appear only after the button is clicked.</p>",
+      html: `<button id="btn">Say hello</button>
+<p id="answer"></p>`,
       css: `body { font-family: system-ui; padding: 10px; }
 button { padding: 8px 14px; border-radius: 10px; border: 1px solid #ccc; font-size: 15px; }`,
       starter: `const btn = document.querySelector("#btn");
-const javob = document.querySelector("#javob");
+const answer = document.querySelector("#answer");
 
-function salomDe() {
-  javob.textContent = "Salom! 👋";
+function sayHello() {
+  answer.textContent = "Hello! 👋";
 }
 
-btn.addEventListener("click", salomDe());`,
-      hint: "<code>salomDe()</code> — funksiyani <b>hozir</b> chaqiradi. addEventListener'ga funksiyaning o'zi kerak: <code>salomDe</code> (qavssiz).",
+btn.addEventListener("click", sayHello());`,
+      hint: "<code>sayHello()</code> calls the function <b>right now</b>. addEventListener needs the function itself: <code>sayHello</code> (without parentheses).",
       solution: `const btn = document.querySelector("#btn");
-const javob = document.querySelector("#javob");
+const answer = document.querySelector("#answer");
 
-function salomDe() {
-  javob.textContent = "Salom! 👋";
+function sayHello() {
+  answer.textContent = "Hello! 👋";
 }
 
-btn.addEventListener("click", salomDe);`,
-      test: `assert(q("#javob").textContent === "", "Boshida #javob bo'sh bo'lishi kerak — funksiya darhol chaqirilyapti");
+btn.addEventListener("click", sayHello);`,
+      test: `assert(q("#answer").textContent === "", "#answer should be empty at the start — the function is being called immediately");
 q("#btn").click(); await wait(30);
-assert(q("#javob").textContent === "Salom! 👋", "Tugma bosilganda \\"Salom! 👋\\" chiqishi kerak");`
+assert(q("#answer").textContent === "Hello! 👋", "After the click \\"Hello! 👋\\" should appear");`
     }
   },
   {
-    id: "foreach-map", title: "Chegirmali narxlar undefined", emoji: "🔁", level: 2, minutes: 3,
-    intro: "Har bir narxdan 10% chegirma qilingan <b>yangi massiv</b> kerak edi, lekin konsolda <code>undefined</code> chiqyapti. Ishlatilgan metod natija qaytaradimi?",
+    id: "foreach-map", title: "The discounted prices are undefined", emoji: "🔁", level: 2, minutes: 3,
+    intro: "We needed a <b>new array</b> with 10% off every price, but the console shows <code>undefined</code>. Does the method we used return anything?",
     exercise: {
-      task: "<p><code>chegirmali</code> → <code>[900, 1800, 2700]</code></p>",
-      starter: `const narxlar = [1000, 2000, 3000];
+      task: "<p><code>discounted</code> → <code>[900, 1800, 2700]</code></p>",
+      starter: `const prices = [1000, 2000, 3000];
 
-const chegirmali = narxlar.forEach((n) => n * 0.9);
+const discounted = prices.forEach((p) => p * 0.9);
 
-console.log(chegirmali); // [900, 1800, 2700] bo'lishi kerak`,
-      hint: "<code>forEach</code> hech narsa qaytarmaydi. Har bir elementdan yangi massiv yasash uchun — <code>map</code>.",
-      solution: `const narxlar = [1000, 2000, 3000];
+console.log(discounted); // should be [900, 1800, 2700]`,
+      hint: "<code>forEach</code> returns nothing. To make a new array from every element, use <code>map</code>.",
+      solution: `const prices = [1000, 2000, 3000];
 
-const chegirmali = narxlar.map((n) => n * 0.9);
+const discounted = prices.map((p) => p * 0.9);
 
-console.log(chegirmali);`,
-      test: `assert(Array.isArray(chegirmali), "chegirmali massiv bo'lishi kerak, hozir: " + chegirmali);
-assert(JSON.stringify(chegirmali) === "[900,1800,2700]", "chegirmali [900, 1800, 2700] bo'lishi kerak, hozir: " + JSON.stringify(chegirmali));`
+console.log(discounted);`,
+      test: `assert(Array.isArray(discounted), "discounted should be an array, but it is: " + discounted);
+assert(JSON.stringify(discounted) === "[900,1800,2700]", "discounted should be [900, 1800, 2700], but it is: " + JSON.stringify(discounted));`
     }
   },
   {
-    id: "timer", title: "Sekundomer 1 da to'xtab qoldi", emoji: "⏲️", level: 2, minutes: 3,
-    intro: "Raqam har soniyada 1 ga oshib borishi kerak. Lekin u faqat bir marta — 1 gacha oshdi va to'xtadi. Qaysi taymer <b>takrorlanadi</b>?",
+    id: "timer", title: "The stopwatch stopped at 1", emoji: "⏲️", level: 2, minutes: 3,
+    intro: "The number should grow by 1 every second. But it went up only once — to 1 — and stopped. Which timer <b>repeats</b>?",
     exercise: {
-      task: "<p><code>#vaqt</code> har soniyada oshib borsin (Tekshiruv 2 soniya kutadi).</p>",
-      html: `<h2 id="vaqt">0</h2>`,
+      task: "<p><code>#time</code> should keep growing every second (the check waits 2 seconds).</p>",
+      html: `<h2 id="time">0</h2>`,
       css: `body { font-family: system-ui; padding: 10px; }
-#vaqt { font-size: 44px; color: #7c5cff; }`,
-      starter: `const vaqt = document.querySelector("#vaqt");
-let soniya = 0;
+#time { font-size: 44px; color: #7c5cff; }`,
+      starter: `const time = document.querySelector("#time");
+let seconds = 0;
 
-// Har soniyada 1 ga oshishi kerak
+// It should grow by 1 every second
 setTimeout(() => {
-  soniya++;
-  vaqt.textContent = soniya;
+  seconds++;
+  time.textContent = seconds;
 }, 1000);`,
-      hint: "<code>setTimeout</code> — bir marta, <code>setInterval</code> — takror-takror.",
-      solution: `const vaqt = document.querySelector("#vaqt");
-let soniya = 0;
+      hint: "<code>setTimeout</code> runs once, <code>setInterval</code> runs again and again.",
+      solution: `const time = document.querySelector("#time");
+let seconds = 0;
 
 setInterval(() => {
-  soniya++;
-  vaqt.textContent = soniya;
+  seconds++;
+  time.textContent = seconds;
 }, 1000);`,
       test: `await wait(2300);
-const n = Number(q("#vaqt").textContent);
-assert(n >= 2, "2 soniyadan keyin kamida 2 bo'lishi kerak, hozir: " + n);`
+const n = Number(q("#time").textContent);
+assert(n >= 2, "After 2 seconds it should be at least 2, but it is: " + n);`
     }
   },
   {
     id: "react-onclick", title: "React: \"Too many re-renders\"", emoji: "🌀", level: 3, minutes: 3, react: true,
-    intro: "Hisoblagich ochilishi bilan React <b>\"Too many re-renders\"</b> xatosini beryapti va hech narsa ko'rinmayapti. <code>onClick</code> ga nima berilganiga qarang.",
+    intro: "As soon as the counter opens, React shows a <b>\"Too many re-renders\"</b> error and nothing is visible. Look at what is passed to <code>onClick</code>.",
     exercise: {
-      task: "<p>Boshida <code>0</code>, tugma bosilganda <code>1</code> bo'lsin.</p>",
+      task: "<p>It should show <code>0</code> at the start and <code>1</code> after the button is clicked.</p>",
       css: `body { font-family: system-ui; padding: 10px; }
 button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ccc; }`,
       starter: `const { useState } = React;
 
 function App() {
-  const [son, setSon] = useState(0);
+  const [count, setCount] = useState(0);
 
   return (
     <div>
-      <h2>{son}</h2>
-      <button id="btn" onClick={setSon(son + 1)}>+1</button>
+      <h2>{count}</h2>
+      <button id="btn" onClick={setCount(count + 1)}>+1</button>
     </div>
   );
 }`,
-      hint: "<code>onClick={setSon(son + 1)}</code> — har chizishda state'ni darhol o'zgartiradi, bu yana chizishga olib keladi... Funksiya bering: <code>onClick={() =&gt; setSon(son + 1)}</code>.",
+      hint: "<code>onClick={setCount(count + 1)}</code> changes the state on every render, which causes another render... Pass a function: <code>onClick={() =&gt; setCount(count + 1)}</code>.",
       solution: `const { useState } = React;
 
 function App() {
-  const [son, setSon] = useState(0);
+  const [count, setCount] = useState(0);
 
   return (
     <div>
-      <h2>{son}</h2>
-      <button id="btn" onClick={() => setSon(son + 1)}>+1</button>
+      <h2>{count}</h2>
+      <button id="btn" onClick={() => setCount(count + 1)}>+1</button>
     </div>
   );
 }`,
       test: `await wait(100);
 const h = q("#root h2");
-assert(h && h.textContent === "0", "Boshida h2 da 0 ko'rinishi kerak");
+assert(h && h.textContent === "0", "The h2 should show 0 at the start");
 q("#btn").click(); await wait(60);
-assert(q("#root h2").textContent === "1", "Bosilgandan keyin 1 bo'lishi kerak");`
+assert(q("#root h2").textContent === "1", "After the click it should be 1");`
     }
   },
   {
-    id: "react-mutate", title: "React: ro'yxat yangilanmayapti", emoji: "🧊", level: 3, minutes: 4, react: true,
-    intro: "Tugma bosilganda ro'yxatga \"Uzum\" qo'shilishi kerak. Konsolda tekshirsangiz, massivga qo'shilyapti — lekin <b>ekran o'zgarmayapti</b>. React state'ni qanday yangilashni kutadi?",
+    id: "react-mutate", title: "React: the list doesn't update", emoji: "🧊", level: 3, minutes: 4, react: true,
+    intro: "When the button is clicked, \"Grape\" should be added to the list. If you check in the console, it is added to the array — but <b>the screen doesn't change</b>. How does React expect state to be updated?",
     exercise: {
-      task: "<p>Har bosishda ro'yxatga yangi <code>li</code> qo'shilsin.</p>",
+      task: "<p>Every click should add a new <code>li</code> to the list.</p>",
       css: `body { font-family: system-ui; padding: 10px; }
 button { font-size: 15px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc; }`,
       starter: `const { useState } = React;
 
 function App() {
-  const [mevalar, setMevalar] = useState(["Olma"]);
+  const [fruits, setFruits] = useState(["Apple"]);
 
-  function qosh() {
-    mevalar.push("Uzum");
-    setMevalar(mevalar);
+  function add() {
+    fruits.push("Grape");
+    setFruits(fruits);
   }
 
   return (
     <div>
-      <button id="btn" onClick={qosh}>Uzum qo'shish</button>
+      <button id="btn" onClick={add}>Add a grape</button>
       <ul>
-        {mevalar.map((m, i) => <li key={i}>{m}</li>)}
+        {fruits.map((f, i) => <li key={i}>{f}</li>)}
       </ul>
     </div>
   );
 }`,
-      hint: "<code>push</code> eski massivni o'zgartiradi — React uni \"o'sha massiv\" deb o'ylaydi va qayta chizmaydi. Yangi massiv bering: <code>setMevalar([...mevalar, \"Uzum\"])</code>.",
+      hint: "<code>push</code> changes the old array — React thinks it is \"the same array\" and doesn't re-render. Give it a new array: <code>setFruits([...fruits, \"Grape\"])</code>.",
       solution: `const { useState } = React;
 
 function App() {
-  const [mevalar, setMevalar] = useState(["Olma"]);
+  const [fruits, setFruits] = useState(["Apple"]);
 
-  function qosh() {
-    setMevalar([...mevalar, "Uzum"]);
+  function add() {
+    setFruits([...fruits, "Grape"]);
   }
 
   return (
     <div>
-      <button id="btn" onClick={qosh}>Uzum qo'shish</button>
+      <button id="btn" onClick={add}>Add a grape</button>
       <ul>
-        {mevalar.map((m, i) => <li key={i}>{m}</li>)}
+        {fruits.map((f, i) => <li key={i}>{f}</li>)}
       </ul>
     </div>
   );
 }`,
       test: `await wait(100);
-assert(qa("#root li").length === 1, "Boshida 1 ta li bo'lishi kerak");
+assert(qa("#root li").length === 1, "There should be 1 li at the start");
 q("#btn").click(); await wait(60);
-assert(qa("#root li").length === 2, "Bir bosishdan keyin 2 ta li bo'lishi kerak, hozir: " + qa("#root li").length);
+assert(qa("#root li").length === 2, "After one click there should be 2 li elements, but there are: " + qa("#root li").length);
 q("#btn").click(); await wait(60);
-assert(qa("#root li").length === 3, "Ikki bosishdan keyin 3 ta li bo'lishi kerak");`
+assert(qa("#root li").length === 3, "After two clicks there should be 3 li elements");`
     }
   },
   {
-    id: "react-input", title: "React: input'ga yozib bo'lmayapti", emoji: "⌨️", level: 3, minutes: 3, react: true,
-    intro: "Input'ga harf yozsangiz — hech narsa paydo bo'lmayapti! Konsolda React ham ogohlantirish beryapti. Controlled input uchun nimalar kerak edi?",
+    id: "react-input", title: "React: you can't type into the input", emoji: "⌨️", level: 3, minutes: 3, react: true,
+    intro: "You type letters into the input — and nothing appears! React also shows a warning in the console. What did a controlled input need?",
     exercise: {
-      task: "<p>Input'ga yozilgan ism <code>&lt;h2&gt;</code> da ko'rinsin: <code>Salom, Ali!</code></p>",
+      task: "<p>The name typed into the input should appear in the <code>&lt;h2&gt;</code>: <code>Hello, Ali!</code></p>",
       css: `body { font-family: system-ui; padding: 10px; }
 input { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #ccc; }`,
       starter: `const { useState } = React;
 
 function App() {
-  const [ism, setIsm] = useState("");
+  const [name, setName] = useState("");
 
   return (
     <div>
-      <input id="ism" value={ism} placeholder="Ismingiz..." />
-      <h2>Salom, {ism}!</h2>
+      <input id="name" value={name} placeholder="Your name..." />
+      <h2>Hello, {name}!</h2>
     </div>
   );
 }`,
-      hint: "<code>value</code> bor, lekin state'ni yangilaydigan <code>onChange</code> yo'q: <code>onChange={(e) =&gt; setIsm(e.target.value)}</code>.",
+      hint: "There is a <code>value</code>, but no <code>onChange</code> to update the state: <code>onChange={(e) =&gt; setName(e.target.value)}</code>.",
       solution: `const { useState } = React;
 
 function App() {
-  const [ism, setIsm] = useState("");
+  const [name, setName] = useState("");
 
   return (
     <div>
-      <input id="ism" value={ism} onChange={(e) => setIsm(e.target.value)} placeholder="Ismingiz..." />
-      <h2>Salom, {ism}!</h2>
+      <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name..." />
+      <h2>Hello, {name}!</h2>
     </div>
   );
 }`,
       test: `await wait(100);
-typeInto(q("#ism"), "Ali"); await wait(60);
-assert(q("#root h2").textContent === "Salom, Ali!", "\\"Ali\\" yozilganda h2: \\"Salom, Ali!\\" bo'lishi kerak, hozir: \\"" + q("#root h2").textContent + "\\"");`
+typeInto(q("#name"), "Ali"); await wait(60);
+assert(q("#root h2").textContent === "Hello, Ali!", "After typing \\"Ali\\" the h2 should be \\"Hello, Ali!\\", but it is: \\"" + q("#root h2").textContent + "\\"");`
     }
   }
 );

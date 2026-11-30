@@ -1,28 +1,28 @@
-// Loyihalar ro'yxati (2-qism).
+// Projects (part 2).
 window.PROJECTS = window.PROJECTS || [];
 
 window.PROJECTS.push(
   // ---------------------------------------------------------------- 5
   {
     id: "todo",
-    title: "Todo ro'yxat",
+    title: "Todo list",
     emoji: "✅",
     level: 2,
-    desc: "Vazifa qo'shish, bajarildi deb belgilash va o'chirish. Elementlar animatsiya bilan paydo bo'ladi va yo'qoladi, ma'lumotlar localStorage da saqlanadi.",
+    desc: "Add tasks, mark them as done and delete them. Items appear and disappear with an animation, and the data is saved in localStorage.",
     tasks: [
-      "Forma yuborilganda (<code>submit</code>) yangi vazifani massivga qo'shing.",
-      "<code>render()</code> funksiyasida massivdan <code>&lt;li&gt;</code> elementlarini yarating.",
-      "Vazifa ustiga bosilganda <code>done</code> holatini almashtiring.",
-      "🗑 tugmasi bosilganda <code>removing</code> klassini qo'shib, animatsiya tugagach o'chiring.",
-      "Massivni <code>localStorage</code> ga <code>JSON.stringify</code> bilan saqlang."
+      "When the form is submitted (<code>submit</code>), add the new task to the array.",
+      "In the <code>render()</code> function create <code>&lt;li&gt;</code> elements from the array.",
+      "When a task is clicked, toggle its <code>done</code> state.",
+      "When 🗑 is clicked, add the <code>removing</code> class and delete the task when the animation ends.",
+      "Save the array to <code>localStorage</code> with <code>JSON.stringify</code>."
     ],
     concepts: ["array", "createElement", "submit", "localStorage", "JSON", "filter"],
     starter: {
       html: `<div class="app">
-  <h1>📝 Vazifalarim</h1>
+  <h1>📝 My tasks</h1>
   <form id="form">
-    <input id="input" placeholder="Yangi vazifa..." autocomplete="off">
-    <button>Qo'shish</button>
+    <input id="input" placeholder="A new task..." autocomplete="off">
+    <button>Add</button>
   </form>
   <ul id="list"></ul>
   <p class="stats" id="stats"></p>
@@ -52,10 +52,10 @@ const list = document.querySelector("#list");
 let todos = []; // [{ id, text, done }]
 
 form.addEventListener("submit", (e) => {
-  e.preventDefault(); // sahifa qayta yuklanmasin
+  e.preventDefault(); // don't reload the page
   const text = input.value.trim();
   if (!text) return;
-  // TODO: todos massiviga yangi obyekt qo'shing va render() ni chaqiring
+  // TODO: add a new object to the todos array and call render()
   input.value = "";
 });
 
@@ -64,7 +64,7 @@ function render() {
   todos.forEach((todo) => {
     const li = document.createElement("li");
     li.innerHTML = \`<span>\${todo.text}</span><button>🗑</button>\`;
-    // TODO: done klassi, bosish va o'chirish hodisalari
+    // TODO: the done class, the click and delete events
     list.appendChild(li);
   });
 }
@@ -98,8 +98,8 @@ function render() {
   list.innerHTML = "";
   todos.forEach((todo) => {
     const li = document.createElement("li");
-    li.innerHTML = \`<span></span><button title="O'chirish">🗑</button>\`;
-    li.querySelector("span").textContent = todo.text; // XSS dan himoya
+    li.innerHTML = \`<span></span><button title="Delete">🗑</button>\`;
+    li.querySelector("span").textContent = todo.text; // protection against XSS
     li.classList.toggle("done", todo.done);
 
     li.addEventListener("click", () => {
@@ -109,7 +109,7 @@ function render() {
     });
 
     li.querySelector("button").addEventListener("click", (e) => {
-      e.stopPropagation(); // li ning click hodisasi ishlamasin
+      e.stopPropagation(); // don't trigger the li's click event
       li.classList.add("removing");
       li.addEventListener("animationend", () => {
         todos = todos.filter((t) => t.id !== todo.id);
@@ -121,7 +121,7 @@ function render() {
     list.appendChild(li);
   });
   const left = todos.filter((t) => !t.done).length;
-  stats.textContent = todos.length ? \`\${left} ta vazifa qoldi\` : "Hali vazifa yo'q 🎉";
+  stats.textContent = todos.length ? \`\${left} tasks left\` : "No tasks yet 🎉";
 }
 
 render();`
@@ -131,16 +131,16 @@ render();`
   // ---------------------------------------------------------------- 6
   {
     id: "stopwatch",
-    title: "Sekundomer",
+    title: "Stopwatch",
     emoji: "⏱️",
     level: 2,
-    desc: "Start, Pauza, Davra (lap) va Reset tugmalari bilan sekundomer. Atrofdagi aylana SVG orqali soniyalar o'tishini ko'rsatadi.",
+    desc: "A stopwatch with Start, Pause, Lap and Reset buttons. The ring around it shows the seconds passing, drawn with SVG.",
     tasks: [
-      "<code>Date.now()</code> bilan boshlanish vaqtini saqlang.",
-      "<code>requestAnimationFrame</code> bilan har kadrda o'tgan vaqtni hisoblang.",
-      "Vaqtni <code>MM:SS.cs</code> ko'rinishida formatlang.",
-      "Pauza qilib davom ettirganda vaqt yo'qolmasin.",
-      "Davra tugmasi joriy vaqtni ro'yxatga qo'shsin."
+      "Save the start time with <code>Date.now()</code>.",
+      "Calculate the elapsed time on every frame with <code>requestAnimationFrame</code>.",
+      "Format the time as <code>MM:SS.cs</code>.",
+      "Don't lose time when you pause and resume.",
+      "The Lap button adds the current time to the list."
     ],
     concepts: ["Date.now", "requestAnimationFrame", "cancelAnimationFrame", "SVG stroke-dashoffset"],
     starter: {
@@ -153,7 +153,7 @@ render();`
 </div>
 <div class="controls">
   <button id="start">Start</button>
-  <button id="lap">Davra</button>
+  <button id="lap">Lap</button>
   <button id="reset">Reset</button>
 </div>
 <ol id="laps"></ol>`,
@@ -179,13 +179,13 @@ li { padding: 4px 0; font-family: monospace; animation: pop .3s; }
 const ring = document.querySelector("#ring");
 const startBtn = document.querySelector("#start");
 
-let startTime = 0;   // qachon boshlangan
-let elapsed = 0;     // oldin yig'ilgan vaqt (ms)
+let startTime = 0;   // when it started
+let elapsed = 0;     // time collected before (ms)
 let running = false;
 let frameId = null;
 
 function format(ms) {
-  // TODO: daqiqa, soniya va santisoniyani hisoblang
+  // TODO: calculate the minutes, seconds and centiseconds
   return "00:00.00";
 }
 
@@ -196,7 +196,7 @@ function loop() {
 }
 
 startBtn.addEventListener("click", () => {
-  // TODO: running holatiga qarab start yoki pauza qiling
+  // TODO: start or pause depending on running
 });`
     },
     solution: {
@@ -207,7 +207,7 @@ const lapBtn = document.querySelector("#lap");
 const resetBtn = document.querySelector("#reset");
 const laps = document.querySelector("#laps");
 
-const CIRC = 2 * Math.PI * 90; // aylana uzunligi
+const CIRC = 2 * Math.PI * 90; // the length of the circle
 let startTime = 0, elapsed = 0, running = false, frameId = null;
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -222,7 +222,7 @@ const current = () => elapsed + (running ? Date.now() - startTime : 0);
 
 function draw(ms) {
   timeEl.textContent = format(ms);
-  const progress = (ms % 60000) / 60000; // 1 daqiqada to'liq aylana
+  const progress = (ms % 60000) / 60000; // one full circle per minute
   ring.style.strokeDashoffset = CIRC * (1 - progress);
 }
 
@@ -236,12 +236,12 @@ startBtn.addEventListener("click", () => {
     elapsed = current();
     running = false;
     cancelAnimationFrame(frameId);
-    startBtn.textContent = "Davom";
+    startBtn.textContent = "Resume";
   } else {
     startTime = Date.now();
     running = true;
     loop();
-    startBtn.textContent = "Pauza";
+    startBtn.textContent = "Pause";
   }
   startBtn.classList.toggle("running", running);
 });
@@ -267,15 +267,15 @@ resetBtn.addEventListener("click", () => {
   // ---------------------------------------------------------------- 7
   {
     id: "calculator",
-    title: "Kalkulyator",
+    title: "Calculator",
     emoji: "🧮",
     level: 2,
-    desc: "Chiroyli kalkulyator: tugmalar va klaviatura bilan ishlaydi. Event delegation (bitta listener ko'p tugma uchun) usulini o'rganasiz.",
+    desc: "A nice calculator that works with buttons and the keyboard. You will learn event delegation (one listener for many buttons).",
     tasks: [
-      "Barcha tugmalar uchun bitta <code>click</code> listener qo'shing (<code>.keys</code> ga).",
-      "<code>data-value</code> atributini <code>dataset</code> orqali o'qing.",
-      "<code>=</code> bosilganda ifodani hisoblang (<code>eval</code> siz!).",
-      "Klaviaturadagi raqam va amallarni ham qo'llab-quvvatlang."
+      "Add one <code>click</code> listener for all the buttons (on <code>.keys</code>).",
+      "Read the <code>data-value</code> attribute through <code>dataset</code>.",
+      "When <code>=</code> is pressed, calculate the expression (without <code>eval</code>!).",
+      "Support the digits and operators on the keyboard too."
     ],
     concepts: ["event delegation", "dataset", "closest", "switch", "try/catch"],
     starter: {
@@ -330,7 +330,7 @@ keys.addEventListener("click", (e) => {
 });
 
 function press(value) {
-  // TODO: switch(value) bilan C, back, = va boshqalarni ishlang
+  // TODO: handle C, back, = and the rest with switch(value)
   expr += value;
   exprEl.textContent = expr;
 }`
@@ -346,11 +346,11 @@ keys.addEventListener("click", (e) => {
   if (btn) press(btn.dataset.value);
 });
 
-// Oddiy va xavfsiz hisoblagich: avval * / %, keyin + -
+// A simple and safe calculator: first * / %, then + -
 function calculate(str) {
   const tokens = str.match(/\\d*\\.?\\d+|[-+*/%]/g);
   if (!tokens) return 0;
-  // unary minus: boshida yoki amaldan keyin kelgan "-"
+  // unary minus: a "-" at the start or right after an operator
   const t = [];
   for (let i = 0; i < tokens.length; i++) {
     const prevIsOp = i === 0 || "+-*/%".includes(tokens[i - 1]);
@@ -378,10 +378,10 @@ function press(value) {
     case "=":
       try {
         const r = calculate(expr);
-        resultEl.textContent = Number.isFinite(r) ? r : "Xato";
+        resultEl.textContent = Number.isFinite(r) ? r : "Error";
         console.log(expr, "=", r);
         expr = Number.isFinite(r) ? String(r) : "";
-      } catch (err) { resultEl.textContent = "Xato"; }
+      } catch (err) { resultEl.textContent = "Error"; }
       resultEl.classList.remove("pop"); void resultEl.offsetWidth; resultEl.classList.add("pop");
       break;
     default: expr += value;

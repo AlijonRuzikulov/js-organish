@@ -60,7 +60,7 @@
     if (before < goal && day.p >= goal) {
       setTimeout(() => {
         confetti();
-        toast(`🎯 Bugungi maqsad bajarildi! 🔥 ${streak()} kun ketma-ket`);
+        toast(`🎯 Today's goal is done! 🔥 ${dayWord(streak())} in a row`);
       }, 900);
     }
     if (state.view === "home") renderDaily();
@@ -75,7 +75,7 @@
     chip.querySelector("b").textContent = s;
     chip.classList.toggle("active", p > 0);
     chip.classList.toggle("goal", p >= goal);
-    chip.title = `Kunlik seriya: ${s} kun · Bugun: ${p}/${goal} ⭐`;
+    chip.title = `Daily streak: ${dayWord(s)} · Today: ${p}/${goal} ⭐`;
   }
   function floatPlus(pts) {
     const s = document.createElement("span");
@@ -91,7 +91,8 @@
   });
 
   // ---------- Bosh sahifadagi "Bugungi kun" paneli ----------
-  const WEEK = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"]; // getDay(): 0 — yakshanba
+  const WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]; // getDay(): 0 — Sunday
+  const dayWord = (n) => n + (n === 1 ? " day" : " days");
   function renderDaily() {
     const box = $("#dailyPanel");
     if (!box) return;
@@ -103,10 +104,10 @@
       days.push(`<div class="wd${v > 0 ? " on" : ""}${v >= goal ? " full" : ""}${i === 0 ? " today" : ""}" title="${k}: ${v} ⭐">
         <i>${v >= goal ? "🔥" : v > 0 ? "✓" : ""}</i><span>${WEEK[d.getDay()]}</span></div>`);
     }
-    const msg = p >= goal ? "🎉 Bugungi maqsad bajarildi! Ertaga ham qaytib keling — seriya o'sib boradi."
-      : p > 0 ? `Yana <b>${goal - p} ⭐</b> — va bugungi maqsad bajariladi!`
-      : s > 0 ? "Seriyani uzmang — bugun bitta mashq yeching! 💪"
-      : "Bugun bitta mashq yechib, seriyani boshlang. Har kuni oz-ozdan — eng tez yo'l!";
+    const msg = p >= goal ? "🎉 Today's goal is done! Come back tomorrow — your streak keeps growing."
+      : p > 0 ? `Just <b>${goal - p} ⭐</b> more and today's goal is done!`
+      : s > 0 ? "Don't break your streak — solve one exercise today! 💪"
+      : "Solve one exercise today to start your streak. A little every day is the fastest way!";
 
     box.innerHTML = `
       <div class="ring${p >= goal ? " full" : ""}">
@@ -114,21 +115,21 @@
           <circle class="ring-bg" cx="50" cy="50" r="${R}"></circle>
           <circle class="ring-fg" cx="50" cy="50" r="${R}" style="stroke-dasharray:${C};stroke-dashoffset:${C}"></circle>
         </svg>
-        <div class="ring-text"><b>${p}/${goal}</b><small>⭐ bugun</small></div>
+        <div class="ring-text"><b>${p}/${goal}</b><small>⭐ today</small></div>
       </div>
       <div class="daily-info">
-        <h3>${s > 0 ? `🔥 ${s} kunlik seriya` : "🔥 Seriyani boshlang!"} <small>Eng yaxshi: ${best} kun</small></h3>
+        <h3>${s > 0 ? `🔥 ${s}-day streak` : "🔥 Start your streak!"} <small>Best: ${dayWord(best)}</small></h3>
         <p class="daily-msg">${msg}</p>
         <div class="week">${days.join("")}</div>
-        <div class="goal-pick"><span>Kunlik maqsad:</span>
-          ${[[1, "Yengil"], [3, "O'rtacha"], [5, "Jiddiy"]].map(([g, t]) =>
+        <div class="goal-pick"><span>Daily goal:</span>
+          ${[[1, "Light"], [3, "Regular"], [5, "Serious"]].map(([g, t]) =>
             `<button class="chip${g === goal ? " active" : ""}" data-goal="${g}">${g} ⭐ ${t}</button>`).join("")}
         </div>
       </div>
       <div class="daily-actions">
-        <button class="btn btn-primary" data-act="review">🔁 Takrorlash${due ? ` <span class="pill">${due}</span>` : ""}</button>
-        <button class="btn btn-ghost" data-act="bug">🐞 Xatoni top</button>
-        <small>⭐ Dars mashqi — 1 · Xato tuzatish — 1<br>⭐ Takrorlash — 1 · Loyiha — 2</small>
+        <button class="btn btn-primary" data-act="review">🔁 Review${due ? ` <span class="pill">${due}</span>` : ""}</button>
+        <button class="btn btn-ghost" data-act="bug">🐞 Find the bug</button>
+        <small>⭐ Lesson exercise — 1 · Bug fix — 1<br>⭐ Review — 1 · Project — 2</small>
       </div>`;
 
     // halqa animatsiyasi
@@ -141,7 +142,7 @@
       store.set("goal", goal);
       renderDaily();
       updateChip();
-      toast(`🎯 Kunlik maqsad: ${goal} ⭐`);
+      toast(`🎯 Daily goal: ${goal} ⭐`);
     }));
     box.querySelector('[data-act="review"]').addEventListener("click", () => go("review"));
     box.querySelector('[data-act="bug"]').addEventListener("click", () => {
@@ -184,22 +185,22 @@
     const due = dueList(), unlocked = allQs(true).length, total = allQs(false).length;
     view.innerHTML = `
       <div class="rv-wrap">
-        <h1 class="article-title">🔁 Takrorlash</h1>
-        <p class="article-intro">O'rganilgan narsa takrorlanmasa, bir haftada ~70% unutiladi. Bu yerda o'tilgan darslardan savollar
-          <b>oraliqli takrorlash</b> usulida qaytadi: to'g'ri javob bergan savolingiz keyingi safar 3, 7, 14 kundan keyin,
-          xato qilganingiz esa ertaga yana so'raladi. Shunday qilib bilim uzoq muddatli xotiraga o'tadi.</p>
+        <h1 class="article-title">🔁 Review</h1>
+        <p class="article-intro">If you don't review what you learned, you forget about 70% of it within a week. Here, questions from the
+          lessons you finished come back using <b>spaced repetition</b>: a question you answered correctly returns after 3, 7, 14 days,
+          and one you got wrong is asked again tomorrow. This way the knowledge moves into your long-term memory.</p>
         <div class="rv-stats">
-          <div><b>${due.length}</b><small>bugun takrorlash kerak</small></div>
-          <div><b>${unlocked}</b><small>ochilgan savol</small></div>
-          <div><b>${total}</b><small>jami savol</small></div>
+          <div><b>${due.length}</b><small>due for review today</small></div>
+          <div><b>${unlocked}</b><small>unlocked questions</small></div>
+          <div><b>${total}</b><small>total questions</small></div>
         </div>
         <div class="rv-actions">
           ${due.length
-            ? `<button class="btn btn-primary" data-mode="due">▶ Boshlash (${Math.min(10, due.length)} ta savol)</button>`
+            ? `<button class="btn btn-primary" data-mode="due">▶ Start (${Math.min(10, due.length)} questions)</button>`
             : `<p class="rv-empty">${unlocked
-                ? "🎉 Bugun uchun hamma savollar takrorlangan! Ertaga yangilari qo'shiladi."
-                : "📚 Hali birorta dars \"o'rganildi\" deb belgilanmagan. Dars mashqini bajarsangiz, o'sha darsning savollari shu yerga qo'shiladi."}</p>`}
-          <button class="btn btn-ghost" data-mode="free">🎲 Erkin mashq: ${unlocked ? "o'tilgan darslardan" : "barcha darslardan"} 10 ta savol</button>
+                ? "🎉 All questions for today are reviewed! New ones will appear tomorrow."
+                : "📚 No lesson is marked as \"learned\" yet. When you complete a lesson exercise, that lesson's questions are added here."}</p>`}
+          <button class="btn btn-ghost" data-mode="free">🎲 Free practice: 10 questions from ${unlocked ? "finished lessons" : "all lessons"}</button>
         </div>
       </div>`;
     view.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => startSession(b.dataset.mode)));
@@ -225,12 +226,12 @@
     view.innerHTML = `
       <div class="rv-wrap">
         <div class="rv-top">
-          <button class="btn btn-small btn-ghost" data-act="quit">✕ Tugatish</button>
+          <button class="btn btn-small btn-ghost" data-act="quit">✕ Finish</button>
           <div class="rv-bar"><div class="rv-fill" style="width:${progress}%"></div></div>
           <span class="rv-count">${session.answered + 1} / ${session.total + session.requeued.size}</span>
         </div>
         <div class="rv-card">
-          <span class="rv-tag">${lesson ? esc(lesson.emoji + " " + lesson.title) : ""}${session.requeued.has(q.id) ? " · 🔁 qayta" : ""}</span>
+          <span class="rv-tag">${lesson ? esc(lesson.emoji + " " + lesson.title) : ""}${session.requeued.has(q.id) ? " · 🔁 again" : ""}</span>
           <h2 class="rv-q">${esc(q.q)}</h2>
           ${q.code ? `<pre class="rv-code">${highlight(q.code)}</pre>` : ""}
           <div class="rv-opts">
@@ -271,9 +272,9 @@
 
     const fb = view.querySelector(".rv-feedback");
     fb.className = "rv-feedback " + (ok ? "ok" : "bad");
-    fb.innerHTML = `<b>${ok ? "✅ To'g'ri!" : "❌ Noto'g'ri"}</b> <span>${esc(q.why || "")}</span>
-      ${ok ? "" : "<small>Bu savol sessiya oxirida yana bir bor so'raladi.</small>"}
-      <button class="btn btn-primary btn-small" data-act="next">${session.queue.length ? "Keyingi →" : "Natijani ko'rish"} <kbd>Enter</kbd></button>`;
+    fb.innerHTML = `<b>${ok ? "✅ Correct!" : "❌ Wrong"}</b> <span>${esc(q.why || "")}</span>
+      ${ok ? "" : "<small>This question will be asked once more at the end of the session.</small>"}
+      <button class="btn btn-primary btn-small" data-act="next">${session.queue.length ? "Next →" : "See the result"} <kbd>Enter</kbd></button>`;
     fb.querySelector('[data-act="next"]').addEventListener("click", nextQuestion);
     fb.querySelector('[data-act="next"]').focus({ preventScroll: true });
   }
@@ -289,16 +290,16 @@
     view.innerHTML = `
       <div class="rv-wrap rv-finish">
         <div class="rv-big">${pct >= 90 ? "🏆" : pct >= 70 ? "🎉" : pct >= 40 ? "💪" : "📚"}</div>
-        <h1 class="article-title">${s.correct} / ${s.answered} to'g'ri</h1>
+        <h1 class="article-title">${s.correct} / ${s.answered} correct</h1>
         <div class="rv-bar big"><div class="rv-fill" style="width:${pct}%"></div></div>
-        <p class="article-intro">${pct >= 90 ? "Ajoyib natija! Bilimlaringiz mustahkam."
-          : pct >= 70 ? "Yaxshi! Xato qilgan savollaringiz ertaga yana chiqadi."
-          : "Hech qisi yo'q — takrorlash aynan shuning uchun kerak. Quyidagi darslarni yana bir ko'rib chiqing."}</p>
-        ${weak.length ? `<h3>📖 Qayta o'qish tavsiya etiladi:</h3><div class="rv-weak">${weak.map((w) =>
+        <p class="article-intro">${pct >= 90 ? "Excellent result! Your knowledge is solid."
+          : pct >= 70 ? "Good! The questions you missed will come back tomorrow."
+          : "No worries — this is exactly why we review. Take another look at the lessons below."}</p>
+        ${weak.length ? `<h3>📖 Recommended to read again:</h3><div class="rv-weak">${weak.map((w) =>
           `<button class="btn btn-ghost btn-small" data-go="${w.k.replace(":", "/")}">${esc(w.l.emoji + " " + w.l.title)}</button>`).join("")}</div>` : ""}
         <div class="rv-actions">
-          <button class="btn btn-primary" data-act="again">🎲 Yana 10 ta savol</button>
-          <button class="btn btn-ghost" data-act="home">🏠 Bosh sahifa</button>
+          <button class="btn btn-primary" data-act="again">🎲 10 more questions</button>
+          <button class="btn btn-ghost" data-act="home">🏠 Home</button>
         </div>
       </div>`;
     view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
@@ -321,7 +322,7 @@
   api.addRoute(/^#\/review/, () => {
     showView("review");
     renderReviewHome();
-    document.title = "Takrorlash — JS Organish";
+    document.title = "Review — JS Organish";
     api.renderList();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -342,8 +343,8 @@
       li.addEventListener("click", onClick);
       ul.appendChild(li);
     };
-    item("🎯", "Bugungi maqsad", `${p}/${goal} ⭐`, false, () => chip.click());
-    item("🔁", "Takrorlash", due ? `<span class="pill">${due}</span>` : "✓", state.view === "review", () => go("review"));
+    item("🎯", "Today's goal", `${p}/${goal} ⭐`, false, () => chip.click());
+    item("🔁", "Review", due ? `<span class="pill">${due}</span>` : "✓", state.view === "review", () => go("review"));
   });
 
   updateChip();

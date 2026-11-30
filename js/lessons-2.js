@@ -1,104 +1,104 @@
-// Darslar (2-qism)
+// Lessons (part 2)
 window.LESSONS = window.LESSONS || [];
 
 window.LESSONS.push(
   // ---------------------------------------------------------------- 5
   {
     id: "conditions",
-    title: "Shartlar: if / else",
+    title: "Conditions: if / else",
     emoji: "🔀",
     minutes: 9,
     project: "quiz",
-    intro: "Dastur ham odamga o'xshab qaror qabul qiladi: <i>\"Agar yomg'ir yog'sa — soyabon olaman, aks holda — yo'q\"</i>. Buning uchun <code>if / else</code> ishlatiladi.",
+    intro: "A program makes decisions just like a person: <i>\"If it rains, I take an umbrella; otherwise, I don't\"</i>. For this we use <code>if / else</code>.",
     sections: [
       {
-        h: "Taqqoslash",
-        html: "<p>Taqqoslash natijasi doim <code>true</code> yoki <code>false</code> bo'ladi.</p><ul><li><code>===</code> teng, <code>!==</code> teng emas</li><li><code>&gt;</code> katta, <code>&lt;</code> kichik, <code>&gt;=</code>, <code>&lt;=</code></li></ul><p>⚠️ Tenglikni doim <b>uchta</b> <code>===</code> bilan tekshiring (ikkita <code>==</code> turlarni aralashtirib yuboradi).</p>",
+        h: "Comparisons",
+        html: "<p>A comparison always gives <code>true</code> or <code>false</code>.</p><ul><li><code>===</code> equal, <code>!==</code> not equal</li><li><code>&gt;</code> greater, <code>&lt;</code> less, <code>&gt;=</code>, <code>&lt;=</code></li></ul><p>⚠️ Always check equality with <b>three</b> signs <code>===</code> (two signs <code>==</code> mix up the types).</p>",
         code: `console.log(5 > 3);       // true
 console.log(10 === 10);   // true
-console.log("5" === 5);   // false (turi har xil)
-console.log("5" == 5);    // true 😬 — shuning uchun === ishlating`
+console.log("5" === 5);   // false (different types)
+console.log("5" == 5);    // true 😬 — that's why we use ===`
       },
       {
         h: "if, else if, else",
-        html: "<p>Shartlar yuqoridan pastga tekshiriladi. Birinchi <code>true</code> bo'lgan blok bajariladi, qolganlari o'tkazib yuboriladi.</p>",
-        code: `const ball = 78;
+        html: "<p>Conditions are checked from top to bottom. The first block whose condition is <code>true</code> runs, and the rest are skipped.</p>",
+        code: `const score = 78;
 
-if (ball >= 86) {
-  console.log("A'lo 🏆");
-} else if (ball >= 71) {
-  console.log("Yaxshi 👍");
-} else if (ball >= 56) {
-  console.log("Qoniqarli");
+if (score >= 86) {
+  console.log("Excellent 🏆");
+} else if (score >= 71) {
+  console.log("Good 👍");
+} else if (score >= 56) {
+  console.log("Satisfactory");
 } else {
-  console.log("Qayta topshirish kerak");
+  console.log("You need to retake it");
 }`
       },
       {
-        h: "Va (&&), Yoki (||), Inkor (!)",
-        html: "<ul><li><code>a &amp;&amp; b</code> — ikkalasi ham rost bo'lsa</li><li><code>a || b</code> — kamida bittasi rost bo'lsa</li><li><code>!a</code> — teskarisi</li></ul>",
-        code: `const yosh = 19;
-const guvohnomaBor = true;
+        h: "And (&&), Or (||), Not (!)",
+        html: "<ul><li><code>a &amp;&amp; b</code> — both are true</li><li><code>a || b</code> — at least one is true</li><li><code>!a</code> — the opposite</li></ul>",
+        code: `const age = 19;
+const hasLicense = true;
 
-if (yosh >= 18 && guvohnomaBor) {
-  console.log("Mashina hayday olasiz 🚗");
+if (age >= 18 && hasLicense) {
+  console.log("You can drive a car 🚗");
 }
 
-const damOlish = !false;
-console.log(damOlish); // true`
+const isWeekend = !false;
+console.log(isWeekend); // true`
       },
       {
-        h: "Qisqa shart: ternary",
-        html: "<p><code>shart ? agar_rost : agar_yolgon</code> — kichik qarorlar uchun bir qatorli <code>if</code>.</p>",
-        code: `const onlayn = true;
-const holat = onlayn ? "🟢 Onlayn" : "⚪ Oflayn";
-console.log(holat);`
+        h: "A short condition: the ternary",
+        html: "<p><code>condition ? ifTrue : ifFalse</code> — a one-line <code>if</code> for small decisions.</p>",
+        code: `const online = true;
+const status = online ? "🟢 Online" : "⚪ Offline";
+console.log(status);`
       }
     ],
     real: {
-      title: "Bepul yetkazib berish va login tekshiruvi",
-      html: "<p>Onlayn do'konlarda \"200 000 so'mdan ortiq xarid qilsangiz — yetkazib berish bepul\" degan yozuvni ko'rgansiz. Bu oddiy <code>if</code>. Login sahifasi ham shart bilan ishlaydi:</p>",
-      code: `function yetkazishNarxi(summa) {
-  if (summa >= 200000) return 0;
-  return 15000;
+      title: "Free delivery and a login check",
+      html: "<p>You have seen \"Free delivery on orders over $50\" in online shops. That is a simple <code>if</code>. Login pages work with conditions too:</p>",
+      code: `function deliveryPrice(sum) {
+  if (sum >= 50) return 0;
+  return 5;
 }
-console.log(yetkazishNarxi(250000)); // 0
-console.log(yetkazishNarxi(90000));  // 15000
+console.log(deliveryPrice(70)); // 0
+console.log(deliveryPrice(20)); // 5
 
-const parol = "12345";
-if (parol.length < 8) {
-  console.warn("Parol kamida 8 ta belgidan iborat bo'lishi kerak");
+const password = "12345";
+if (password.length < 8) {
+  console.warn("The password must be at least 8 characters long");
 }`
     },
     exercise: {
-      task: "<p><code>baho</code> funksiyasini yozing. U <code>ball</code> qabul qilib quyidagini qaytarsin:</p><ul><li>86 va undan yuqori → <code>\"A'lo\"</code></li><li>71–85 → <code>\"Yaxshi\"</code></li><li>56–70 → <code>\"Qoniqarli\"</code></li><li>55 va past → <code>\"Qoniqarsiz\"</code></li></ul>",
-      starter: `function baho(ball) {
-  // if / else if / else bilan yozing
+      task: "<p>Write a function <code>grade</code>. It takes a <code>score</code> and returns:</p><ul><li>86 and above → <code>\"Excellent\"</code></li><li>71–85 → <code>\"Good\"</code></li><li>56–70 → <code>\"Satisfactory\"</code></li><li>55 and below → <code>\"Fail\"</code></li></ul>",
+      starter: `function grade(score) {
+  // write it with if / else if / else
 
 }
 
-console.log(baho(90)); // A'lo
-console.log(baho(60)); // Qoniqarli`,
-      hint: "Kattasidan boshlang: <code>if (ball >= 86) return \"A'lo\";</code> keyin <code>if (ball >= 71) return \"Yaxshi\";</code> va hokazo. Oxirida <code>return \"Qoniqarsiz\";</code>",
-      solution: `function baho(ball) {
-  if (ball >= 86) {
-    return "A'lo";
-  } else if (ball >= 71) {
-    return "Yaxshi";
-  } else if (ball >= 56) {
-    return "Qoniqarli";
+console.log(grade(90)); // Excellent
+console.log(grade(60)); // Satisfactory`,
+      hint: "Start with the biggest: <code>if (score >= 86) return \"Excellent\";</code> then <code>if (score >= 71) return \"Good\";</code> and so on. At the end: <code>return \"Fail\";</code>",
+      solution: `function grade(score) {
+  if (score >= 86) {
+    return "Excellent";
+  } else if (score >= 71) {
+    return "Good";
+  } else if (score >= 56) {
+    return "Satisfactory";
   } else {
-    return "Qoniqarsiz";
+    return "Fail";
   }
 }
 
-console.log(baho(90)); // A'lo
-console.log(baho(60)); // Qoniqarli`,
-      test: `assert(typeof baho === "function", "baho funksiyasi topilmadi");
-const cases = [[100, "A'lo"], [86, "A'lo"], [85, "Yaxshi"], [71, "Yaxshi"], [70, "Qoniqarli"], [56, "Qoniqarli"], [55, "Qoniqarsiz"], [0, "Qoniqarsiz"]];
-for (const [b, kutilgan] of cases) {
-  const r = baho(b);
-  assert(r === kutilgan, "baho(" + b + ") \\"" + kutilgan + "\\" qaytarishi kerak, hozir: " + JSON.stringify(r));
+console.log(grade(90)); // Excellent
+console.log(grade(60)); // Satisfactory`,
+      test: `assert(typeof grade === "function", "The function grade was not found");
+const cases = [[100, "Excellent"], [86, "Excellent"], [85, "Good"], [71, "Good"], [70, "Satisfactory"], [56, "Satisfactory"], [55, "Fail"], [0, "Fail"]];
+for (const [s, expected] of cases) {
+  const r = grade(s);
+  assert(r === expected, "grade(" + s + ") should return \\"" + expected + "\\", but it returns: " + JSON.stringify(r));
 }`
     }
   },
@@ -106,281 +106,281 @@ for (const [b, kutilgan] of cases) {
   // ---------------------------------------------------------------- 6
   {
     id: "arrays",
-    title: "Massivlar (ro'yxatlar)",
+    title: "Arrays (lists)",
     emoji: "📚",
     minutes: 8,
     project: "todo",
-    intro: "Bitta qutiga bitta narsa sig'adi. 100 ta mahsulotni saqlash uchun 100 ta o'zgaruvchi ochmaymiz — <b>massiv</b> (ro'yxat) ishlatamiz.",
+    intro: "One box holds one thing. To store 100 products we don't create 100 variables — we use an <b>array</b> (a list).",
     sections: [
       {
-        h: "Massiv yaratish va indeks",
-        html: "<p>Massiv <code>[ ]</code> ichida, vergul bilan yoziladi. Har bir elementning <b>indeksi</b> (tartib raqami) bor va u <b>0 dan</b> boshlanadi!</p>",
-        code: `const mevalar = ["olma", "anor", "uzum"];
+        h: "Creating an array and the index",
+        html: "<p>An array is written inside <code>[ ]</code>, separated by commas. Every element has an <b>index</b> (its position number), and it starts <b>from 0</b>!</p>",
+        code: `const fruits = ["apple", "pomegranate", "grape"];
 
-console.log(mevalar[0]);      // olma  (birinchisi — 0!)
-console.log(mevalar[2]);      // uzum
-console.log(mevalar.length);  // 3 ta element
-console.log(mevalar[mevalar.length - 1]); // oxirgisi`
+console.log(fruits[0]);      // apple  (the first one is 0!)
+console.log(fruits[2]);      // grape
+console.log(fruits.length);  // 3 elements
+console.log(fruits[fruits.length - 1]); // the last one`
       },
       {
-        h: "Qo'shish va olib tashlash",
-        html: "<ul><li><code>push()</code> — oxiriga qo'shadi</li><li><code>pop()</code> — oxirgisini olib tashlaydi</li><li><code>unshift()</code> — boshiga qo'shadi</li><li><code>shift()</code> — birinchisini olib tashlaydi</li></ul><p><code>const</code> massivning <b>ichini</b> o'zgartirishga ruxsat beradi — faqat butunlay boshqa massiv tayinlab bo'lmaydi.</p>",
-        code: `const savat = ["non", "sut"];
-savat.push("tuxum");
-console.log(savat);    // ["non","sut","tuxum"]
+        h: "Adding and removing",
+        html: "<ul><li><code>push()</code> — adds to the end</li><li><code>pop()</code> — removes the last one</li><li><code>unshift()</code> — adds to the start</li><li><code>shift()</code> — removes the first one</li></ul><p><code>const</code> lets you change what is <b>inside</b> an array — you just can't assign a completely different array.</p>",
+        code: `const cart = ["bread", "milk"];
+cart.push("eggs");
+console.log(cart);    // ["bread","milk","eggs"]
 
-savat.pop();
-console.log(savat);    // ["non","sut"]
+cart.pop();
+console.log(cart);    // ["bread","milk"]
 
-savat.unshift("choy");
-console.log(savat);    // ["choy","non","sut"]`
+cart.unshift("tea");
+console.log(cart);    // ["tea","bread","milk"]`
       },
       {
-        h: "Qidirish",
-        html: "<p><code>includes()</code> — bormi yo'qmi (<code>true/false</code>), <code>indexOf()</code> — qaysi o'rinda (<code>-1</code> = topilmadi).</p>",
-        code: `const shaharlar = ["Toshkent", "Samarqand", "Buxoro"];
-console.log(shaharlar.includes("Buxoro"));   // true
-console.log(shaharlar.indexOf("Samarqand")); // 1
-console.log(shaharlar.indexOf("Xiva"));      // -1`
+        h: "Searching",
+        html: "<p><code>includes()</code> — is it there (<code>true/false</code>), <code>indexOf()</code> — at which position (<code>-1</code> = not found).</p>",
+        code: `const cities = ["Tashkent", "Samarkand", "Bukhara"];
+console.log(cities.includes("Bukhara"));   // true
+console.log(cities.indexOf("Samarkand"));  // 1
+console.log(cities.indexOf("Khiva"));      // -1`
       }
     ],
     real: {
-      title: "Todo ro'yxat, savatcha, pleylist",
-      html: "<p>Atrofingizdagi deyarli hamma ro'yxat — massiv: Telegram'dagi chatlar, Spotify'dagi qo'shiqlar, do'kondagi mahsulotlar. Masalan, \"Vazifa qo'shish\" tugmasi bosilganda aslida shu sodir bo'ladi:</p>",
-      code: `const vazifalar = ["Dars qilish", "Sport"];
+      title: "A todo list, a cart, a playlist",
+      html: "<p>Almost every list around you is an array: chats in Telegram, songs on Spotify, products in a shop. For example, when you press \"Add task\", this is what actually happens:</p>",
+      code: `const tasks = ["Study", "Workout"];
 
-function vazifaQosh(matn) {
-  vazifalar.push(matn);
-  console.log(\`"\${matn}" qo'shildi. Jami: \${vazifalar.length} ta\`);
+function addTask(text) {
+  tasks.push(text);
+  console.log(\`"\${text}" added. Total: \${tasks.length}\`);
 }
 
-vazifaQosh("Kitob o'qish");
-vazifaQosh("Loyiha yozish");
-console.log(vazifalar);`
+addTask("Read a book");
+addTask("Build a project");
+console.log(tasks);`
     },
     exercise: {
-      task: "<ol><li><code>mevalar</code> massivining oxiriga <code>\"uzum\"</code> qo'shing.</li><li><code>soni</code> o'zgaruvchisiga massiv uzunligini yozing (<code>length</code> orqali, qo'lda 3 deb emas!).</li><li><code>birinchi</code> o'zgaruvchisiga massivning birinchi elementini yozing.</li></ol>",
-      starter: `const mevalar = ["olma", "anor"];
+      task: "<ol><li>Add <code>\"grape\"</code> to the end of the <code>fruits</code> array.</li><li>Put the length of the array into a variable <code>count</code> (using <code>length</code>, not by typing 3!).</li><li>Put the first element of the array into a variable <code>first</code>.</li></ol>",
+      starter: `const fruits = ["apple", "pomegranate"];
 
-// 1. "uzum" qo'shing
+// 1. add "grape"
 
-// 2. soni
+// 2. count
 
-// 3. birinchi
+// 3. first
 
-// Tayyor bo'lgach, keyingi qatordagi // ni olib tashlang:
-// console.log(mevalar, soni, birinchi);`,
-      hint: "<code>mevalar.push(\"uzum\");</code>, <code>const soni = mevalar.length;</code>, <code>const birinchi = mevalar[0];</code>",
-      solution: `const mevalar = ["olma", "anor"];
+// When you are done, remove the // on the next line:
+// console.log(fruits, count, first);`,
+      hint: "<code>fruits.push(\"grape\");</code>, <code>const count = fruits.length;</code>, <code>const first = fruits[0];</code>",
+      solution: `const fruits = ["apple", "pomegranate"];
 
-mevalar.push("uzum");
-const soni = mevalar.length;
-const birinchi = mevalar[0];
+fruits.push("grape");
+const count = fruits.length;
+const first = fruits[0];
 
-console.log(mevalar, soni, birinchi);`,
-      test: `assert(Array.isArray(mevalar), "mevalar massivi topilmadi");
-assert(mevalar[mevalar.length - 1] === "uzum", "Massivning oxirgi elementi \\"uzum\\" bo'lishi kerak");
-assert(mevalar.length === 3, "Massivda 3 ta element bo'lishi kerak, hozir: " + mevalar.length);
-assert(soni === mevalar.length, "soni massiv uzunligiga teng bo'lishi kerak");
-assert(/mevalar\\.length/.test(code), "soni ni mevalar.length orqali hisoblang");
-assert(birinchi === "olma", "birinchi = mevalar[0] bo'lishi kerak");`
+console.log(fruits, count, first);`,
+      test: `assert(Array.isArray(fruits), "The fruits array was not found");
+assert(fruits[fruits.length - 1] === "grape", "The last element of the array should be \\"grape\\"");
+assert(fruits.length === 3, "The array should have 3 elements, but it has: " + fruits.length);
+assert(count === fruits.length, "count should be equal to the length of the array");
+assert(/fruits\\.length/.test(code), "Calculate count with fruits.length");
+assert(first === "apple", "first should be fruits[0]");`
     }
   },
 
   // ---------------------------------------------------------------- 7
   {
     id: "loops",
-    title: "Sikllar va massiv metodlari",
+    title: "Loops and array methods",
     emoji: "🔁",
     minutes: 10,
     project: "todo",
-    intro: "Ro'yxatdagi har bir element bilan bir xil ish qilish kerakmi? Qo'lda 100 marta yozmaymiz — <b>sikl</b> buni o'zi takrorlaydi.",
+    intro: "Need to do the same thing with every item in a list? We don't write it 100 times by hand — a <b>loop</b> repeats it for us.",
     sections: [
       {
-        h: "for sikli",
-        html: "<p>Klassik <code>for</code> uch qismdan iborat: <code>boshlanish; shart; qadam</code>. Shart <code>true</code> ekan, sikl aylanadi.</p>",
+        h: "The for loop",
+        html: "<p>The classic <code>for</code> has three parts: <code>start; condition; step</code>. While the condition is <code>true</code>, the loop keeps going.</p>",
         code: `for (let i = 1; i <= 5; i++) {
-  console.log(\`\${i}-qadam\`);
+  console.log(\`Step \${i}\`);
 }`
       },
       {
-        h: "for...of va forEach",
-        html: "<p>Massiv elementlarini birma-bir aylanib chiqishning qulay usullari:</p>",
-        code: `const ismlar = ["Ali", "Vali", "Gani"];
+        h: "for...of and forEach",
+        html: "<p>Convenient ways to go through the elements of an array one by one:</p>",
+        code: `const names = ["Ali", "Vali", "Gani"];
 
-for (const ism of ismlar) {
-  console.log("Salom,", ism);
+for (const name of names) {
+  console.log("Hello,", name);
 }
 
-ismlar.forEach((ism, index) => {
-  console.log(index + 1, ism);
+names.forEach((name, index) => {
+  console.log(index + 1, name);
 });`
       },
       {
-        h: "map — har birini o'zgartirish",
-        html: "<p><code>map</code> har bir elementdan <b>yangi</b> qiymat yasab, yangi massiv qaytaradi.</p>",
-        code: `const narxlar = [10000, 25000, 40000];
-const chegirmali = narxlar.map((narx) => narx * 0.9);
-console.log(chegirmali); // [9000, 22500, 36000]`
+        h: "map — transform every element",
+        html: "<p><code>map</code> makes a <b>new</b> value from every element and returns a new array.</p>",
+        code: `const prices = [10, 25, 40];
+const discounted = prices.map((price) => price * 0.9);
+console.log(discounted); // [9, 22.5, 36]`
       },
       {
-        h: "filter — saralab olish",
-        html: "<p><code>filter</code> faqat shartga mos elementlarni qoldiradi.</p>",
-        code: `const yoshlar = [12, 25, 17, 30, 8];
-const kattalar = yoshlar.filter((y) => y >= 18);
-console.log(kattalar); // [25, 30]`
+        h: "filter — pick some of them",
+        html: "<p><code>filter</code> keeps only the elements that match a condition.</p>",
+        code: `const ages = [12, 25, 17, 30, 8];
+const adults = ages.filter((age) => age >= 18);
+console.log(adults); // [25, 30]`
       },
       {
-        h: "Yig'indini hisoblash",
-        html: "<p>Eng ko'p uchraydigan vazifa: hammasini qo'shib chiqish. Buni sikl bilan ham, <code>reduce</code> bilan ham qilsa bo'ladi.</p>",
-        code: `const sonlar = [5, 10, 15];
+        h: "Calculating a sum",
+        html: "<p>The most common task: add everything up. You can do it with a loop or with <code>reduce</code>.</p>",
+        code: `const numbers = [5, 10, 15];
 
-let jami = 0;
-for (const son of sonlar) {
-  jami += son;
+let sum = 0;
+for (const n of numbers) {
+  sum += n;
 }
-console.log(jami); // 30
+console.log(sum); // 30
 
-const jami2 = sonlar.reduce((acc, son) => acc + son, 0);
-console.log(jami2); // 30`
+const sum2 = numbers.reduce((acc, n) => acc + n, 0);
+console.log(sum2); // 30`
       }
     ],
     real: {
-      title: "Do'kondagi qidiruv va filtr",
-      html: "<p>Uzum yoki OLX'da \"Narxi 1 mln dan arzon\" filtrini bosganingizda yoki qidiruvga so'z yozganingizda — orqada aynan <code>filter</code> ishlaydi:</p>",
-      code: `const mahsulotlar = ["iPhone 15", "Samsung S24", "Xiaomi 14", "iPhone 13"];
-const qidiruv = "iphone";
+      title: "Search and filters in a shop",
+      html: "<p>When you click a \"Price under $100\" filter on Amazon or type a word into the search box, a <code>filter</code> is working behind the scenes:</p>",
+      code: `const products = ["iPhone 15", "Samsung S24", "Xiaomi 14", "iPhone 13"];
+const search = "iphone";
 
-const natija = mahsulotlar.filter((m) =>
-  m.toLowerCase().includes(qidiruv)
+const found = products.filter((p) =>
+  p.toLowerCase().includes(search)
 );
-console.log(\`\${natija.length} ta topildi:\`, natija);`
+console.log(\`\${found.length} found:\`, found);`
     },
     exercise: {
-      task: "<p>Berilgan <code>narxlar</code> massivi bilan:</p><ol><li><code>jami</code> — barcha narxlar yig'indisi (sikl yoki <code>reduce</code> bilan).</li><li><code>qimmatlar</code> — faqat <code>10000</code> dan katta narxlar (<code>filter</code> bilan).</li></ol>",
-      starter: `const narxlar = [12000, 5000, 30000, 8000];
+      task: "<p>With the given <code>prices</code> array:</p><ol><li><code>total</code> — the sum of all prices (with a loop or <code>reduce</code>).</li><li><code>expensive</code> — only the prices greater than <code>10000</code> (with <code>filter</code>).</li></ol>",
+      starter: `const prices = [12000, 5000, 30000, 8000];
 
-// 1. jami
-let jami = 0;
-
-
-// 2. qimmatlar
+// 1. total
+let total = 0;
 
 
-// Tayyor bo'lgach, keyingi qatordagi // ni olib tashlang:
-// console.log(jami, qimmatlar);`,
-      hint: "<code>for (const n of narxlar) { jami += n; }</code> va <code>const qimmatlar = narxlar.filter((n) =&gt; n &gt; 10000);</code>",
-      solution: `const narxlar = [12000, 5000, 30000, 8000];
+// 2. expensive
 
-let jami = 0;
-for (const narx of narxlar) {
-  jami += narx;
+
+// When you are done, remove the // on the next line:
+// console.log(total, expensive);`,
+      hint: "<code>for (const p of prices) { total += p; }</code> and <code>const expensive = prices.filter((p) =&gt; p &gt; 10000);</code>",
+      solution: `const prices = [12000, 5000, 30000, 8000];
+
+let total = 0;
+for (const price of prices) {
+  total += price;
 }
 
-const qimmatlar = narxlar.filter((narx) => narx > 10000);
+const expensive = prices.filter((price) => price > 10000);
 
-console.log(jami, qimmatlar);`,
-      test: `assert(jami === 55000, "jami 55000 bo'lishi kerak, hozir: " + jami);
-assert(Array.isArray(qimmatlar), "qimmatlar massiv bo'lishi kerak");
-assert(JSON.stringify(qimmatlar) === "[12000,30000]", "qimmatlar [12000, 30000] bo'lishi kerak, hozir: " + JSON.stringify(qimmatlar));
-assert(/filter/.test(code), "qimmatlar uchun filter metodini ishlating");`
+console.log(total, expensive);`,
+      test: `assert(total === 55000, "total should be 55000, but it is: " + total);
+assert(Array.isArray(expensive), "expensive should be an array");
+assert(JSON.stringify(expensive) === "[12000,30000]", "expensive should be [12000, 30000], but it is: " + JSON.stringify(expensive));
+assert(/filter/.test(code), "Use the filter method for expensive");`
     }
   },
 
   // ---------------------------------------------------------------- 8
   {
     id: "objects",
-    title: "Obyektlar",
+    title: "Objects",
     emoji: "🧱",
     minutes: 9,
     project: "quiz",
-    intro: "Massiv — tartiblangan ro'yxat. <b>Obyekt</b> esa bitta narsaning <b>xususiyatlari</b>: foydalanuvchining ismi, yoshi, shahri. Har bir qiymatning nomi (kaliti) bo'ladi.",
+    intro: "An array is an ordered list. An <b>object</b> describes the <b>properties</b> of one thing: a user's name, age and city. Every value has a name (a key).",
     sections: [
       {
-        h: "Obyekt yaratish",
-        html: "<p>Obyekt <code>{ }</code> ichida <code>kalit: qiymat</code> juftliklari bilan yoziladi. Qiymatga nuqta orqali murojaat qilinadi.</p>",
+        h: "Creating an object",
+        html: "<p>An object is written inside <code>{ }</code> as <code>key: value</code> pairs. You read a value with a dot.</p>",
         code: `const user = {
-  ism: "Sardor",
-  yosh: 22,
-  shahar: "Namangan",
-  talaba: true
+  name: "Sardor",
+  age: 22,
+  city: "Namangan",
+  student: true
 };
 
-console.log(user.ism);       // Sardor
-console.log(user["shahar"]); // Namangan (ikkinchi usul)`
+console.log(user.name);     // Sardor
+console.log(user["city"]);  // Namangan (the second way)`
       },
       {
-        h: "O'zgartirish va qo'shish",
-        html: "<p>Mavjud kalitni o'zgartirish yoki yangisini qo'shish uchun shunchaki qiymat tayinlaysiz.</p>",
-        code: `const user = { ism: "Sardor", yosh: 22 };
-user.yosh = 23;              // o'zgartirish
-user.email = "s@mail.uz";    // yangi kalit qo'shish
-delete user.email;           // o'chirish
+        h: "Changing and adding",
+        html: "<p>To change an existing key or add a new one, you simply assign a value.</p>",
+        code: `const user = { name: "Sardor", age: 22 };
+user.age = 23;               // change
+user.email = "s@mail.com";   // add a new key
+delete user.email;           // delete
 console.log(user);`
       },
       {
-        h: "Obyektlar massivi",
-        html: "<p>Real ma'lumotlar ko'pincha shunday ko'rinishda bo'ladi: har bir element — obyekt.</p>",
-        code: `const talabalar = [
-  { ism: "Ali", ball: 90 },
-  { ism: "Zarina", ball: 75 },
-  { ism: "Bobur", ball: 60 }
+        h: "An array of objects",
+        html: "<p>Real data very often looks like this: every element is an object.</p>",
+        code: `const students = [
+  { name: "Ali", score: 90 },
+  { name: "Zarina", score: 75 },
+  { name: "Bobur", score: 60 }
 ];
 
-talabalar.forEach((t) => console.log(\`\${t.ism}: \${t.ball}\`));
+students.forEach((s) => console.log(\`\${s.name}: \${s.score}\`));
 
-const alochilar = talabalar.filter((t) => t.ball >= 86);
-console.log("A'lochilar:", alochilar.map((t) => t.ism));`
+const topStudents = students.filter((s) => s.score >= 86);
+console.log("Top students:", topStudents.map((s) => s.name));`
       },
       {
-        h: "Metod — obyekt ichidagi funksiya",
-        html: "<p>Obyekt ichida funksiya ham bo'lishi mumkin. <code>this</code> — \"shu obyekt\" degani.</p>",
-        code: `const hisob = {
-  egasi: "Laylo",
-  balans: 50000,
-  toldirish(summa) {
-    this.balans += summa;
-    console.log(\`\${this.egasi} balansi: \${this.balans} so'm\`);
+        h: "Methods — functions inside an object",
+        html: "<p>An object can contain functions too. <code>this</code> means \"this object\".</p>",
+        code: `const account = {
+  owner: "Laylo",
+  balance: 50,
+  topUp(amount) {
+    this.balance += amount;
+    console.log(\`\${this.owner}'s balance: $\${this.balance}\`);
   }
 };
-hisob.toldirish(20000);`
+account.topUp(20);`
       }
     ],
     real: {
-      title: "Serverdan keladigan ma'lumot (JSON)",
-      html: "<p>Sayt serverdan mahsulotlarni so'raganda, javob aynan obyektlar ko'rinishida keladi (bu format <b>JSON</b> deyiladi). Mahsulot kartochkasidagi nom, narx, rasm — hammasi obyektning kalitlari:</p>",
-      code: `const javob = '{"id":7,"nomi":"Noutbuk","narx":8500000,"omborda":3}';
-const mahsulot = JSON.parse(javob); // matn -> obyekt
+      title: "Data that comes from a server (JSON)",
+      html: "<p>When a website asks a server for products, the answer comes back exactly as objects (this format is called <b>JSON</b>). The name, price and picture on a product card are all keys of an object:</p>",
+      code: `const response = '{"id":7,"name":"Laptop","price":850,"inStock":3}';
+const product = JSON.parse(response); // text -> object
 
-console.log(mahsulot.nomi, "-", mahsulot.narx.toLocaleString("ru-RU"), "so'm");
-console.log(mahsulot.omborda > 0 ? "✅ Sotuvda bor" : "❌ Tugagan");`
+console.log(product.name, "-", "$" + product.price);
+console.log(product.inStock > 0 ? "✅ In stock" : "❌ Sold out");`
     },
     exercise: {
-      task: "<ol><li><code>mahsulot</code> obyektini yarating: <code>nomi</code> — <code>\"Telefon\"</code>, <code>narx</code> — <code>3000000</code>, <code>mavjud</code> — <code>true</code>.</li><li>Chegirma bo'ldi: keyingi qatorda <code>narx</code> ni <code>2500000</code> ga o'zgartiring.</li><li>Konsolga <code>mahsulot.nomi</code> va <code>mahsulot.narx</code> ni chiqaring.</li></ol>",
-      starter: `// 1. mahsulot obyekti
+      task: "<ol><li>Create a <code>product</code> object: <code>name</code> — <code>\"Phone\"</code>, <code>price</code> — <code>3000000</code>, <code>available</code> — <code>true</code>.</li><li>There is a sale: on the next line change <code>price</code> to <code>2500000</code>.</li><li>Print <code>product.name</code> and <code>product.price</code> to the console.</li></ol>",
+      starter: `// 1. the product object
 
 
-// 2. narxni o'zgartiring
+// 2. change the price
 
 
-// 3. konsolga chiqaring
+// 3. print it
 `,
-      hint: "<code>const mahsulot = { nomi: \"Telefon\", narx: 3000000, mavjud: true };</code> keyin <code>mahsulot.narx = 2500000;</code>",
-      solution: `const mahsulot = {
-  nomi: "Telefon",
-  narx: 3000000,
-  mavjud: true
+      hint: "<code>const product = { name: \"Phone\", price: 3000000, available: true };</code> then <code>product.price = 2500000;</code>",
+      solution: `const product = {
+  name: "Phone",
+  price: 3000000,
+  available: true
 };
 
-mahsulot.narx = 2500000;
+product.price = 2500000;
 
-console.log(mahsulot.nomi, mahsulot.narx);`,
-      test: `assert(typeof mahsulot === "object" && mahsulot !== null, "mahsulot obyekti topilmadi");
-assert(mahsulot.nomi === "Telefon", "mahsulot.nomi \\"Telefon\\" bo'lishi kerak");
-assert(mahsulot.mavjud === true, "mahsulot.mavjud true bo'lishi kerak");
-assert(mahsulot.narx === 2500000, "narx 2500000 ga o'zgartirilishi kerak, hozir: " + mahsulot.narx);
-assert(/3000000/.test(code), "Avval narxni 3000000 qilib yozing, keyin o'zgartiring");
-assert(logs.length > 0, "Natijani konsolga chiqaring");`
+console.log(product.name, product.price);`,
+      test: `assert(typeof product === "object" && product !== null, "The product object was not found");
+assert(product.name === "Phone", "product.name should be \\"Phone\\"");
+assert(product.available === true, "product.available should be true");
+assert(product.price === 2500000, "price should be changed to 2500000, but it is: " + product.price);
+assert(/3000000/.test(code), "First write the price as 3000000, then change it");
+assert(logs.length > 0, "Print the result to the console");`
     }
   }
 );

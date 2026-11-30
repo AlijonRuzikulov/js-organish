@@ -1,21 +1,21 @@
-// Loyihalar ro'yxati (1-qism).
-// Har bir loyiha: starter — o'quvchi to'ldiradigan kod, solution — tayyor yechim.
+// Projects (part 1).
+// Every project: starter — the code the learner completes, solution — the finished solution.
 window.PROJECTS = window.PROJECTS || [];
 
 window.PROJECTS.push(
   // ---------------------------------------------------------------- 1
   {
     id: "counter",
-    title: "Hisoblagich",
+    title: "Counter",
     emoji: "🔢",
     level: 1,
-    desc: "Tugmalar bosilganda son oshadi yoki kamayadi. Son o'zgarganda u 'sakraydi' — bu CSS animatsiyasi JS orqali ishga tushadi.",
+    desc: "Clicking the buttons makes the number go up or down. When the number changes it \"bumps\" — a CSS animation triggered from JS.",
     tasks: [
-      "<code>document.querySelector</code> bilan son va tugmalarni toping.",
-      "<code>+</code> tugmasi bosilganda <code>count</code> ni 1 ga oshiring.",
-      "<code>−</code> va <code>Reset</code> tugmalarini ham ishlating.",
-      "Son manfiy bo'lsa qizil, musbat bo'lsa yashil rangda bo'lsin.",
-      "Har o'zgarishda <code>bump</code> klassini qo'shib, animatsiyani ishga tushiring."
+      "Find the number and the buttons with <code>document.querySelector</code>.",
+      "When <code>+</code> is clicked, increase <code>count</code> by 1.",
+      "Make the <code>−</code> and <code>Reset</code> buttons work too.",
+      "Make the number red when it is negative and green when it is positive.",
+      "On every change add the <code>bump</code> class to start the animation."
     ],
     concepts: ["querySelector", "addEventListener", "textContent", "classList", "let"],
     starter: {
@@ -42,22 +42,22 @@ button {
 }
 button:hover { background: rgba(255,255,255,.35); }
 button:active { transform: scale(.9); }`,
-      js: `// 1. Elementlarni toping
+      js: `// 1. Find the elements
 const countEl = document.querySelector("#count");
 let count = 0;
 
-// 2. + tugmasi
+// 2. The + button
 document.querySelector("#plus").addEventListener("click", () => {
   count++;
   update();
 });
 
-// 3. TODO: − va Reset tugmalarini o'zingiz yozing
+// 3. TODO: write the − and Reset buttons yourself
 
 
 function update() {
   countEl.textContent = count;
-  // TODO: rangni o'zgartiring va "bump" animatsiyasini qo'shing
+  // TODO: change the color and add the "bump" animation
 }`
     },
     solution: {
@@ -72,9 +72,9 @@ function update() {
   countEl.textContent = count;
   countEl.style.color = count > 0 ? "#4ade80" : count < 0 ? "#f87171" : "#fff";
 
-  // Animatsiyani qayta ishga tushirish hiylasi:
+  // A trick to restart the animation:
   countEl.classList.remove("bump");
-  void countEl.offsetWidth; // brauzerni "qayta chizishga" majburlaymiz
+  void countEl.offsetWidth; // force the browser to "redraw"
   countEl.classList.add("bump");
   console.log("count =", count);
 }`
@@ -84,22 +84,22 @@ function update() {
   // ---------------------------------------------------------------- 2
   {
     id: "color-flipper",
-    title: "Rang o'zgartiruvchi",
+    title: "Color flipper",
     emoji: "🎨",
     level: 1,
-    desc: "Tugmani bossangiz fon tasodifiy rangga silliq o'tadi, rang kodi esa ekranda ko'rinadi. Kodni bosib nusxalash ham mumkin.",
+    desc: "Click the button and the background smoothly changes to a random color, and the color code appears on the screen. You can also click the code to copy it.",
     tasks: [
-      "<code>Math.random()</code> yordamida tasodifiy HEX rang yasang (masalan <code>#a3f2c1</code>).",
-      "Tugma bosilganda <code>document.body.style.background</code> ni o'zgartiring.",
-      "Rang kodini <code>#code</code> elementiga yozing.",
-      "Bonus: <code>Space</code> tugmasi bosilganda ham rang o'zgarsin."
+      "Make a random HEX color with <code>Math.random()</code> (for example <code>#a3f2c1</code>).",
+      "When the button is clicked, change <code>document.body.style.background</code>.",
+      "Write the color code into the <code>#code</code> element.",
+      "Bonus: change the color when <code>Space</code> is pressed too."
     ],
     concepts: ["Math.random", "Math.floor", "toString(16)", "style", "keydown"],
     starter: {
       html: `<main>
-  <h1>Fon rangi: <span id="code">#ffffff</span></h1>
-  <button id="btn">Rangni almashtir 🎲</button>
-  <p>yoki <kbd>Space</kbd> ni bosing</p>
+  <h1>Background color: <span id="code">#ffffff</span></h1>
+  <button id="btn">Change the color 🎲</button>
+  <p>or press <kbd>Space</kbd></p>
 </main>`,
       css: `body {
   margin: 0; height: 100vh; display: grid; place-items: center; font-family: system-ui;
@@ -116,13 +116,13 @@ p { color: #666; }`,
 const code = document.querySelector("#code");
 
 function randomColor() {
-  // TODO: 0..255 oralig'ida 3 ta son yasab, HEX ga aylantiring
-  // Maslahat: n.toString(16).padStart(2, "0")
+  // TODO: make 3 numbers from 0..255 and convert them to HEX
+  // Hint: n.toString(16).padStart(2, "0")
   return "#ffffff";
 }
 
 btn.addEventListener("click", () => {
-  // TODO: rangni body fonga va #code ga yozing
+  // TODO: put the color on the body background and into #code
 });`
     },
     solution: {
@@ -143,7 +143,7 @@ function change() {
   document.body.style.background = color;
   code.textContent = color;
   code.style.color = color;
-  console.log("Yangi rang:", color);
+  console.log("New color:", color);
 }
 
 btn.addEventListener("click", change);
@@ -152,7 +152,7 @@ document.addEventListener("keydown", (e) => {
 });
 code.addEventListener("click", () => {
   navigator.clipboard?.writeText(code.textContent);
-  console.log("Nusxalandi!");
+  console.log("Copied!");
 });`
     }
   },
@@ -160,15 +160,15 @@ code.addEventListener("click", () => {
   // ---------------------------------------------------------------- 3
   {
     id: "clock",
-    title: "Raqamli va analog soat",
+    title: "Digital and analog clock",
     emoji: "⏰",
     level: 1,
-    desc: "Har soniyada yangilanadigan soat. Analog soat millari CSS transform: rotate() yordamida aylanadi.",
+    desc: "A clock that updates every second. The hands of the analog clock rotate with CSS transform: rotate().",
     tasks: [
-      "<code>new Date()</code> dan soat, daqiqa va soniyani oling.",
-      "Raqamli soatni <code>HH:MM:SS</code> formatida chiqaring (<code>padStart</code>).",
-      "Har bir mil uchun burchakni hisoblang: soniya = <code>s * 6</code> daraja.",
-      "<code>setInterval</code> bilan har 1000 ms da yangilang."
+      "Get the hours, minutes and seconds from <code>new Date()</code>.",
+      "Show the digital clock in the <code>HH:MM:SS</code> format (<code>padStart</code>).",
+      "Calculate the angle for every hand: seconds = <code>s * 6</code> degrees.",
+      "Update it every 1000 ms with <code>setInterval</code>."
     ],
     concepts: ["Date", "setInterval", "padStart", "transform: rotate", "template literal"],
     starter: {
@@ -199,11 +199,11 @@ const digital = document.querySelector("#digital");
 function tick() {
   const now = new Date();
   const h = now.getHours();
-  // TODO: daqiqa va soniyani oling
+  // TODO: get the minutes and seconds
 
   // TODO: digital.textContent = ...
 
-  // Milni aylantirish namunasi:
+  // An example of rotating a hand:
   // secEl.style.transform = \`translateX(-50%) rotate(\${s * 6}deg)\`;
 }
 
@@ -240,25 +240,25 @@ setInterval(tick, 1000);`
   // ---------------------------------------------------------------- 4
   {
     id: "modal",
-    title: "Modal oyna",
+    title: "Modal window",
     emoji: "🪟",
     level: 1,
-    desc: "Tugma bosilganda chiroyli animatsiya bilan modal oyna ochiladi. Fonni bosish, × tugmasi yoki Esc bilan yopiladi.",
+    desc: "Clicking the button opens a modal window with a nice animation. It closes when you click the background, the × button or press Esc.",
     tasks: [
-      "Ochish tugmasiga <code>click</code> hodisasini qo'shing va <code>open</code> klassini bering.",
-      "× tugmasi bosilganda <code>open</code> klassini olib tashlang.",
-      "Qora fon (overlay) bosilganda ham yopilsin, lekin oynaning o'zi bosilganda emas.",
-      "<code>Escape</code> tugmasi bilan yopishni qo'shing."
+      "Add a <code>click</code> event to the open button and give it the <code>open</code> class.",
+      "When × is clicked, remove the <code>open</code> class.",
+      "Close it when the dark background (overlay) is clicked too — but not when the window itself is clicked.",
+      "Add closing with the <code>Escape</code> key."
     ],
     concepts: ["classList.add/remove", "event.target", "keydown", "CSS transition", "opacity"],
     starter: {
-      html: `<button id="openBtn">Modalni ochish ✨</button>
+      html: `<button id="openBtn">Open the modal ✨</button>
 
 <div class="overlay" id="overlay">
   <div class="modal">
     <button class="close" id="closeBtn">×</button>
-    <h2>Salom! 👋</h2>
-    <p>Bu modal oyna. Uni CSS transition va JS classList bilan yasadik.</p>
+    <h2>Hello! 👋</h2>
+    <p>This is a modal window. We built it with a CSS transition and JS classList.</p>
   </div>
 </div>`,
       css: `body { margin: 0; height: 100vh; display: grid; place-items: center; font-family: system-ui; background: #f1f5f9; }
@@ -278,10 +278,10 @@ const openBtn = document.querySelector("#openBtn");
 const closeBtn = document.querySelector("#closeBtn");
 
 openBtn.addEventListener("click", () => {
-  // TODO: overlay ga "open" klassini qo'shing
+  // TODO: add the "open" class to overlay
 });
 
-// TODO: closeBtn, overlay va Escape uchun yopishni yozing`
+// TODO: write closing for closeBtn, the overlay and Escape`
     },
     solution: {
       js: `const overlay = document.querySelector("#overlay");
@@ -295,7 +295,7 @@ openBtn.addEventListener("click", open);
 closeBtn.addEventListener("click", close);
 
 overlay.addEventListener("click", (e) => {
-  // faqat qora fonning o'zi bosilganda yopamiz
+  // close only when the dark background itself is clicked
   if (e.target === overlay) close();
 });
 

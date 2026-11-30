@@ -1,206 +1,206 @@
-// Takrorlash savollari: har bir dars uchun 3 ta.
-// Kalit — dars kaliti ("l:..." — JS darslari, "r:..." — React darslari).
-// o — variantlar, a — to'g'ri javob indeksi, why — tushuntirish.
+// Review questions: 3 per lesson.
+// The key is the lesson key ("l:..." — JS lessons, "r:..." — React lessons).
+// o — options, a — index of the correct answer, why — explanation.
 window.REVIEW = {
   // ===================== JavaScript =====================
   "l:intro": [
-    { q: "Konsolga nima chiqadi?", code: `console.log(2 + 3);`, o: ["2 + 3", "5", "23"], a: 1,
-      why: "Qo'shtirnoqsiz yozilgan sonlar hisoblanadi: 2 + 3 = 5. \"2 + 3\" deb yozilsa, matn chiqardi." },
-    { q: "Qaysi qator bajarilmaydi?", o: ['console.log("A");', '// console.log("B");', "console.log(1);"], a: 1,
-      why: "// bilan boshlangan qator — izoh. Kompyuter uni o'qimaydi." },
-    { q: "console.log nima uchun kerak?", o: ["Sahifaga katta sarlavha yozish uchun", "Kod nima qilayotganini konsolda ko'rish uchun", "Saytni internetga chiqarish uchun"], a: 1,
-      why: "Konsol — dasturchining daftari. Oddiy foydalanuvchi uni ko'rmaydi." }
+    { q: "What is printed to the console?", code: `console.log(2 + 3);`, o: ["2 + 3", "5", "23"], a: 1,
+      why: "Numbers without quotes are calculated: 2 + 3 = 5. With quotes, \"2 + 3\" would be printed as text." },
+    { q: "Which line is NOT executed?", o: ['console.log("A");', '// console.log("B");', "console.log(1);"], a: 1,
+      why: "A line that starts with // is a comment. The computer ignores it." },
+    { q: "What is console.log used for?", o: ["To write a big heading on the page", "To see in the console what your code is doing", "To publish a website"], a: 1,
+      why: "The console is a developer's notebook. Regular users don't see it." }
   ],
   "l:variables": [
-    { q: "Konsolga nima chiqadi?", code: `let ball = 5;
-ball = ball + 10;
-console.log(ball);`, o: ["5", "10", "15"], a: 2, why: "Avval 5, keyin unga 10 qo'shildi: 15." },
-    { q: "Bu kod bajarilganda nima bo'ladi?", code: `const ism = "Ali";
-ism = "Vali";`, o: ["ism \"Vali\" bo'ladi", "Xato: const ni qayta tayinlab bo'lmaydi", "Hech narsa o'zgarmaydi, xato ham yo'q"], a: 1,
-      why: "const — o'zgarmas quti. Qiymati o'zgarishi kerak bo'lsa let ishlatiladi." },
-    { q: "Qaysi o'zgaruvchi nomi to'g'ri?", o: ["2narx", "jami narx", "jamiNarx"], a: 2,
-      why: "Nom raqam bilan boshlanmaydi va bo'sh joy bo'lmaydi. Bir necha so'z camelCase bilan yoziladi." }
+    { q: "What is printed to the console?", code: `let score = 5;
+score = score + 10;
+console.log(score);`, o: ["5", "10", "15"], a: 2, why: "First 5, then 10 was added to it: 15." },
+    { q: "What happens when this code runs?", code: `const name = "Ali";
+name = "Vali";`, o: ["name becomes \"Vali\"", "An error: you can't reassign a const", "Nothing changes and there is no error"], a: 1,
+      why: "const is a box that can't be reassigned. If the value has to change, use let." },
+    { q: "Which variable name is correct?", o: ["2price", "total price", "totalPrice"], a: 2,
+      why: "A name can't start with a digit and can't contain spaces. Several words are written in camelCase." }
   ],
   "l:types": [
-    { q: "Konsolga nima chiqadi?", code: `console.log("5" + 3);`, o: ["8", "53", "Xato"], a: 1,
-      why: "Biri matn bo'lsa, + qo'shmaydi — yopishtiradi. Songa aylantirish uchun Number(\"5\")." },
-    { q: "Konsolga nima chiqadi?", code: `const ism = "Ali";
-console.log(\`Salom, \${ism}!\`);`, o: ["Salom, ${ism}!", "Salom, Ali!", "Salom, ism!"], a: 1,
-      why: "Template literal (`...`) ichida ${...} o'rniga o'zgaruvchi qiymati qo'yiladi." },
-    { q: "Konsolga nima chiqadi?", code: `console.log(typeof true);`, o: ["true", "boolean", "string"], a: 1,
-      why: "true va false — boolean (rost/yolg'on) turi." }
+    { q: "What is printed to the console?", code: `console.log("5" + 3);`, o: ["8", "53", "Error"], a: 1,
+      why: "If one side is a string, + doesn't add — it glues. To convert to a number use Number(\"5\")." },
+    { q: "What is printed to the console?", code: `const name = "Ali";
+console.log(\`Hello, \${name}!\`);`, o: ["Hello, ${name}!", "Hello, Ali!", "Hello, name!"], a: 1,
+      why: "Inside a template literal (`...`), ${...} is replaced with the value of the variable." },
+    { q: "What is printed to the console?", code: `console.log(typeof true);`, o: ["true", "boolean", "string"], a: 1,
+      why: "true and false have the boolean (true/false) type." }
   ],
   "l:functions": [
-    { q: "Konsolga nima chiqadi?", code: `function f(a, b) {
+    { q: "What is printed to the console?", code: `function f(a, b) {
   return a * b;
 }
 console.log(f(3, 4));`, o: ["7", "12", "34"], a: 1, why: "f(3, 4) → 3 * 4 = 12." },
-    { q: "Konsolga nima chiqadi?", code: `function salom() {
-  "Salom";
+    { q: "What is printed to the console?", code: `function greet() {
+  "Hello";
 }
-console.log(salom());`, o: ["Salom", "undefined", "Xato"], a: 1,
-      why: "return yozilmagan! Funksiya hech narsa qaytarmasa, natija undefined bo'ladi." },
-    { q: "Qaysi biri arrow (o'q) funksiya?", o: ["function f() {}", "const f = () => 1;", "let f = 1;"], a: 1,
-      why: "Arrow funksiya => belgisi bilan yoziladi." }
+console.log(greet());`, o: ["Hello", "undefined", "Error"], a: 1,
+      why: "There is no return! If a function returns nothing, the result is undefined." },
+    { q: "Which one is an arrow function?", o: ["function f() {}", "const f = () => 1;", "let f = 1;"], a: 1,
+      why: "An arrow function is written with the => sign." }
   ],
   "l:conditions": [
-    { q: "Konsolga nima chiqadi?", code: `const yosh = 16;
-if (yosh >= 18) {
-  console.log("Katta");
+    { q: "What is printed to the console?", code: `const age = 16;
+if (age >= 18) {
+  console.log("Adult");
 } else {
-  console.log("Kichik");
-}`, o: ["Katta", "Kichik", "Hech narsa"], a: 1, why: "16 >= 18 — false, shuning uchun else bloki bajariladi." },
-    { q: "Konsolga nima chiqadi?", code: `console.log("5" === 5);`, o: ["true", "false", "Xato"], a: 1,
-      why: "=== qiymat bilan birga turini ham tekshiradi: matn va son har xil." },
-    { q: "Konsolga nima chiqadi?", code: `const a = true, b = false;
+  console.log("Child");
+}`, o: ["Adult", "Child", "Nothing"], a: 1, why: "16 >= 18 is false, so the else block runs." },
+    { q: "What is printed to the console?", code: `console.log("5" === 5);`, o: ["true", "false", "Error"], a: 1,
+      why: "=== checks the type as well as the value: a string and a number are different." },
+    { q: "What is printed to the console?", code: `const a = true, b = false;
 console.log(a && b, a || b);`, o: ["true true", "false true", "false false"], a: 1,
-      why: "&& — ikkalasi ham rost bo'lishi kerak (false). || — bittasi yetarli (true)." }
+      why: "&& needs both to be true (false). || needs only one (true)." }
   ],
   "l:arrays": [
-    { q: "Konsolga nima chiqadi?", code: `const m = ["olma", "anor", "uzum"];
-console.log(m[1]);`, o: ["olma", "anor", "uzum"], a: 1, why: "Indeks 0 dan boshlanadi: m[0] — olma, m[1] — anor." },
-    { q: "Konsolga nima chiqadi?", code: `const a = [1, 2];
+    { q: "What is printed to the console?", code: `const f = ["apple", "pomegranate", "grape"];
+console.log(f[1]);`, o: ["apple", "pomegranate", "grape"], a: 1, why: "The index starts at 0: f[0] is apple, f[1] is pomegranate." },
+    { q: "What is printed to the console?", code: `const a = [1, 2];
 a.push(3);
-console.log(a.length);`, o: ["2", "3", "4"], a: 1, why: "push oxiriga qo'shadi: [1, 2, 3] — 3 ta element." },
-    { q: "Konsolga nima chiqadi?", code: `console.log(["a", "b"].indexOf("z"));`, o: ["0", "-1", "undefined"], a: 1,
-      why: "indexOf topa olmasa -1 qaytaradi." }
+console.log(a.length);`, o: ["2", "3", "4"], a: 1, why: "push adds to the end: [1, 2, 3] — 3 elements." },
+    { q: "What is printed to the console?", code: `console.log(["a", "b"].indexOf("z"));`, o: ["0", "-1", "undefined"], a: 1,
+      why: "If indexOf can't find the element, it returns -1." }
   ],
   "l:loops": [
-    { q: "Konsolga nima chiqadi?", code: `const r = [1, 2, 3].map((x) => x * 10);
-console.log(r);`, o: ["[10, 20, 30]", "60", "[1, 2, 3]"], a: 0, why: "map har bir elementdan yangi qiymat yasaydi." },
-    { q: "Konsolga nima chiqadi?", code: `const r = [5, 12, 8, 20].filter((x) => x > 10);
-console.log(r);`, o: ["[5, 8]", "[12, 20]", "2"], a: 1, why: "filter shartga mos (10 dan katta) elementlarni qoldiradi." },
-    { q: "Konsolga nima chiqadi?", code: `let s = 0;
+    { q: "What is printed to the console?", code: `const r = [1, 2, 3].map((x) => x * 10);
+console.log(r);`, o: ["[10, 20, 30]", "60", "[1, 2, 3]"], a: 0, why: "map creates a new value from every element." },
+    { q: "What is printed to the console?", code: `const r = [5, 12, 8, 20].filter((x) => x > 10);
+console.log(r);`, o: ["[5, 8]", "[12, 20]", "2"], a: 1, why: "filter keeps the elements that match the condition (greater than 10)." },
+    { q: "What is printed to the console?", code: `let s = 0;
 for (let i = 1; i <= 3; i++) {
   s += i;
 }
 console.log(s);`, o: ["3", "6", "123"], a: 1, why: "1 + 2 + 3 = 6." }
   ],
   "l:objects": [
-    { q: "Konsolga nima chiqadi?", code: `const u = { ism: "Laylo", yosh: 20 };
-console.log(u.ism);`, o: ["ism", "Laylo", "20"], a: 1, why: "u.ism — ism kalitining qiymati." },
-    { q: "Konsolga nima chiqadi?", code: `const u = { ism: "Ali" };
-u.yosh = 30;
-console.log(u);`, o: ['{ ism: "Ali" }', '{ ism: "Ali", yosh: 30 }', "Xato: const"], a: 1,
-      why: "const obyektning ichini o'zgartirishga ruxsat beradi — faqat boshqa obyekt tayinlab bo'lmaydi." },
-    { q: "Serverdan kelgan JSON matnni obyektga aylantirish:", o: ["JSON.stringify()", "JSON.parse()", "Object()"], a: 1,
-      why: "parse — matn → obyekt, stringify — obyekt → matn." }
+    { q: "What is printed to the console?", code: `const u = { name: "Laylo", age: 20 };
+console.log(u.name);`, o: ["name", "Laylo", "20"], a: 1, why: "u.name is the value of the name key." },
+    { q: "What is printed to the console?", code: `const u = { name: "Ali" };
+u.age = 30;
+console.log(u);`, o: ['{ name: "Ali" }', '{ name: "Ali", age: 30 }', "Error: const"], a: 1,
+      why: "const lets you change what is inside an object — you just can't assign a different object." },
+    { q: "Turning JSON text from a server into an object:", o: ["JSON.stringify()", "JSON.parse()", "Object()"], a: 1,
+      why: "parse — text → object, stringify — object → text." }
   ],
   "l:dom": [
-    { q: "document.querySelector(\"#title\") nimani topadi?", o: ['class="title" bo\'lgan elementni', 'id="title" bo\'lgan elementni', "Barcha <title> teglarini"], a: 1,
-      why: "# — id, . — klass. querySelector birinchi mos elementni qaytaradi." },
-    { q: "Foydalanuvchi yozgan matnni sahifaga xavfsiz chiqarish:", o: ["innerHTML", "textContent", "outerHTML"], a: 1,
-      why: "innerHTML HTML kodni ham bajaradi — zararli kod kiritilishi mumkin (XSS)." },
-    { q: "Elementga \"faol\" klassini qo'shish:", o: ['el.class = "faol"', 'el.classList.add("faol")', 'el.addClass("faol")'], a: 1,
-      why: "classList.add / remove / toggle — klasslar bilan ishlash." }
+    { q: "What does document.querySelector(\"#title\") find?", o: ['the element with class="title"', 'the element with id="title"', "all <title> tags"], a: 1,
+      why: "# means id, . means class. querySelector returns the first matching element." },
+    { q: "Showing text typed by a user on the page safely:", o: ["innerHTML", "textContent", "outerHTML"], a: 1,
+      why: "innerHTML also runs HTML code — someone could inject harmful code (XSS)." },
+    { q: "Adding the \"active\" class to an element:", o: ['el.class = "active"', 'el.classList.add("active")', 'el.addClass("active")'], a: 1,
+      why: "classList.add / remove / toggle — working with classes." }
   ],
   "l:events": [
-    { q: "Tugma bosilishini tinglash:", o: ['btn.addEventListener("click", fn)', "btn.click = fn()", 'btn.on("press", fn)'], a: 0,
-      why: "addEventListener(\"hodisa\", funksiya)." },
-    { q: "Forma yuborilganda sahifa qayta yuklanmasligi uchun:", o: ["e.stopPropagation()", "e.preventDefault()", "e.cancel()"], a: 1,
-      why: "preventDefault brauzerning standart harakatini to'xtatadi." },
-    { q: "Bu kodda nima xato?", code: `btn.addEventListener("click", salom());`, o: ["Xato yo'q", "salom() darhol chaqiriladi — qavssiz salom yozish kerak", "click emas, onclick yozish kerak"], a: 1,
-      why: "Qavslar funksiyani darhol chaqiradi. addEventListener'ga funksiyaning o'zi beriladi: salom." }
+    { q: "Listening for a button click:", o: ['btn.addEventListener("click", fn)', "btn.click = fn()", 'btn.on("press", fn)'], a: 0,
+      why: "addEventListener(\"event\", function)." },
+    { q: "So that the page doesn't reload when a form is submitted:", o: ["e.stopPropagation()", "e.preventDefault()", "e.cancel()"], a: 1,
+      why: "preventDefault stops the browser's default action." },
+    { q: "What is wrong in this code?", code: `btn.addEventListener("click", greet());`, o: ["Nothing is wrong", "greet() is called immediately — write greet without parentheses", "You must write onclick, not click"], a: 1,
+      why: "Parentheses call the function right away. addEventListener needs the function itself: greet." }
   ],
   "l:timers": [
-    { q: "Konsolga qaysi tartibda chiqadi?", code: `console.log("A");
+    { q: "In which order is this printed?", code: `console.log("A");
 setTimeout(() => console.log("B"), 0);
 console.log("C");`, o: ["A B C", "A C B", "B A C"], a: 1,
-      why: "setTimeout kodi, hatto 0 ms bo'lsa ham, joriy kod tugagandan keyin bajariladi." },
-    { q: "Har 2 soniyada takrorlash:", o: ["setTimeout(fn, 2)", "setInterval(fn, 2000)", "setInterval(fn, 2)"], a: 1,
-      why: "Vaqt millisekundda: 2 soniya = 2000 ms. Takror-takror — setInterval." },
-    { q: "setInterval ni to'xtatish:", o: ["stopInterval(id)", "clearInterval(id)", "setInterval(null)"], a: 1,
-      why: "setInterval qaytargan id ni clearInterval ga beramiz." }
+      why: "The setTimeout code runs after the current code finishes, even with 0 ms." },
+    { q: "Repeating every 2 seconds:", o: ["setTimeout(fn, 2)", "setInterval(fn, 2000)", "setInterval(fn, 2)"], a: 1,
+      why: "Time is in milliseconds: 2 seconds = 2000 ms. Again and again — setInterval." },
+    { q: "Stopping a setInterval:", o: ["stopInterval(id)", "clearInterval(id)", "setInterval(null)"], a: 1,
+      why: "We pass the id returned by setInterval to clearInterval." }
   ],
   "l:storage": [
-    { q: "Konsolga nima chiqadi?", code: `localStorage.setItem("son", 5);
-console.log(typeof localStorage.getItem("son"));`, o: ["number", "string", "undefined"], a: 1,
-      why: "localStorage faqat matn saqlaydi — son ham matnga aylanadi." },
-    { q: "Massivni localStorage'ga saqlashdan oldin:", o: ["JSON.parse() qilinadi", "JSON.stringify() qilinadi", "Hech narsa qilish shart emas"], a: 1,
-      why: "stringify massivni matnga aylantiradi, o'qiganda parse bilan qaytariladi." },
-    { q: "localStorage.getItem(\"yoqKalit\") nima qaytaradi?", o: ["undefined", "null", '"" (bo\'sh matn)'], a: 1,
-      why: "Kalit topilmasa null qaytadi." }
+    { q: "What is printed to the console?", code: `localStorage.setItem("n", 5);
+console.log(typeof localStorage.getItem("n"));`, o: ["number", "string", "undefined"], a: 1,
+      why: "localStorage stores only strings — even a number turns into a string." },
+    { q: "Before saving an array in localStorage:", o: ["you call JSON.parse()", "you call JSON.stringify()", "you don't need to do anything"], a: 1,
+      why: "stringify turns the array into text; when reading, parse turns it back." },
+    { q: "What does localStorage.getItem(\"missingKey\") return?", o: ["undefined", "null", '"" (an empty string)'], a: 1,
+      why: "If the key is not found, it returns null." }
   ],
 
   // ===================== React =====================
   "r:intro": [
-    { q: "JSX'da CSS klass qanday yoziladi?", o: ['class="btn"', 'className="btn"', 'css="btn"'], a: 1,
-      why: "class — JavaScript'da band so'z, shuning uchun JSX'da className." },
-    { q: "Bu komponentda qanday muammo bor?", code: `function App() {
+    { q: "How is a CSS class written in JSX?", o: ['class="btn"', 'className="btn"', 'css="btn"'], a: 1,
+      why: "class is a reserved word in JavaScript, so JSX uses className." },
+    { q: "What is the problem with this component?", code: `function App() {
   return (
     <h1>A</h1>
     <p>B</p>
   );
-}`, o: ["Muammo yo'q", "Ikkita ota element — <>...</> bilan o'rash kerak", "h1 ishlatib bo'lmaydi"], a: 1,
-      why: "Komponent faqat bitta ota element qaytaradi." },
-    { q: "Komponent nomi qanday boshlanadi?", o: ["Kichik harf bilan: header", "Katta harf bilan: Header", "Farqi yo'q"], a: 1,
-      why: "Kichik harfli teglarni React oddiy HTML teg deb o'ylaydi." }
+}`, o: ["There is no problem", "Two parent elements — wrap them in <>...</>", "You can't use h1"], a: 1,
+      why: "A component returns only one parent element." },
+    { q: "How does a component name start?", o: ["With a lower-case letter: header", "With a capital letter: Header", "It doesn't matter"], a: 1,
+      why: "React treats lower-case tags as regular HTML tags." }
   ],
   "r:props": [
-    { q: "<Salom ism=\"Ali\" /> ekranda nima chiqaradi?", code: `function Salom({ ism }) {
-  return <p>Salom, {ism}</p>;
-}`, o: ["Salom, {ism}", "Salom, Ali", "Salom, ism"], a: 1, why: "{ism} o'rniga props'dan kelgan qiymat qo'yiladi." },
-    { q: "Son props sifatida qanday uzatiladi?", o: ['narx="5000"', "narx={5000}", "narx=5000"], a: 1,
-      why: "Qo'shtirnoqda yozilsa — matn. Son, massiv, funksiya — { } ichida." },
-    { q: "children prop'ida nima bo'ladi?", o: ["Barcha props", "Teglar orasiga yozilgan kontent", "Komponentning ota komponenti"], a: 1,
-      why: "<Karta>shu yer</Karta> — \"shu yer\" children'ga tushadi." }
+    { q: "What does <Greeting name=\"Ali\" /> show on the screen?", code: `function Greeting({ name }) {
+  return <p>Hello, {name}</p>;
+}`, o: ["Hello, {name}", "Hello, Ali", "Hello, name"], a: 1, why: "{name} is replaced with the value that came from props." },
+    { q: "How is a number passed as a prop?", o: ['price="5000"', "price={5000}", "price=5000"], a: 1,
+      why: "In quotes it becomes a string. Numbers, arrays and functions go inside { }." },
+    { q: "What is inside the children prop?", o: ["All the props", "The content written between the tags", "The component's parent"], a: 1,
+      why: "<Card>this part</Card> — \"this part\" goes into children." }
   ],
   "r:state": [
-    { q: "Nega oddiy let o'zgarsa, ekran yangilanmaydi?", o: ["React uni kuzatmaydi — qayta chizish uchun useState kerak", "let React'da umuman ishlamaydi", "Brauzer xatosi"], a: 0,
-      why: "Faqat state o'zgarganda React komponentni qayta chizadi." },
-    { q: "son va setSon nima?", code: `const [son, setSon] = useState(5);`, o: ["Ikkalasi ham son", "Joriy qiymat va uni o'zgartiruvchi funksiya", "Ikki xil state"], a: 1,
-      why: "useState [qiymat, o'zgartiruvchi] juftligini qaytaradi." },
-    { q: "Oldingi qiymatga 1 qo'shishning eng ishonchli usuli:", o: ["son++", "setSon((s) => s + 1)", "setSon = son + 1"], a: 1,
-      why: "Funksiya ko'rinishi har doim eng so'nggi qiymat bilan ishlaydi." }
+    { q: "Why doesn't the screen update when a regular let variable changes?", o: ["React doesn't watch it — you need useState to re-render", "let doesn't work in React at all", "It's a browser bug"], a: 0,
+      why: "React re-renders a component only when its state changes." },
+    { q: "What are count and setCount?", code: `const [count, setCount] = useState(5);`, o: ["Both are numbers", "The current value and the function that changes it", "Two different states"], a: 1,
+      why: "useState returns a [value, setter] pair." },
+    { q: "The most reliable way to add 1 to the previous value:", o: ["count++", "setCount((c) => c + 1)", "setCount = count + 1"], a: 1,
+      why: "The function form always works with the latest value." }
   ],
   "r:lists": [
-    { q: "Massivdan JSX ro'yxat yasash uchun:", o: ["forEach", "map", "push"], a: 1,
-      why: "forEach hech narsa qaytarmaydi, map esa yangi massiv (JSX elementlar) qaytaradi." },
-    { q: "key nima uchun kerak?", o: ["Elementni chiroyli qilish uchun", "React qaysi element o'zgarganini bilishi uchun", "Faqat CSS uchun"], a: 1,
-      why: "key orqali React ro'yxatda nima qo'shilgan/o'chganini aniqlaydi." },
-    { q: "Eng yaxshi key qiymati:", o: ["Math.random()", "Ma'lumotning noyob id si", "Har doim 1"], a: 1,
-      why: "key noyob va doimiy bo'lishi kerak. Math.random() har chizishda o'zgaradi." }
+    { q: "To build a JSX list from an array you use:", o: ["forEach", "map", "push"], a: 1,
+      why: "forEach returns nothing, while map returns a new array (of JSX elements)." },
+    { q: "What is the key for?", o: ["To make the element look nicer", "So that React knows which element changed", "Only for CSS"], a: 1,
+      why: "Through the key React figures out what was added to or removed from the list." },
+    { q: "The best value for a key:", o: ["Math.random()", "The unique id of the data", "Always 1"], a: 1,
+      why: "A key must be unique and stable. Math.random() changes on every render." }
   ],
   "r:conditional": [
-    { q: "xabarlar = 0 bo'lsa, ekranda nima chiqadi?", code: `{xabarlar > 0 && <b>{xabarlar} ta yangi</b>}`, o: ["0", "Hech narsa", "0 ta yangi"], a: 1,
-      why: "0 > 0 — false, && dan keyingi qism ko'rsatilmaydi." },
-    { q: "Ekranda nima chiqadi?", code: `{0 && <b>Yangi</b>}`, o: ["Hech narsa", "0", "Yangi"], a: 1,
-      why: "Diqqat! 0 — \"yolg'on\" qiymat, lekin React uni ekranga chiqaradi. Shuning uchun soni > 0 deb yozing." },
-    { q: "JSX ichida ikki variantdan birini ko'rsatish:", o: ["if / else", "shart ? A : B", "switch"], a: 1,
-      why: "JSX ichida if yozib bo'lmaydi — ternary ishlatiladi." }
+    { q: "If messages = 0, what appears on the screen?", code: `{messages > 0 && <b>{messages} new</b>}`, o: ["0", "Nothing", "0 new"], a: 1,
+      why: "0 > 0 is false, so the part after && is not shown." },
+    { q: "What appears on the screen?", code: `{0 && <b>New</b>}`, o: ["Nothing", "0", "New"], a: 1,
+      why: "Careful! 0 is a \"falsy\" value, but React still renders it. That's why you write count > 0." },
+    { q: "To show one of two options inside JSX:", o: ["if / else", "condition ? A : B", "switch"], a: 1,
+      why: "You can't write if inside JSX — the ternary is used." }
   ],
   "r:forms": [
-    { q: "Controlled input uchun nima kerak?", o: ["Faqat value", "value va onChange", "Faqat id"], a: 1,
-      why: "value — state'dan, onChange — state'ni yangilash uchun." },
-    { q: "Input'ga yozilgan matn qayerda?", o: ["e.value", "e.target.value", "e.text"], a: 1,
-      why: "e.target — hodisa sodir bo'lgan element (input), .value — uning qiymati." },
-    { q: "value bor, lekin onChange yo'q bo'lsa:", o: ["Hammasi ishlaydi", "Input'ga yozib bo'lmaydi", "Sahifa qayta yuklanadi"], a: 1,
-      why: "Qiymat state'ga bog'langan, lekin state hech qachon o'zgarmaydi." }
+    { q: "What does a controlled input need?", o: ["Only value", "value and onChange", "Only id"], a: 1,
+      why: "value comes from state, and onChange updates the state." },
+    { q: "Where is the text typed into an input?", o: ["e.value", "e.target.value", "e.text"], a: 1,
+      why: "e.target is the element where the event happened (the input), and .value is its value." },
+    { q: "If there is a value but no onChange:", o: ["Everything works", "You can't type into the input", "The page reloads"], a: 1,
+      why: "The value is bound to state, but the state never changes." }
   ],
   "r:effect": [
-    { q: "useEffect(fn, []) qachon ishlaydi?", o: ["Har chizishda", "Bir marta, komponent paydo bo'lganda", "Hech qachon"], a: 1,
-      why: "Bo'sh massiv — bog'liqlik yo'q, demak faqat birinchi chizishdan keyin." },
-    { q: "useEffect'dan qaytarilgan funksiya nima?", o: ["Xato", "Tozalash (cleanup) funksiyasi", "Yangi state"], a: 1,
-      why: "Komponent yo'qolganda taymer va obunalarni yopish uchun." },
-    { q: "Serverdan ma'lumot olish qayerda yoziladi?", o: ["return ichida", "useEffect ichida", "useState ichida"], a: 1,
-      why: "Server so'rovi — side effect, u useEffect ichida bo'ladi." }
+    { q: "When does useEffect(fn, []) run?", o: ["On every render", "Once, when the component appears", "Never"], a: 1,
+      why: "An empty array means no dependencies, so it runs only after the first render." },
+    { q: "What is the function returned from useEffect?", o: ["An error", "A cleanup function", "A new state"], a: 1,
+      why: "It stops timers and subscriptions when the component disappears." },
+    { q: "Where do you load data from a server?", o: ["Inside return", "Inside useEffect", "Inside useState"], a: 1,
+      why: "A server request is a side effect, so it goes inside useEffect." }
   ],
   "r:todo-app": [
-    { q: "State'dagi massivga element qo'shishning to'g'ri usuli:", o: ["todos.push(x); setTodos(todos)", "setTodos([...todos, x])", "todos[todos.length] = x"], a: 1,
-      why: "React yangi massivni kutadi. push eski massivni o'zgartiradi — React o'zgarishni sezmaydi." },
-    { q: "Massivdan element o'chirish:", o: ["todos.filter((t) => t.id !== id)", "delete todos[id]", "todos.pop(id)"], a: 0,
-      why: "filter o'chirilganidan tashqari hammasidan iborat yangi massiv qaytaradi." },
-    { q: "Bu kod nima qiladi?", code: `setTodos(todos.map((t) =>
-  t.id === id ? { ...t, bajarildi: true } : t
-));`, o: ["Hamma vazifani o'chiradi", "Faqat bitta vazifani bajarildi deb belgilaydi", "Yangi vazifa qo'shadi"], a: 1,
-      why: "map hammasini aylanadi, faqat id mos kelganini yangi obyekt bilan almashtiradi." }
+    { q: "The correct way to add an item to an array in state:", o: ["todos.push(x); setTodos(todos)", "setTodos([...todos, x])", "todos[todos.length] = x"], a: 1,
+      why: "React expects a new array. push changes the old array — React doesn't notice the change." },
+    { q: "Removing an item from an array:", o: ["todos.filter((t) => t.id !== id)", "delete todos[id]", "todos.pop(id)"], a: 0,
+      why: "filter returns a new array with everything except the removed item." },
+    { q: "What does this code do?", code: `setTodos(todos.map((t) =>
+  t.id === id ? { ...t, done: true } : t
+));`, o: ["Deletes every task", "Marks only one task as done", "Adds a new task"], a: 1,
+      why: "map goes through all of them and replaces only the one with the matching id with a new object." }
   ],
   "r:vite": [
-    { q: "Yangi React loyiha yaratish:", o: ["npm create vite@latest", "react new app", "git create react"], a: 0,
-      why: "Vite — tez va zamonaviy loyiha asbobi." },
-    { q: "React qaysi faylda #root ga ulanadi?", o: ["App.jsx", "main.jsx", "package.json"], a: 1,
+    { q: "Creating a new React project:", o: ["npm create vite@latest", "react new app", "git create react"], a: 0,
+      why: "Vite is a fast, modern project tool." },
+    { q: "In which file is React connected to #root?", o: ["App.jsx", "main.jsx", "package.json"], a: 1,
       why: "main.jsx — createRoot(...).render(<App />)." },
-    { q: "Tayyor loyihani internetga chiqarishdan oldin:", o: ["npm run dev", "npm run build", "npm install"], a: 1,
-      why: "build — optimallashtirilgan fayllarni dist/ papkasiga yig'adi." }
+    { q: "Before publishing the finished project:", o: ["npm run dev", "npm run build", "npm install"], a: 1,
+      why: "build collects the optimized files into the dist/ folder." }
   ]
 };

@@ -1,4 +1,4 @@
-// Loyihalar ro'yxati (4-qism) — qiyinroq loyihalar.
+// Projects (part 4) — harder projects.
 window.PROJECTS = window.PROJECTS || [];
 
 window.PROJECTS.push(
@@ -8,27 +8,27 @@ window.PROJECTS.push(
     title: "Kanban (Drag & Drop)",
     emoji: "🗂️",
     level: 3,
-    desc: "Kartochkalarni sichqoncha bilan bir ustundan boshqasiga sudrab o'tkazing. HTML5 Drag & Drop API va animatsiyalar.",
+    desc: "Drag cards with the mouse from one column to another. The HTML5 Drag & Drop API and animations.",
     tasks: [
-      "Kartochkalarga <code>draggable=\"true\"</code> atributini bering.",
-      "<code>dragstart</code> da sudralayotgan kartochkani eslab qoling va <code>dragging</code> klassini bering.",
-      "Ustunlarda <code>dragover</code> hodisasida <code>e.preventDefault()</code> chaqiring.",
-      "<code>drop</code> da kartochkani yangi ustunga <code>appendChild</code> qiling.",
-      "Bonus: kartochkani sichqoncha turgan joyga (boshqa kartochkalar orasiga) qo'ying."
+      "Give the cards the <code>draggable=\"true\"</code> attribute.",
+      "On <code>dragstart</code> remember the card being dragged and give it the <code>dragging</code> class.",
+      "Call <code>e.preventDefault()</code> in the columns' <code>dragover</code> event.",
+      "On <code>drop</code> move the card into the new column with <code>appendChild</code>.",
+      "Bonus: put the card where the mouse is (between the other cards)."
     ],
     concepts: ["draggable", "dragstart / dragover / drop", "appendChild", "insertBefore", "getBoundingClientRect"],
     starter: {
       html: `<div class="board">
-  <div class="col" data-title="📌 Qilish kerak">
-    <div class="card" draggable="true">HTML o'rganish</div>
+  <div class="col" data-title="📌 To do">
+    <div class="card" draggable="true">Learn HTML</div>
     <div class="card" draggable="true">CSS Flexbox</div>
-    <div class="card" draggable="true">DOM bilan ishlash</div>
+    <div class="card" draggable="true">Work with the DOM</div>
   </div>
-  <div class="col" data-title="⚙️ Jarayonda">
-    <div class="card" draggable="true">JS massivlar</div>
+  <div class="col" data-title="⚙️ In progress">
+    <div class="card" draggable="true">JS arrays</div>
   </div>
-  <div class="col" data-title="✅ Tayyor">
-    <div class="card" draggable="true">O'zgaruvchilar</div>
+  <div class="col" data-title="✅ Done">
+    <div class="card" draggable="true">Variables</div>
   </div>
 </div>`,
       css: `body { margin: 0; min-height: 100vh; padding: 20px; box-sizing: border-box; font-family: system-ui;
@@ -52,14 +52,14 @@ cards.forEach((card) => {
     dragged = card;
     card.classList.add("dragging");
   });
-  // TODO: dragend da "dragging" klassini olib tashlang
+  // TODO: remove the "dragging" class on dragend
 });
 
 cols.forEach((col) => {
   col.addEventListener("dragover", (e) => {
-    e.preventDefault(); // bu bo'lmasa drop ishlamaydi!
+    e.preventDefault(); // without this, drop doesn't work!
   });
-  // TODO: drop hodisasida dragged ni col ga qo'shing
+  // TODO: on the drop event, add dragged to col
 });`
     },
     solution: {
@@ -69,17 +69,17 @@ let dragged = null;
 document.querySelectorAll(".card").forEach((card) => {
   card.addEventListener("dragstart", () => {
     dragged = card;
-    // kichik kechikish — aks holda "sharpa" rasm ham shaffof bo'lib qoladi
+    // a tiny delay — otherwise the "ghost" image becomes transparent too
     requestAnimationFrame(() => card.classList.add("dragging"));
   });
   card.addEventListener("dragend", () => {
     card.classList.remove("dragging");
     cols.forEach((c) => c.classList.remove("over"));
-    console.log(\`"\${card.textContent}" ko'chirildi\`);
+    console.log(\`"\${card.textContent}" moved\`);
   });
 });
 
-// Sichqoncha turgan joydan keyingi kartochkani topamiz
+// Find the card right after the mouse position
 function getAfter(col, y) {
   const others = [...col.querySelectorAll(".card:not(.dragging)")];
   let closest = { offset: -Infinity, el: null };
@@ -110,23 +110,23 @@ cols.forEach((col) => {
   // ---------------------------------------------------------------- 12
   {
     id: "snake",
-    title: "Ilon o'yini (Canvas)",
+    title: "Snake game (Canvas)",
     emoji: "🐍",
     level: 3,
-    desc: "Klassik ilon o'yini: strelkalar bilan boshqaring, olma yeng va o'sing. Canvas, o'yin sikli va massivlar bilan ishlashni o'rganasiz.",
+    desc: "The classic snake game: steer with the arrow keys, eat apples and grow. You will learn canvas, the game loop and working with arrays.",
     tasks: [
-      "Ilonni koordinatalar massivi ko'rinishida saqlang: <code>[{x, y}, ...]</code>.",
-      "Har qadamda boshiga yangi katak qo'shing (<code>unshift</code>), dumini olib tashlang (<code>pop</code>).",
-      "Olmani yesa — dumni olib tashlamang (ilon o'sadi) va yangi olma qo'ying.",
-      "Devorga yoki o'ziga tegsa — o'yin tugaydi.",
-      "Ballni va eng yaxshi natijani (<code>localStorage</code>) ko'rsating."
+      "Store the snake as an array of coordinates: <code>[{x, y}, ...]</code>.",
+      "On every step add a new cell to the head (<code>unshift</code>) and remove the tail (<code>pop</code>).",
+      "When it eats an apple — don't remove the tail (the snake grows) and place a new apple.",
+      "If it hits a wall or itself — the game is over.",
+      "Show the score and the best result (<code>localStorage</code>)."
     ],
     concepts: ["canvas", "getContext('2d')", "fillRect", "unshift / pop", "game loop", "some()"],
     starter: {
       html: `<div class="game">
-  <div class="hud"><span id="score">Ball: 0</span><span id="best">Rekord: 0</span></div>
+  <div class="hud"><span id="score">Score: 0</span><span id="best">Best: 0</span></div>
   <canvas id="c" width="320" height="320"></canvas>
-  <p id="msg">Boshlash uchun istalgan strelkani bosing ⬆️⬇️⬅️➡️</p>
+  <p id="msg">Press any arrow key to start ⬆️⬇️⬅️➡️</p>
 </div>`,
       css: `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #052e16; font-family: system-ui; color: #dcfce7; }
 .game { text-align: center; }
@@ -138,7 +138,7 @@ canvas.shake { animation: shake .4s; }
 #msg { min-height: 22px; }`,
       js: `const canvas = document.querySelector("#c");
 const ctx = canvas.getContext("2d");
-const SIZE = 16;                  // bitta katak o'lchami
+const SIZE = 16;                  // the size of one cell
 const CELLS = canvas.width / SIZE; // 20 x 20
 
 let snake = [{ x: 10, y: 10 }];
@@ -154,14 +154,14 @@ function draw() {
 }
 
 function step() {
-  // TODO: yangi bosh = snake[0] + dir
-  // TODO: devor/o'ziga tegishni tekshiring
-  // TODO: olmani yeganini tekshiring
+  // TODO: new head = snake[0] + dir
+  // TODO: check for hitting a wall or itself
+  // TODO: check whether it ate the apple
   draw();
 }
 
 document.addEventListener("keydown", (e) => {
-  // TODO: strelkalarga qarab dir ni o'zgartiring
+  // TODO: change dir according to the arrow keys
 });
 
 setInterval(step, 120);`
@@ -177,12 +177,12 @@ const SIZE = 16, CELLS = canvas.width / SIZE;
 let snake, dir, nextDir, food, score, timer;
 let best = 0;
 try { best = +localStorage.getItem("snake-best") || 0; } catch (e) {}
-bestEl.textContent = "Rekord: " + best;
+bestEl.textContent = "Best: " + best;
 
 function reset() {
   snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
   dir = { x: 0, y: 0 }; nextDir = dir;
-  score = 0; scoreEl.textContent = "Ball: 0";
+  score = 0; scoreEl.textContent = "Score: 0";
   placeFood();
   draw();
 }
@@ -195,13 +195,13 @@ function placeFood() {
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  // olma — pulsatsiya qiladi
+  // the apple pulses
   const pulse = 2 + Math.sin(Date.now() / 120) * 2;
   ctx.fillStyle = "#ef4444";
   ctx.beginPath();
   ctx.arc(food.x * SIZE + SIZE / 2, food.y * SIZE + SIZE / 2, SIZE / 2 - 3 + pulse / 2, 0, Math.PI * 2);
   ctx.fill();
-  // ilon — boshidan dumiga qarab rangi o'zgaradi
+  // the snake's color changes from head to tail
   snake.forEach((p, i) => {
     ctx.fillStyle = \`hsl(\${140 - i * 3}, 80%, \${60 - i}%)\`;
     ctx.beginPath();
@@ -216,10 +216,10 @@ function gameOver() {
   if (score > best) {
     best = score;
     try { localStorage.setItem("snake-best", best); } catch (e) {}
-    bestEl.textContent = "Rekord: " + best;
+    bestEl.textContent = "Best: " + best;
   }
-  msg.textContent = \`O'yin tugadi! Ball: \${score}. Qayta boshlash uchun strelkani bosing.\`;
-  console.log("Game over, ball:", score);
+  msg.textContent = \`Game over! Score: \${score}. Press an arrow key to play again.\`;
+  console.log("Game over, score:", score);
   setTimeout(reset, 600);
 }
 
@@ -233,7 +233,7 @@ function step() {
   snake.unshift(head);
   if (head.x === food.x && head.y === food.y) {
     score++;
-    scoreEl.textContent = "Ball: " + score;
+    scoreEl.textContent = "Score: " + score;
     placeFood();
   } else {
     snake.pop();
@@ -250,13 +250,13 @@ document.addEventListener("keydown", (e) => {
   const d = DIRS[e.key];
   if (!d) return;
   e.preventDefault();
-  if (d.x === -dir.x && d.y === -dir.y && (dir.x || dir.y)) return; // orqaga burilmaydi
+  if (d.x === -dir.x && d.y === -dir.y && (dir.x || dir.y)) return; // it can't turn back
   nextDir = d;
   if (!timer) { msg.textContent = ""; timer = setInterval(step, 110); }
 });
 
 reset();
-// olma pulsatsiyasi to'xtab qolmasligi uchun
+// so that the apple keeps pulsing
 (function idle() { if (!timer) draw(); requestAnimationFrame(idle); })();`
     }
   },
@@ -264,21 +264,21 @@ reset();
   // ---------------------------------------------------------------- 13
   {
     id: "particles",
-    title: "Zarralar animatsiyasi",
+    title: "Particle animation",
     emoji: "✨",
     level: 3,
-    desc: "Canvas'da yuzlab zarralar harakatlanadi, bir-biriga yaqinlarini chiziqlar bog'laydi va sichqonchadan qochadi. Klasslar (class) va animatsiya sikli.",
+    desc: "Hundreds of particles move on a canvas, lines connect the ones that are close to each other, and they run away from the mouse. Classes (class) and the animation loop.",
     tasks: [
-      "<code>class Particle</code> yarating: <code>x, y, vx, vy</code> xususiyatlari bilan.",
-      "<code>update()</code> metodida zarrani suring va devordan qaytaring.",
-      "<code>requestAnimationFrame</code> bilan har kadrda hammasini chizing.",
-      "Yaqin zarralar orasiga masofaga qarab shaffof chiziq torting.",
-      "Sichqonchaga yaqin zarralarni itaring; bosilganda yangi zarralar qo'shing."
+      "Create a <code>class Particle</code> with the properties <code>x, y, vx, vy</code>.",
+      "In the <code>update()</code> method move the particle and bounce it off the walls.",
+      "Draw all of them on every frame with <code>requestAnimationFrame</code>.",
+      "Draw a transparent line between close particles depending on the distance.",
+      "Push away the particles near the mouse; add new particles on click."
     ],
     concepts: ["class", "constructor", "requestAnimationFrame", "Math.hypot", "resize"],
     starter: {
       html: `<canvas id="c"></canvas>
-<p class="hint">Sichqonchani harakatlantiring va bosing 🖱️</p>`,
+<p class="hint">Move the mouse and click 🖱️</p>`,
       css: `body { margin: 0; overflow: hidden; background: radial-gradient(circle at center, #1e1b4b, #020617); }
 canvas { display: block; }
 .hint { position: fixed; bottom: 12px; width: 100%; text-align: center; color: #a5b4fc; font-family: system-ui;
@@ -296,7 +296,7 @@ class Particle {
     this.vy = (Math.random() - 0.5) * 1.5;
   }
   update() {
-    // TODO: x va y ni o'zgartiring, chetga yetsa yo'nalishni teskari qiling
+    // TODO: change x and y; reverse the direction when it reaches an edge
   }
   draw() {
     ctx.beginPath();
@@ -334,7 +334,7 @@ class Particle {
     this.hue = 220 + Math.random() * 80;
   }
   update() {
-    // sichqonchadan qochish
+    // run away from the mouse
     const dx = this.x - mouse.x, dy = this.y - mouse.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 100) {
@@ -389,7 +389,7 @@ addEventListener("mouseleave", () => { mouse.x = mouse.y = -999; });
 addEventListener("click", (e) => {
   for (let i = 0; i < 6; i++) particles.push(new Particle(e.clientX, e.clientY));
   if (particles.length > 200) particles = particles.slice(-200);
-  console.log("Zarralar soni:", particles.length);
+  console.log("Number of particles:", particles.length);
 });`
     }
   }
