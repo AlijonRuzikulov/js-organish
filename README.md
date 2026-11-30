@@ -45,6 +45,17 @@ python3 -m http.server 8000
 
 So'ng brauzerda `http://localhost:8000` ni oching.
 
+### Cloudflare Workers
+
+Loyiha Cloudflare'ga GitHub orqali ulangan: shu branch'ga har push qilinganda sayt avtomatik qayta yuklanadi.
+Sozlama `wrangler.jsonc` da, yuklanmaydigan fayllar esa `.assetsignore` da yozilgan.
+
+Qo'lda yuklash uchun:
+
+```bash
+npx wrangler deploy
+```
+
 ### GitHub Pages orqali internetga chiqarish
 
 Repo sozlamalarida: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)`** ni tanlang.

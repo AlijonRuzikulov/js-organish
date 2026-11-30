@@ -1,0 +1,9 @@
+# Cloudflare'ga yuklanmaydigan fayllar
+.git
+.github
+.wrangler
+node_modules
+.assetsignore
+.nojekyll
+wrangler.jsonc
+README.md
