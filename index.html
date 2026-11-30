@@ -27,8 +27,11 @@
 
   <aside class="sidebar" id="sidebar">
     <div class="search">
-      <input type="search" id="searchInput" placeholder="Loyiha qidirish...">
+      <input type="search" id="searchInput" placeholder="Dars yoki loyiha qidirish...">
     </div>
+    <div class="side-group">📚 Darslar <span class="side-count" id="lessonCount"></span></div>
+    <ul class="project-list" id="lessonList"></ul>
+    <div class="side-group">🧩 Loyihalar <span class="side-count" id="projectCount"></span></div>
     <div class="filters" id="filters">
       <button class="chip active" data-level="all">Hammasi</button>
       <button class="chip" data-level="1">Oson</button>
@@ -48,11 +51,11 @@
           JavaScriptni <span class="grad">real loyihalar</span> bilan o'rganing
         </h1>
         <p class="hero-sub">
-          Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani shu zahoti ko'rasiz.
-          Animatsiyalar, tugmalar, o'yinlar — hammasi brauzeringizda.
+          Avval <b>darslarni</b> o'qing: har birida sodda tushuntirish, real saytlardagi misollar va avtomatik
+          tekshiriladigan mashq bor. Keyin <b>real loyihalarda</b> HTML, CSS va JS ni o'zingiz yozib, natijani darhol ko'rasiz.
         </p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="startBtn">Boshlash 🚀</button>
+          <button class="btn btn-primary" id="startBtn">Darslardan boshlash 📚</button>
           <button class="btn btn-ghost" id="continueBtn">Davom ettirish</button>
         </div>
         </div>
@@ -67,8 +70,75 @@
           </div>
         </div>
       </div>
-      <h2 class="section-title">Barcha loyihalar</h2>
+      <div class="roadmap">
+        <div class="road-step"><span class="road-num">1</span><div><b>Darslar</b><small>O'qing, misollarni ishga tushiring, mashqni bajaring</small></div></div>
+        <div class="road-arrow">→</div>
+        <div class="road-step"><span class="road-num">2</span><div><b>Loyihalar</b><small>Bilimni real loyihalarda qo'llang</small></div></div>
+        <div class="road-arrow">→</div>
+        <div class="road-step"><span class="road-num">🏆</span><div><b>Dasturchi</b><small>O'z loyihalaringizni yarating</small></div></div>
+      </div>
+
+      <h2 class="section-title" id="lessonsTitle">📚 1-qadam: Darslar <small>boshlovchilar uchun</small></h2>
+      <div class="cards lesson-cards" id="lessonCards"></div>
+
+      <h2 class="section-title" id="projectsTitle">🧩 2-qadam: Real loyihalar</h2>
       <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- Dars sahifasi -->
+    <section class="lesson-view hidden" id="lessonView">
+      <article class="article">
+        <div class="article-head">
+          <span class="badge lvl-1" id="lvNum">1-dars</span>
+          <span class="article-meta" id="lvMeta"></span>
+          <button class="btn btn-small btn-done" id="lvDone">Bajarildi deb belgilash</button>
+        </div>
+        <h1 class="article-title" id="lvTitle"></h1>
+        <p class="article-intro" id="lvIntro"></p>
+        <nav class="toc" id="lvToc"></nav>
+        <div id="lvSections"></div>
+        <section class="real-box" id="lvReal"></section>
+
+        <section class="exercise" id="lvExercise">
+          <h2>✍️ Mashq</h2>
+          <div class="ex-task" id="exTask"></div>
+          <div class="ex-grid">
+            <div class="editor-panel ex-editor">
+              <div class="tabs">
+                <span class="tab active">JS</span>
+                <div class="tab-actions">
+                  <button class="btn btn-small btn-ghost" id="exReset" title="Boshlang'ich kodga qaytarish">↺</button>
+                  <button class="btn btn-small btn-ghost" id="exHintBtn">💡 Maslahat</button>
+                  <button class="btn btn-small btn-ghost" id="exSolution">🔑 Yechim</button>
+                  <button class="btn btn-small btn-ghost" id="exRun" title="Ctrl + Enter">▶ Ishga tushirish</button>
+                  <button class="btn btn-small btn-primary" id="exCheck">✓ Tekshirish</button>
+                </div>
+              </div>
+              <div class="editor-wrap">
+                <pre class="line-numbers" id="exLines">1</pre>
+                <textarea id="exEditor" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+              </div>
+            </div>
+            <div class="preview-panel ex-out">
+              <div class="preview-bar">
+                <span class="dots"><i></i><i></i><i></i></span>
+                <span class="preview-title" id="exOutTitle">Natija</span>
+              </div>
+              <iframe id="exPreview" title="Mashq natijasi" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+              <div class="console-body ex-console" id="exConsole"></div>
+            </div>
+          </div>
+          <div class="ex-hint hidden" id="exHint"></div>
+          <div class="ex-result" id="exResult"></div>
+        </section>
+
+        <section class="practice-box" id="lvProject"></section>
+
+        <div class="lesson-nav">
+          <button class="btn btn-ghost" id="lvPrev">← Oldingi dars</button>
+          <button class="btn btn-primary" id="lvNext">Keyingi dars →</button>
+        </div>
+      </article>
     </section>
 
     <!-- Loyiha sahifasi -->
@@ -104,7 +174,7 @@
           </div>
           <div class="editor-wrap">
             <pre class="line-numbers" id="lineNumbers">1</pre>
-            <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <textarea id="editor" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
           </div>
           <label class="auto-run">
             <input type="checkbox" id="autoRun" checked> Avtomatik yangilash
@@ -142,6 +212,9 @@
   <script src="js/projects-2.js"></script>
   <script src="js/projects-3.js"></script>
   <script src="js/projects-4.js"></script>
+  <script src="js/lessons-1.js"></script>
+  <script src="js/lessons-2.js"></script>
+  <script src="js/lessons-3.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

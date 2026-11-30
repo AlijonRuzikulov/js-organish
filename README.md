@@ -5,6 +5,10 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 
 ## Imkoniyatlar
 
+- 📚 **12 ta dars (boshlovchilar uchun)**: sodda tushuntirish, ishga tushirib va o'zgartirib ko'riladigan misollar,
+  "🏢 Real loyihada" bo'limi (Instagram, Telegram, onlayn do'konlarda qanday ishlatiladi) va
+  avtomatik tekshiriladigan mashq (**✓ Tekshirish**)
+- 💡 **O'zbekcha xato tushuntirishlari**: `x is not defined` kabi xatolar sodda tilda izohlanadi
 - 🧩 **13 ta real loyiha**: osondan qiyingacha
 - ✍️ **Kod muharriri**: HTML / CSS / JS tablari, qator raqamlari, `Tab` bilan surish, qavslarni avtomatik yopish
 - 👀 **Jonli natija**: kod yozganingiz sari natija avtomatik yangilanadi (`Ctrl + Enter` bilan qo'lda ishga tushirish)
@@ -14,6 +18,23 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 - 💾 **Saqlash**: kodingiz va progressingiz brauzerda saqlanadi
 - ✨ **Animatsiyalar**: 3D kub, ripple tugmalar, konfetti, silliq o'tishlar
 - 🌗 Tun / kun rejimi, 📱 telefonda ham ishlaydi
+
+## Darslar
+
+| # | Dars | Real loyihada |
+|---|------|---------------|
+| 1 | 👋 JavaScript nima? console.log | Xatolarni topish (debug) |
+| 2 | 📦 O'zgaruvchilar: let va const | Like soni, savatcha |
+| 3 | 🔤 Ma'lumot turlari va matnlar | Telegram bot xabari, narx formati |
+| 4 | ⚙️ Funksiyalar | Savatcha summasini hisoblash |
+| 5 | 🔀 Shartlar: if / else | Bepul yetkazib berish, login tekshiruvi |
+| 6 | 📚 Massivlar | Todo ro'yxat, pleylist |
+| 7 | 🔁 Sikllar va massiv metodlari | Do'kondagi qidiruv va filtr |
+| 8 | 🧱 Obyektlar | Serverdan keladigan JSON |
+| 9 | 🌳 DOM | Bildirishnomalar soni, mahsulotlar ro'yxati |
+| 10 | 👆 Hodisalar | Like tugmasi, jonli qidiruv |
+| 11 | ⏳ setTimeout, setInterval | Toast xabarlar, SMS kod taymeri |
+| 12 | 💾 localStorage | Tungi rejimni eslab qolish |
 
 ## Loyihalar
 
@@ -68,6 +89,7 @@ index.html          — sahifa tuzilishi
 css/style.css       — dizayn va animatsiyalar
 js/app.js           — ilova mantiqi (muharrir, natija, konsol, progress)
 js/projects-1..4.js — loyihalar: vazifalar, boshlang'ich kod va yechimlar
+js/lessons-1..3.js  — darslar: tushuntirish, misollar, mashq va tekshiruvlar
 ```
 
 ## Yangi loyiha qo'shish

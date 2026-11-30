@@ -3,8 +3,12 @@
   "use strict";
 
   const PROJECTS = window.PROJECTS || [];
+  const LESSONS = window.LESSONS || [];
   const LEVELS = { 1: "Oson", 2: "O'rta", 3: "Qiyin" };
   const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const stripHtml = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent; };
+  const lessonKey = (id) => "l:" + id;
 
   // ---------- Xavfsiz localStorage ----------
   const store = {
@@ -24,7 +28,9 @@
 
   // ---------- Holat ----------
   const state = {
-    index: -1,
+    view: "home",        // home | project | lesson
+    index: -1,           // ochiq loyiha
+    lessonIndex: -1,     // ochiq dars
     tab: "html",
     code: { html: "", css: "", js: "" },
     done: new Set(store.get("done", [])),
@@ -34,20 +40,33 @@
 
   // ---------- Elementlar ----------
   const el = {
-    homeView: $("#homeView"), workspace: $("#workspace"), cards: $("#cards"),
-    list: $("#projectList"), search: $("#searchInput"), filters: $("#filters"),
+    homeView: $("#homeView"), workspace: $("#workspace"), lessonView: $("#lessonView"),
+    cards: $("#cards"), lessonCards: $("#lessonCards"),
+    list: $("#projectList"), lessonList: $("#lessonList"),
+    lessonCount: $("#lessonCount"), projectCount: $("#projectCount"),
+    search: $("#searchInput"), filters: $("#filters"),
     sidebar: $("#sidebar"), overlay: $("#overlay"), menuBtn: $("#menuBtn"),
     progressFill: $("#progressFill"), progressText: $("#progressText"),
     themeBtn: $("#themeBtn"), homeLink: $("#homeLink"),
     startBtn: $("#startBtn"), continueBtn: $("#continueBtn"),
+    // loyiha
     lessonLevel: $("#lessonLevel"), lessonTitle: $("#lessonTitle"), lessonDesc: $("#lessonDesc"),
     lessonTasks: $("#lessonTasks"), lessonConcepts: $("#lessonConcepts"), doneBtn: $("#doneBtn"),
-    editor: $("#editor"), lineNumbers: $("#lineNumbers"), editorWrap: document.querySelector(".editor-wrap"),
-    tabs: document.querySelectorAll(".tab"), runBtn: $("#runBtn"), resetBtn: $("#resetBtn"),
+    editor: $("#editor"), lineNumbers: $("#lineNumbers"), editorWrap: document.querySelector("#workspace .editor-wrap"),
+    tabs: document.querySelectorAll("#workspace .tab"), runBtn: $("#runBtn"), resetBtn: $("#resetBtn"),
     solutionBtn: $("#solutionBtn"), autoRun: $("#autoRun"),
-    preview: $("#preview"), previewPanel: document.querySelector(".preview-panel"), fullBtn: $("#fullBtn"),
+    preview: $("#preview"), previewPanel: document.querySelector("#workspace .preview-panel"), fullBtn: $("#fullBtn"),
     consoleBody: $("#consoleBody"), clearConsole: $("#clearConsole"),
     prevBtn: $("#prevBtn"), nextBtn: $("#nextBtn"),
+    // dars
+    lvNum: $("#lvNum"), lvMeta: $("#lvMeta"), lvDone: $("#lvDone"), lvTitle: $("#lvTitle"), lvIntro: $("#lvIntro"),
+    lvToc: $("#lvToc"), lvSections: $("#lvSections"), lvReal: $("#lvReal"), lvProject: $("#lvProject"),
+    lvPrev: $("#lvPrev"), lvNext: $("#lvNext"),
+    exTask: $("#exTask"), exEditor: $("#exEditor"), exLines: $("#exLines"), exPreview: $("#exPreview"),
+    exOut: document.querySelector(".ex-out"), exOutTitle: $("#exOutTitle"), exConsole: $("#exConsole"),
+    exHint: $("#exHint"), exResult: $("#exResult"), exHintBtn: $("#exHintBtn"), exSolution: $("#exSolution"),
+    exReset: $("#exReset"), exRun: $("#exRun"), exCheck: $("#exCheck"),
+    // umumiy
     toast: $("#toast"), confetti: $("#confetti")
   };
 
@@ -64,64 +83,106 @@
 
   // ---------- Progress ----------
   function updateProgress() {
-    const total = PROJECTS.length;
-    const done = PROJECTS.filter((p) => state.done.has(p.id)).length;
+    const lessonsDone = LESSONS.filter((l) => state.done.has(lessonKey(l.id))).length;
+    const projectsDone = PROJECTS.filter((p) => state.done.has(p.id)).length;
+    const total = LESSONS.length + PROJECTS.length;
+    const done = lessonsDone + projectsDone;
     el.progressFill.style.width = total ? (done / total) * 100 + "%" : "0";
     el.progressText.textContent = `${done} / ${total}`;
+    el.lessonCount.textContent = `${lessonsDone}/${LESSONS.length}`;
+    el.projectCount.textContent = `${projectsDone}/${PROJECTS.length}`;
   }
 
-  // ---------- Ro'yxat va kartochkalar ----------
-  function matches(p) {
+  // ---------- Yon panel ro'yxatlari ----------
+  const matchesQuery = (...texts) => {
     const q = state.query.toLowerCase();
-    const okLevel = state.level === "all" || String(p.level) === state.level;
-    const okQuery = !q || p.title.toLowerCase().includes(q) ||
-      p.concepts.some((c) => c.toLowerCase().includes(q));
-    return okLevel && okQuery;
+    return !q || texts.some((t) => String(t).toLowerCase().includes(q));
+  };
+
+  function makeItem({ num, title, emoji, done, active, delay, onClick }) {
+    const li = document.createElement("li");
+    li.className = "project-item";
+    li.classList.toggle("active", active);
+    li.classList.toggle("done", done);
+    li.style.animationDelay = Math.min(delay, 400) + "ms";
+    li.innerHTML = `<span class="num">${done ? "✓" : num}</span><span class="name"></span><span class="emoji">${emoji}</span>`;
+    li.querySelector(".name").textContent = title;
+    li.addEventListener("click", onClick);
+    return li;
   }
 
   function renderList() {
+    el.lessonList.innerHTML = "";
+    LESSONS.forEach((l, i) => {
+      if (!matchesQuery(l.title, stripHtml(l.intro))) return;
+      el.lessonList.appendChild(makeItem({
+        num: i + 1, title: l.title, emoji: l.emoji, delay: i * 25,
+        done: state.done.has(lessonKey(l.id)),
+        active: state.view === "lesson" && i === state.lessonIndex,
+        onClick: () => go("l/" + l.id)
+      }));
+    });
+
     el.list.innerHTML = "";
     PROJECTS.forEach((p, i) => {
-      if (!matches(p)) return;
-      const li = document.createElement("li");
-      li.className = "project-item";
-      li.classList.toggle("active", i === state.index);
-      li.classList.toggle("done", state.done.has(p.id));
-      li.style.animationDelay = Math.min(i * 30, 400) + "ms";
-      li.innerHTML = `<span class="num">${state.done.has(p.id) ? "✓" : i + 1}</span>
-        <span class="name"></span><span class="emoji">${p.emoji}</span>`;
-      li.querySelector(".name").textContent = p.title;
-      li.addEventListener("click", () => go(p.id));
-      el.list.appendChild(li);
+      const okLevel = state.level === "all" || String(p.level) === state.level;
+      if (!okLevel || !matchesQuery(p.title, ...p.concepts)) return;
+      el.list.appendChild(makeItem({
+        num: i + 1, title: p.title, emoji: p.emoji, delay: i * 25,
+        done: state.done.has(p.id),
+        active: state.view === "project" && i === state.index,
+        onClick: () => go("p/" + p.id)
+      }));
     });
-    if (!el.list.children.length) {
-      el.list.innerHTML = `<li class="project-item">Hech narsa topilmadi 🤷</li>`;
-    }
+
+    [el.lessonList, el.list].forEach((ul) => {
+      if (!ul.children.length) ul.innerHTML = `<li class="project-item">Hech narsa topilmadi 🤷</li>`;
+    });
   }
 
+  // ---------- Bosh sahifa kartochkalari ----------
   function renderCards() {
+    el.lessonCards.innerHTML = "";
+    LESSONS.forEach((l, i) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.classList.toggle("done", state.done.has(lessonKey(l.id)));
+      card.style.animationDelay = i * 50 + "ms";
+      card.innerHTML = `<span class="card-num">${String(i + 1).padStart(2, "0")}</span>
+        <span class="card-emoji">${l.emoji}</span><h3></h3><p></p>
+        <div class="card-foot"><span>⏱ ${l.minutes} daqiqa</span><span>✍️ mashq bor</span></div>`;
+      card.querySelector("h3").textContent = l.title;
+      const intro = stripHtml(l.intro);
+      card.querySelector("p").textContent = intro.length > 110 ? intro.slice(0, 107) + "..." : intro;
+      card.addEventListener("click", () => go("l/" + l.id));
+      el.lessonCards.appendChild(card);
+    });
+
     el.cards.innerHTML = "";
     PROJECTS.forEach((p, i) => {
       const card = document.createElement("article");
       card.className = "card";
       card.classList.toggle("done", state.done.has(p.id));
-      card.style.animationDelay = i * 60 + "ms";
+      card.style.animationDelay = i * 50 + "ms";
       card.innerHTML = `<span class="card-emoji">${p.emoji}</span>
         <h3></h3><p></p>
         <div class="card-foot"><span class="badge lvl-${p.level}">${LEVELS[p.level]}</span>
         <span>${p.tasks.length} ta vazifa</span></div>`;
       card.querySelector("h3").textContent = `${i + 1}. ${p.title}`;
       card.querySelector("p").textContent = p.desc;
-      card.addEventListener("click", () => go(p.id));
-      // Sichqoncha ortidan yorug'lik
-      card.addEventListener("mousemove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", e.clientX - r.left + "px");
-        card.style.setProperty("--my", e.clientY - r.top + "px");
-      });
+      card.addEventListener("click", () => go("p/" + p.id));
       el.cards.appendChild(card);
     });
   }
+
+  // Kartochkalar ustida sichqoncha ortidan yorug'lik
+  document.addEventListener("mousemove", (e) => {
+    const card = e.target.closest && e.target.closest(".card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", e.clientX - r.left + "px");
+    card.style.setProperty("--my", e.clientY - r.top + "px");
+  });
 
   el.search.addEventListener("input", () => { state.query = el.search.value.trim(); renderList(); });
   el.filters.addEventListener("click", (e) => {
@@ -140,24 +201,37 @@
   });
   el.overlay.addEventListener("click", closeMenu);
 
-  // ---------- Marshrutlash (#/p/id) ----------
-  function go(id) {
-    location.hash = id ? "#/p/" + id : "#/";
+  // ---------- Marshrutlash: #/l/<dars>, #/p/<loyiha> ----------
+  function go(path) {
+    location.hash = path ? "#/" + path : "#/";
   }
 
   function route() {
-    const m = location.hash.match(/^#\/p\/([\w-]+)/);
-    const i = m ? PROJECTS.findIndex((p) => p.id === m[1]) : -1;
-    if (i >= 0) openProject(i);
+    const h = location.hash;
+    let m = h.match(/^#\/l\/([\w-]+)/);
+    const li = m ? LESSONS.findIndex((l) => l.id === m[1]) : -1;
+    m = h.match(/^#\/p\/([\w-]+)/);
+    const pi = m ? PROJECTS.findIndex((p) => p.id === m[1]) : -1;
+    if (li >= 0) openLesson(li);
+    else if (pi >= 0) openProject(pi);
     else showHome();
     closeMenu();
   }
   window.addEventListener("hashchange", route);
 
+  function showView(name) {
+    state.view = name;
+    el.homeView.classList.toggle("hidden", name !== "home");
+    el.workspace.classList.toggle("hidden", name !== "project");
+    el.lessonView.classList.toggle("hidden", name !== "lesson");
+    const view = { home: el.homeView, project: el.workspace, lesson: el.lessonView }[name];
+    view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
+  }
+
   function showHome() {
     state.index = -1;
-    el.workspace.classList.add("hidden");
-    el.homeView.classList.remove("hidden");
+    state.lessonIndex = -1;
+    showView("home");
     renderCards();
     renderList();
     document.title = "JS Organish — Real loyihalar";
@@ -165,17 +239,216 @@
   }
 
   el.homeLink.addEventListener("click", (e) => { e.preventDefault(); go(""); });
-  el.startBtn.addEventListener("click", () => PROJECTS[0] && go(PROJECTS[0].id));
+  el.startBtn.addEventListener("click", () => LESSONS[0] && go("l/" + LESSONS[0].id));
   el.continueBtn.addEventListener("click", () => {
-    const last = store.get("last", null);
+    let last = store.get("last", null);
     if (!last) {
-      document.querySelector(".section-title").scrollIntoView({ behavior: "smooth" });
+      document.querySelector("#lessonsTitle").scrollIntoView({ behavior: "smooth" });
       return;
     }
+    if (!last.includes("/")) last = "p/" + last; // eski versiyadan qolgan qiymat
     go(last);
   });
 
-  // ---------- Loyihani ochish ----------
+  // =====================================================================
+  //  Sandbox: kod xavfsiz iframe ichida ishlaydi (asosiy sahifaga ta'sir qilmaydi)
+  // =====================================================================
+  const frames = new Map(); // iframe -> xabarlarni qabul qiluvchi funksiya
+
+  function registerFrame(frame, handler) { frames.set(frame, handler); }
+
+  window.addEventListener("message", (e) => {
+    if (!e.data || !e.data.__jso) return;
+    for (const [frame, handler] of frames) {
+      if (!frame.isConnected) { frames.delete(frame); continue; }
+      if (frame.contentWindow === e.source) { handler(e.data); return; }
+    }
+  });
+
+  // console.* va xatolarni ota sahifaga yuboradi; localStorage ni xotiradagi nusxa bilan almashtiradi
+  function bridgeScript(storageData) {
+    return `<script>
+(function () {
+  window.__logs = [];
+  var fmt = function (a) {
+    if (a instanceof Error) return a.name + ": " + a.message;
+    if (typeof Element !== "undefined" && a instanceof Element) return "<" + a.tagName.toLowerCase() + (a.id ? "#" + a.id : "") + ">";
+    if (typeof a === "string") return a;
+    if (typeof a === "object" && a !== null) { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+    return String(a);
+  };
+  var send = function (type, args) {
+    var list = [].map.call(args, fmt);
+    if (type === "log" || type === "info") window.__logs.push(list.join(" "));
+    try { parent.postMessage({ __jso: true, type: type, args: list }, "*"); } catch (e) {}
+  };
+  ["log", "info", "warn", "error"].forEach(function (k) {
+    var orig = console[k];
+    console[k] = function () { send(k, arguments); orig.apply(console, arguments); };
+  });
+  window.addEventListener("error", function (e) {
+    // qator raqamini foydalanuvchi kodiga nisbatan hisoblaymiz
+    var ln = e.lineno ? e.lineno - (window.__off || 0) : 0;
+    send("error", [e.message + (ln > 0 ? " (" + ln + "-qator)" : "")]);
+  });
+  window.addEventListener("unhandledrejection", function (e) { send("error", ["Promise: " + (e.reason && e.reason.message || e.reason)]); });
+
+  var data = ${JSON.stringify(storageData || {}).replace(/</g, "\\u003c")};
+  var sync = function () { parent.postMessage({ __jso: true, type: "storage", data: data }, "*"); };
+  var mem = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+    setItem: function (k, v) { data[k] = String(v); sync(); },
+    removeItem: function (k) { delete data[k]; sync(); },
+    clear: function () { data = {}; sync(); },
+    key: function (i) { return Object.keys(data)[i] || null; },
+    get length() { return Object.keys(data).length; }
+  };
+  try { Object.defineProperty(window, "localStorage", { value: mem, configurable: true }); } catch (e) {}
+})();
+<\/script>`;
+  }
+
+  // test berilsa — foydalanuvchi kodidan keyin tekshiruv skripti qo'shiladi
+  function testScript(userJs, test) {
+    return `<script>
+(async function () {
+  var fails = [];
+  function assert(c, m) { if (!c) fails.push(m); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var logs = window.__logs, code = ${JSON.stringify(userJs).replace(/</g, "\\u003c")};
+  try {
+    await (async function () {
+${test.replace(/<\/script/gi, "<\\/script")}
+    })();
+  } catch (e) {
+    var m1 = /^(\\w+) is not defined/.exec(e.message);
+    var m2 = /Cannot access '(\\w+)' before initialization/.exec(e.message);
+    var m3 = /(\\w+) is not a function/.exec(e.message);
+    fails.push(
+      m1 ? "«" + m1[1] + "» topilmadi — u e'lon qilinganini va nomi to'g'ri yozilganini tekshiring" :
+      m2 ? "«" + m2[1] + "» e'lon qilinishidan oldin ishlatilgan yoki kodda xato bor" :
+      m3 ? "«" + m3[1] + "» funksiya emas" :
+      "Xato: " + e.message
+    );
+  }
+  parent.postMessage({ __jso: true, type: "check", pass: fails.length === 0, fails: fails }, "*");
+})();
+<\/script>`;
+  }
+
+  function buildDoc({ html = "", css = "", js = "", storage = {}, test = null }) {
+    const safeJs = js.replace(/<\/script/gi, "<\\/script");
+    const head = `<!DOCTYPE html>
+<html lang="uz"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+${bridgeScript(storage)}
+<style>${css}</style></head>
+<body>${html}
+`;
+    // foydalanuvchi kodining 1-qatori hujjatdagi shu qatorda boshlanadi
+    const userStart = head.split("\n").length + 1;
+    return head + `<script>window.__off = ${userStart - 1};<\/script>
+<script>${safeJs}
+<\/script>${test ? testScript(js, test) : ""}</body></html>`;
+  }
+
+  // Ko'p uchraydigan xatolarni o'zbekcha tushuntirish
+  const ERROR_TIPS = [
+    [/(\w+) is not defined/, (m) => `«${m[1]}» e'lon qilinmagan: avval let/const bilan yarating yoki nomini to'g'ri yozganingizni tekshiring (katta-kichik harf ham muhim).`],
+    [/Assignment to constant variable/, () => "const qiymatini o'zgartirib bo'lmaydi — o'zgarishi kerak bo'lsa let ishlating."],
+    [/Cannot read propert(?:y|ies) of (null|undefined)/, () => "Element yoki qiymat topilmadi: querySelector dagi selektorni (#id, .klass) yoki o'zgaruvchi nomini tekshiring."],
+    [/(\S+) is not a function/, (m) => `«${m[1]}» funksiya emas: nomi to'g'ri yozilganini tekshiring.`],
+    [/Unexpected token|Unexpected end of input|Invalid or unexpected token|missing \) after|Unexpected identifier|Unexpected string/,
+      () => "Sintaksis xatosi: qavs ( ) { }, qo'shtirnoq yoki vergul tushib qolgan bo'lishi mumkin."],
+    [/has already been declared/, () => "Bu nomdagi o'zgaruvchi allaqachon bor — let/const ni bir marta yozing, keyin faqat nomini ishlating."]
+  ];
+
+  // Konsol qatorini chiqarish
+  function logTo(box, type, text) {
+    box.querySelectorAll(".empty").forEach((n) => n.remove());
+    const div = document.createElement("div");
+    div.className = "log " + type;
+    div.textContent = (type === "error" ? "❌ " : type === "warn" ? "⚠️ " : "› ") + text;
+    if (type === "error") {
+      for (const [re, tip] of ERROR_TIPS) {
+        const m = re.exec(text);
+        if (m) {
+          const t = document.createElement("div");
+          t.className = "log-tip";
+          t.textContent = "💡 " + tip(m);
+          div.appendChild(t);
+          break;
+        }
+      }
+    }
+    box.appendChild(div);
+    while (box.children.length > 200) box.firstChild.remove();
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // =====================================================================
+  //  Kod muharriri (loyihalar va mashqlar uchun umumiy)
+  // =====================================================================
+  const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+
+  function insertText(ta, text) {
+    ta.focus();
+    if (!document.execCommand("insertText", false, text)) {
+      ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end");
+      ta.dispatchEvent(new Event("input"));
+    }
+  }
+
+  function handleKeys(e, ta, onRun) {
+    const { selectionStart: start, selectionEnd: end, value } = ta;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); onRun(); toast("💾 Saqlandi"); return; }
+    if (e.key === "Tab") { e.preventDefault(); insertText(ta, "  "); return; }
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      const indent = value.slice(lineStart).match(/^[ \t]*/)[0];
+      const before = value[start - 1], after = value[start];
+      if ((before === "{" && after === "}") || (before === "(" && after === ")") ||
+          (before === "[" && after === "]") || (before === ">" && after === "<")) {
+        insertText(ta, "\n" + indent + "  " + "\n" + indent);
+        ta.selectionStart = ta.selectionEnd = start + indent.length + 3;
+      } else {
+        insertText(ta, "\n" + indent + (before === "{" ? "  " : ""));
+      }
+      return;
+    }
+    if (PAIRS[e.key] && start === end && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const isQuote = e.key === '"' || e.key === "'" || e.key === "`";
+      if (isQuote && value[start] === e.key) { e.preventDefault(); ta.selectionStart = ta.selectionEnd = start + 1; return; }
+      // so'z ichidagi apostrofni (o'zbekcha: o'q, g'isht) juftlamaymiz
+      if (e.key === "'" && /\w/.test(value[start - 1] || "")) return;
+      e.preventDefault();
+      insertText(ta, e.key + PAIRS[e.key]);
+      ta.selectionStart = ta.selectionEnd = start + 1;
+      return;
+    }
+    if (Object.values(PAIRS).includes(e.key) && value[start] === e.key && start === end) {
+      e.preventDefault(); ta.selectionStart = ta.selectionEnd = start + 1;
+    }
+  }
+
+  function setupEditor(ta, linesEl, { onInput, onRun }) {
+    const updateLines = () => {
+      const n = ta.value.split("\n").length;
+      let s = "";
+      for (let i = 1; i <= n; i++) s += i + "\n";
+      if (linesEl) { linesEl.textContent = s; linesEl.scrollTop = ta.scrollTop; }
+    };
+    ta.addEventListener("scroll", () => { if (linesEl) linesEl.scrollTop = ta.scrollTop; });
+    ta.addEventListener("input", () => { updateLines(); onInput && onInput(ta.value); });
+    ta.addEventListener("keydown", (e) => handleKeys(e, ta, onRun));
+    return { set(v) { ta.value = v; ta.scrollTop = 0; updateLines(); } };
+  }
+
+  // =====================================================================
+  //  Loyiha sahifasi
+  // =====================================================================
   function starterOf(p) {
     return { html: p.starter.html || "", css: p.starter.css || "", js: p.starter.js || "" };
   }
@@ -184,15 +457,24 @@
     return { html: s.html ?? p.starter.html, css: s.css ?? p.starter.css, js: s.js ?? p.starter.js };
   }
 
+  let saveTimer = null, runTimer = null;
+  const mainEditor = setupEditor(el.editor, el.lineNumbers, {
+    onRun: () => run(true),
+    onInput: (value) => {
+      state.code[state.tab] = value;
+      const p = PROJECTS[state.index];
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => p && store.set("code:" + p.id, state.code), 300);
+      if (el.autoRun.checked) { clearTimeout(runTimer); runTimer = setTimeout(run, 700); }
+    }
+  });
+
   function openProject(i) {
     const p = PROJECTS[i];
     state.index = i;
-    store.set("last", p.id);
-
-    el.homeView.classList.add("hidden");
-    el.workspace.classList.remove("hidden");
-    // kirish animatsiyasini qayta ishga tushirish
-    el.workspace.style.animation = "none"; void el.workspace.offsetWidth; el.workspace.style.animation = "";
+    state.lessonIndex = -1;
+    store.set("last", "p/" + p.id);
+    showView("project");
 
     el.lessonLevel.textContent = LEVELS[p.level];
     el.lessonLevel.className = "badge lvl-" + p.level;
@@ -212,7 +494,7 @@
 
     state.code = Object.assign(starterOf(p), store.get("code:" + p.id, {}));
     setTab("html");
-    clearConsole();
+    el.consoleBody.innerHTML = "";
     run();
 
     el.prevBtn.disabled = i === 0;
@@ -222,126 +504,42 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  el.prevBtn.addEventListener("click", () => state.index > 0 && go(PROJECTS[state.index - 1].id));
+  el.prevBtn.addEventListener("click", () => state.index > 0 && go("p/" + PROJECTS[state.index - 1].id));
   el.nextBtn.addEventListener("click", () => {
-    if (state.index < PROJECTS.length - 1) go(PROJECTS[state.index + 1].id);
+    if (state.index < PROJECTS.length - 1) go("p/" + PROJECTS[state.index + 1].id);
   });
 
-  // ---------- Bajarildi ----------
-  function updateDoneBtn() {
-    const p = PROJECTS[state.index];
-    const done = p && state.done.has(p.id);
-    el.doneBtn.classList.toggle("is-done", !!done);
-    el.doneBtn.textContent = done ? "✓ Bajarilgan" : "Bajarildi deb belgilash";
-  }
-
-  el.doneBtn.addEventListener("click", () => {
-    const p = PROJECTS[state.index];
-    if (!p) return;
-    if (state.done.has(p.id)) {
-      state.done.delete(p.id);
-      toast("Belgi olib tashlandi");
-    } else {
-      state.done.add(p.id);
-      confetti();
-      const all = state.done.size === PROJECTS.length;
-      toast(all ? "🏆 Barcha loyihalar bajarildi! Siz zo'rsiz!" : `🎉 Ajoyib! "${p.title}" bajarildi`);
-    }
-    store.set("done", [...state.done]);
-    updateDoneBtn();
-    updateProgress();
-    renderList();
-  });
-
-  // ---------- Muharrir ----------
   function setTab(tab) {
     state.tab = tab;
     el.tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-    el.editor.value = state.code[tab];
-    el.editor.scrollTop = 0;
-    updateLines();
+    mainEditor.set(state.code[tab]);
   }
   el.tabs.forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
 
-  function updateLines() {
-    const n = el.editor.value.split("\n").length;
-    let s = "";
-    for (let i = 1; i <= n; i++) s += i + "\n";
-    el.lineNumbers.textContent = s;
-    el.lineNumbers.scrollTop = el.editor.scrollTop;
-  }
-  el.editor.addEventListener("scroll", () => { el.lineNumbers.scrollTop = el.editor.scrollTop; });
-
-  let saveTimer = null;
-  let runTimer = null;
-  el.editor.addEventListener("input", () => {
-    state.code[state.tab] = el.editor.value;
-    updateLines();
+  function run(manual) {
     const p = PROJECTS[state.index];
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => p && store.set("code:" + p.id, state.code), 300);
-    if (el.autoRun.checked) {
-      clearTimeout(runTimer);
-      runTimer = setTimeout(run, 700);
-    }
-  });
-
-  // Matn kiritish (bekor qilish — Ctrl+Z ishlashi uchun execCommand dan foydalanamiz)
-  function insertText(text) {
-    el.editor.focus();
-    if (!document.execCommand("insertText", false, text)) {
-      el.editor.setRangeText(text, el.editor.selectionStart, el.editor.selectionEnd, "end");
-      el.editor.dispatchEvent(new Event("input"));
+    if (!p) return;
+    el.preview.srcdoc = buildDoc({ ...state.code, storage: store.get("sandbox:" + p.id, {}) });
+    if (manual === true) {
+      el.consoleBody.innerHTML = "";
+      el.runBtn.classList.remove("pulse"); void el.runBtn.offsetWidth; el.runBtn.classList.add("pulse");
     }
   }
+  el.runBtn.addEventListener("click", () => run(true));
 
-  const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
-
-  el.editor.addEventListener("keydown", (e) => {
-    const ta = el.editor;
-    const { selectionStart: start, selectionEnd: end, value } = ta;
-
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault(); run(true); return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault(); run(true); toast("💾 Saqlandi"); return;
-    }
-    if (e.key === "Tab") {
-      e.preventDefault();
-      insertText("  ");
+  registerFrame(el.preview, (d) => {
+    if (d.type === "storage") {
+      const p = PROJECTS[state.index];
+      if (p) store.set("sandbox:" + p.id, d.data);
       return;
     }
-    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
-      // Avvalgi qatordagi bo'sh joylarni saqlaymiz
-      e.preventDefault();
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      const indent = value.slice(lineStart).match(/^\s*/)[0];
-      const before = value[start - 1], after = value[start];
-      if ((before === "{" && after === "}") || (before === "(" && after === ")") || (before === "[" && after === "]") ||
-          (before === ">" && after === "<")) {
-        insertText("\n" + indent + "  " + "\n" + indent);
-        ta.selectionStart = ta.selectionEnd = start + indent.length + 3;
-      } else {
-        insertText("\n" + indent + (before === "{" ? "  " : ""));
-      }
-      return;
-    }
-    // Qavslarni avtomatik yopish
-    if (PAIRS[e.key] && start === end && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const next = value[start];
-      if ((e.key === '"' || e.key === "'" || e.key === "`") && next === e.key) {
-        e.preventDefault(); ta.selectionStart = ta.selectionEnd = start + 1; return;
-      }
-      e.preventDefault();
-      insertText(e.key + PAIRS[e.key]);
-      ta.selectionStart = ta.selectionEnd = start + 1;
-      return;
-    }
-    if (Object.values(PAIRS).includes(e.key) && value[start] === e.key && start === end) {
-      e.preventDefault(); ta.selectionStart = ta.selectionEnd = start + 1;
-    }
+    if (d.type !== "check") logTo(el.consoleBody, d.type, (d.args || []).join(" "));
   });
+  el.clearConsole.addEventListener("click", () => { el.consoleBody.innerHTML = ""; });
+
+  function flash(wrap) {
+    wrap.classList.remove("flash"); void wrap.offsetWidth; wrap.classList.add("flash");
+  }
 
   el.resetBtn.addEventListener("click", () => {
     const p = PROJECTS[state.index];
@@ -349,7 +547,7 @@
     state.code = starterOf(p);
     store.remove("code:" + p.id);
     setTab(state.tab);
-    flash();
+    flash(el.editorWrap);
     run(true);
     toast("↺ Boshlang'ich kod tiklandi");
   });
@@ -361,97 +559,41 @@
     state.code = solutionOf(p);
     store.set("code:" + p.id, state.code);
     setTab("js");
-    flash();
+    flash(el.editorWrap);
     run(true);
     toast("🔑 Yechim yuklandi — kodni o'qib, tushunishga harakat qiling");
   });
 
-  function flash() {
-    el.editorWrap.classList.remove("flash"); void el.editorWrap.offsetWidth; el.editorWrap.classList.add("flash");
+  function updateDoneBtn() {
+    const p = PROJECTS[state.index];
+    const done = p && state.done.has(p.id);
+    el.doneBtn.classList.toggle("is-done", !!done);
+    el.doneBtn.textContent = done ? "✓ Bajarilgan" : "Bajarildi deb belgilash";
   }
 
-  // ---------- Natijani ishga tushirish ----------
-  // iframe "sandbox" ichida ishlaydi (asosiy sahifaga ta'sir qilmaydi).
-  // console.* va xatolar postMessage orqali bizning konsolga keladi.
-  // localStorage sandbox ichida yo'q, shuning uchun uni xotiradagi nusxa bilan almashtiramiz.
-  function bridgeScript(storageData) {
-    return `<script>
-(function () {
-  var send = function (type, args) {
-    try {
-      parent.postMessage({ __jso: true, type: type, args: [].map.call(args, function (a) {
-        if (a instanceof Error) return a.name + ": " + a.message;
-        if (a instanceof Element) return "<" + a.tagName.toLowerCase() + (a.id ? "#" + a.id : "") + ">";
-        if (typeof a === "object" && a !== null) { try { return JSON.stringify(a); } catch (e) { return String(a); } }
-        return String(a);
-      }) }, "*");
-    } catch (e) {}
-  };
-  ["log", "info", "warn", "error"].forEach(function (k) {
-    var orig = console[k];
-    console[k] = function () { send(k, arguments); orig.apply(console, arguments); };
-  });
-  window.addEventListener("error", function (e) { send("error", [e.message + (e.lineno ? " (qator " + e.lineno + ")" : "")]); });
-  window.addEventListener("unhandledrejection", function (e) { send("error", ["Promise: " + (e.reason && e.reason.message || e.reason)]); });
-
-  var data = ${JSON.stringify(storageData).replace(/</g, "\\u003c")};
-  var mem = {
-    getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
-    setItem: function (k, v) { data[k] = String(v); parent.postMessage({ __jso: true, type: "storage", data: data }, "*"); },
-    removeItem: function (k) { delete data[k]; parent.postMessage({ __jso: true, type: "storage", data: data }, "*"); },
-    clear: function () { data = {}; parent.postMessage({ __jso: true, type: "storage", data: data }, "*"); },
-    key: function (i) { return Object.keys(data)[i] || null; },
-    get length() { return Object.keys(data).length; }
-  };
-  try { Object.defineProperty(window, "localStorage", { value: mem, configurable: true }); } catch (e) {}
-})();
-<\/script>`;
+  function toggleDone(key, title) {
+    if (state.done.has(key)) {
+      state.done.delete(key);
+      toast("Belgi olib tashlandi");
+    } else {
+      state.done.add(key);
+      confetti();
+      const all = state.done.size >= PROJECTS.length + LESSONS.length;
+      toast(all ? "🏆 Hammasi bajarildi! Siz zo'rsiz!" : `🎉 Ajoyib! "${title}" bajarildi`);
+    }
+    store.set("done", [...state.done]);
+    updateProgress();
+    renderList();
   }
 
-  function run(manual) {
+  el.doneBtn.addEventListener("click", () => {
     const p = PROJECTS[state.index];
     if (!p) return;
-    const { html, css, js } = state.code;
-    const safeJs = js.replace(/<\/script/gi, "<\\/script");
-    el.preview.srcdoc = `<!DOCTYPE html>
-<html lang="uz"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-${bridgeScript(store.get("sandbox:" + p.id, {}))}
-<style>${css}</style></head>
-<body>${html}
-<script>${safeJs}
-<\/script></body></html>`;
-    if (manual === true) {
-      clearConsole();
-      el.runBtn.classList.remove("pulse"); void el.runBtn.offsetWidth; el.runBtn.classList.add("pulse");
-    }
-  }
-  el.runBtn.addEventListener("click", () => run(true));
-
-  // ---------- Konsol ----------
-  function clearConsole() { el.consoleBody.innerHTML = ""; }
-  el.clearConsole.addEventListener("click", clearConsole);
-
-  function log(type, text) {
-    const div = document.createElement("div");
-    div.className = "log " + type;
-    div.textContent = (type === "error" ? "❌ " : type === "warn" ? "⚠️ " : "› ") + text;
-    el.consoleBody.appendChild(div);
-    while (el.consoleBody.children.length > 200) el.consoleBody.firstChild.remove();
-    el.consoleBody.scrollTop = el.consoleBody.scrollHeight;
-  }
-
-  window.addEventListener("message", (e) => {
-    if (e.source !== el.preview.contentWindow || !e.data || !e.data.__jso) return;
-    const p = PROJECTS[state.index];
-    if (e.data.type === "storage") {
-      if (p) store.set("sandbox:" + p.id, e.data.data);
-      return;
-    }
-    log(e.data.type, (e.data.args || []).join(" "));
+    toggleDone(p.id, p.title);
+    updateDoneBtn();
   });
 
-  // ---------- To'liq ekran ----------
+  // To'liq ekran
   function toggleFull(force) {
     const on = el.previewPanel.classList.toggle("fullscreen", force);
     el.fullBtn.textContent = on ? "✕" : "⛶";
@@ -461,7 +603,282 @@ ${bridgeScript(store.get("sandbox:" + p.id, {}))}
     if (e.key === "Escape" && el.previewPanel.classList.contains("fullscreen")) toggleFull(false);
   });
 
-  // ---------- Toast ----------
+  // =====================================================================
+  //  Darslar
+  // =====================================================================
+  const KEYWORDS = "const|let|var|function|return|if|else|for|of|in|while|do|new|class|this|true|false|null|undefined|typeof|instanceof|await|async|try|catch|finally|throw|break|continue|switch|case|default|delete";
+  const TOKEN_RE = new RegExp(
+    "(\\/\\/[^\\n]*)" +                                                   // 1 izoh
+    "|(`(?:\\\\[\\s\\S]|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')" + // 2 matn
+    "|(\\b\\d+(?:\\.\\d+)?\\b)" +                                          // 3 son
+    "|(\\b(?:" + KEYWORDS + ")\\b)" +                                      // 4 kalit so'z
+    "|([A-Za-z_$][\\w$]*)(?=\\s*\\()",                                     // 5 funksiya chaqiruvi
+    "g"
+  );
+
+  // Oddiy sintaksis ranglash
+  function highlight(code) {
+    let out = "", last = 0, m;
+    TOKEN_RE.lastIndex = 0;
+    while ((m = TOKEN_RE.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : "f";
+      out += `<span class="t-${cls}">${esc(m[0])}</span>`;
+      last = TOKEN_RE.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+
+  // Ishga tushiriladigan va tahrirlanadigan kod bloki
+  function codeBlock(code, demo) {
+    const box = document.createElement("div");
+    box.className = "code-block";
+    box.innerHTML = `<div class="code-bar"><span class="lang">JAVASCRIPT</span>
+      <button class="btn btn-small btn-ghost" data-act="edit" title="Kodni o'zgartirib, natijani ko'ring">✏️ O'zgartirish</button>
+      <button class="btn btn-small btn-ghost" data-act="copy" title="Nusxalash">📋</button>
+      <button class="btn btn-small btn-primary" data-act="run">▶ Ishga tushirish</button></div><pre></pre>`;
+    const pre = box.querySelector("pre");
+    pre.innerHTML = highlight(code);
+    let ta = null, out = null, frame = null, logs = null;
+    const current = () => (ta ? ta.value : code);
+
+    const runIt = () => {
+      if (!out) {
+        out = document.createElement("div");
+        out.className = "run-out";
+        frame = document.createElement("iframe");
+        frame.setAttribute("sandbox", "allow-scripts allow-modals allow-forms");
+        frame.title = "Misol natijasi";
+        if (!demo) frame.style.display = "none";
+        logs = document.createElement("div");
+        logs.className = "console-body";
+        out.append(frame, logs);
+        box.append(out);
+        registerFrame(frame, (d) => {
+          if (d.type === "log" || d.type === "info" || d.type === "warn" || d.type === "error") {
+            logTo(logs, d.type, (d.args || []).join(" "));
+          }
+        });
+      }
+      logs.innerHTML = `<div class="empty">${demo ? "Yuqoridagi natija bilan ishlab ko'ring 👆" : "(konsolga hali hech narsa chiqmadi)"}</div>`;
+      frame.srcdoc = buildDoc({ html: demo || "", js: current() });
+    };
+
+    box.querySelector('[data-act="run"]').addEventListener("click", runIt);
+    box.querySelector('[data-act="copy"]').addEventListener("click", () => {
+      try { navigator.clipboard.writeText(current()); toast("📋 Nusxalandi"); } catch (e) { /* e'tiborsiz */ }
+    });
+    box.querySelector('[data-act="edit"]').addEventListener("click", (e) => {
+      if (!ta) {
+        ta = document.createElement("textarea");
+        ta.spellcheck = false;
+        ta.value = code;
+        ta.rows = code.split("\n").length + 1;
+        ta.addEventListener("keydown", (ev) => handleKeys(ev, ta, runIt));
+        pre.replaceWith(ta);
+        ta.focus();
+        e.currentTarget.textContent = "↺ Asliga qaytarish";
+        toast("✏️ Kodni o'zgartiring va ▶ ni bosing");
+      } else {
+        ta.value = code;
+        ta.rows = code.split("\n").length + 1;
+      }
+    });
+    return box;
+  }
+
+  function openLesson(i) {
+    const l = LESSONS[i];
+    state.lessonIndex = i;
+    state.index = -1;
+    store.set("last", "l/" + l.id);
+    showView("lesson");
+
+    el.lvNum.textContent = `${i + 1}-dars`;
+    el.lvMeta.textContent = `⏱ ${l.minutes} daqiqa · ${l.sections.length} bo'lim · ✍️ mashq`;
+    el.lvTitle.textContent = `${l.emoji} ${l.title}`;
+    el.lvIntro.innerHTML = l.intro;
+
+    // Bo'limlar va mundarija
+    el.lvSections.innerHTML = "";
+    el.lvToc.innerHTML = "";
+    const addToc = (label, target) => {
+      const a = document.createElement("a");
+      a.href = "#";
+      a.textContent = label;
+      a.addEventListener("click", (e) => { e.preventDefault(); target.scrollIntoView({ behavior: "smooth" }); });
+      el.lvToc.appendChild(a);
+    };
+    l.sections.forEach((s, n) => {
+      const sec = document.createElement("section");
+      sec.className = "sec";
+      sec.style.animationDelay = n * 80 + "ms";
+      sec.innerHTML = `<h2><span class="sec-num">${n + 1}</span><span class="sec-title"></span></h2><div class="sec-body">${s.html}</div>`;
+      sec.querySelector(".sec-title").textContent = s.h;
+      if (s.code) sec.appendChild(codeBlock(s.code, s.demo));
+      el.lvSections.appendChild(sec);
+      addToc(`${n + 1}. ${s.h}`, sec);
+    });
+
+    // Real loyihada
+    el.lvReal.innerHTML = `<span class="real-label">🏢 REAL LOYIHADA</span><h3></h3><div class="real-body">${l.real.html}</div>`;
+    el.lvReal.querySelector("h3").textContent = l.real.title;
+    if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo));
+    addToc("🏢 Real loyihada", el.lvReal);
+    addToc("✍️ Mashq", document.querySelector("#lvExercise"));
+
+    setupExercise(l);
+
+    // Amalda ko'ring
+    const p = PROJECTS.find((x) => x.id === l.project);
+    el.lvProject.innerHTML = "";
+    if (p) {
+      el.lvProject.innerHTML = `<span class="pb-emoji">${p.emoji}</span>
+        <div class="pb-text"><b>Amalda ko'ring:</b> bu darsdagi bilimlar <b>${esc(p.title)}</b> loyihasida ishlatiladi.<br>
+        <small>${esc(p.desc)}</small></div>
+        <button class="btn btn-ghost">Loyihaga o'tish →</button>`;
+      el.lvProject.querySelector("button").addEventListener("click", () => go("p/" + p.id));
+    }
+
+    el.lvPrev.disabled = i === 0;
+    el.lvNext.textContent = i === LESSONS.length - 1 ? "Loyihalarga o'tish 🧩" : "Keyingi dars →";
+    updateLessonDone();
+    document.title = `${l.title} — JS Organish`;
+    renderList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  el.lvPrev.addEventListener("click", () => {
+    if (state.lessonIndex > 0) go("l/" + LESSONS[state.lessonIndex - 1].id);
+  });
+  el.lvNext.addEventListener("click", () => {
+    const i = state.lessonIndex;
+    if (i < LESSONS.length - 1) go("l/" + LESSONS[i + 1].id);
+    else if (PROJECTS[0]) go("p/" + PROJECTS[0].id);
+  });
+
+  function updateLessonDone() {
+    const l = LESSONS[state.lessonIndex];
+    const done = l && state.done.has(lessonKey(l.id));
+    el.lvDone.classList.toggle("is-done", !!done);
+    el.lvDone.textContent = done ? "✓ O'rganildi" : "O'rganildi deb belgilash";
+  }
+  el.lvDone.addEventListener("click", () => {
+    const l = LESSONS[state.lessonIndex];
+    if (!l) return;
+    toggleDone(lessonKey(l.id), l.title);
+    updateLessonDone();
+  });
+
+  // ---------- Mashq ----------
+  let exSaveTimer = null, exRunTimer = null, checkTimer = null;
+  const currentLesson = () => LESSONS[state.lessonIndex];
+
+  const exEditor = setupEditor(el.exEditor, el.exLines, {
+    onRun: () => exRun(),
+    onInput: (value) => {
+      const l = currentLesson();
+      if (!l) return;
+      clearTimeout(exSaveTimer);
+      exSaveTimer = setTimeout(() => store.set("lcode:" + l.id, value), 300);
+      clearTimeout(exRunTimer);
+      exRunTimer = setTimeout(() => exRun(), 800);
+    }
+  });
+
+  function setupExercise(l) {
+    const ex = l.exercise;
+    el.exTask.innerHTML = ex.task;
+    el.exHint.innerHTML = "💡 <b>Maslahat:</b> " + ex.hint;
+    el.exHint.classList.add("hidden");
+    el.exResult.className = "ex-result";
+    el.exResult.innerHTML = "";
+    el.exOut.classList.toggle("no-html", !ex.html);
+    el.exOutTitle.textContent = ex.html ? "Natija va konsol" : "Konsol";
+    exEditor.set(store.get("lcode:" + l.id, ex.starter));
+    exRun();
+  }
+
+  function exDoc(withTest) {
+    const ex = currentLesson().exercise;
+    return buildDoc({ html: ex.html || "", css: ex.css || "", js: el.exEditor.value, test: withTest ? ex.test : null });
+  }
+
+  function exRun() {
+    if (!currentLesson()) return;
+    clearTimeout(checkTimer);
+    el.exConsole.innerHTML = `<div class="empty">Konsol: console.log natijalari shu yerda chiqadi</div>`;
+    el.exPreview.srcdoc = exDoc(false);
+  }
+
+  function exCheck() {
+    if (!currentLesson()) return;
+    el.exConsole.innerHTML = "";
+    el.exResult.className = "ex-result wait";
+    el.exResult.textContent = "⏳ Tekshirilmoqda...";
+    el.exCheck.classList.remove("ex-check-pulse"); void el.exCheck.offsetWidth; el.exCheck.classList.add("ex-check-pulse");
+    el.exPreview.srcdoc = exDoc(true);
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => {
+      showCheck({ pass: false, fails: ["Tekshiruv tugamadi. Kodda xato yoki cheksiz sikl bo'lishi mumkin — konsolni tekshiring."] });
+    }, 7000);
+  }
+
+  function showCheck(d) {
+    clearTimeout(checkTimer);
+    const l = currentLesson();
+    if (!l) return;
+    if (d.pass) {
+      el.exResult.className = "ex-result pass";
+      const last = state.lessonIndex === LESSONS.length - 1;
+      el.exResult.innerHTML = `<b>🎉 To'g'ri! Ajoyib ish.</b><br>Mashq muvaffaqiyatli bajarildi — dars "o'rganildi" deb belgilandi.
+        <br><button class="btn btn-primary btn-small">${last ? "Loyihalarga o'tish 🧩" : "Keyingi darsga o'tish →"}</button>`;
+      el.exResult.querySelector("button").addEventListener("click", () => el.lvNext.click());
+      if (!state.done.has(lessonKey(l.id))) {
+        state.done.add(lessonKey(l.id));
+        store.set("done", [...state.done]);
+        confetti();
+        updateProgress();
+        renderList();
+        updateLessonDone();
+      }
+    } else {
+      el.exResult.className = "ex-result fail";
+      el.exResult.innerHTML = `<b>🤔 Hali to'liq emas:</b><ul>${(d.fails || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        <small>💡 "Maslahat" tugmasini bosing yoki konsoldagi xatolarga qarang. Xato qilish — o'rganishning bir qismi!</small>`;
+    }
+  }
+
+  registerFrame(el.exPreview, (d) => {
+    if (d.type === "check") return showCheck(d);
+    if (d.type === "storage") return;
+    logTo(el.exConsole, d.type, (d.args || []).join(" "));
+  });
+
+  el.exRun.addEventListener("click", exRun);
+  el.exCheck.addEventListener("click", exCheck);
+  el.exHintBtn.addEventListener("click", () => el.exHint.classList.toggle("hidden"));
+  el.exReset.addEventListener("click", () => {
+    const l = currentLesson();
+    if (!l || !confirm("Mashq kodi boshlang'ich holatga qaytadi. Davom etamizmi?")) return;
+    store.remove("lcode:" + l.id);
+    exEditor.set(l.exercise.starter);
+    el.exResult.className = "ex-result"; el.exResult.innerHTML = "";
+    exRun();
+  });
+  el.exSolution.addEventListener("click", () => {
+    const l = currentLesson();
+    if (!l) return;
+    if (!confirm("Avval o'zingiz urinib ko'rdingizmi? 🙂 Yechim kodingiz o'rniga yoziladi.")) return;
+    exEditor.set(l.exercise.solution);
+    store.set("lcode:" + l.id, l.exercise.solution);
+    exRun();
+    toast("🔑 Yechimni o'qing, so'ng ✓ Tekshirish ni bosing");
+  });
+
+  // =====================================================================
+  //  Umumiy effektlar
+  // =====================================================================
   let toastTimer = null;
   function toast(text) {
     el.toast.textContent = text;
@@ -470,7 +887,6 @@ ${bridgeScript(store.get("sandbox:" + p.id, {}))}
     toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
   }
 
-  // ---------- Konfetti ----------
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = el.confetti;
@@ -478,26 +894,18 @@ ${bridgeScript(store.get("sandbox:" + p.id, {}))}
     cv.width = innerWidth; cv.height = innerHeight;
     const colors = ["#f7df1e", "#7c5cff", "#22d3ee", "#22c55e", "#f43f5e", "#fb923c"];
     const parts = Array.from({ length: 160 }, () => ({
-      x: innerWidth / 2 + (Math.random() - 0.5) * 200,
-      y: innerHeight / 2,
-      vx: (Math.random() - 0.5) * 16,
-      vy: -Math.random() * 16 - 4,
-      size: 5 + Math.random() * 6,
-      rot: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.3,
+      x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight / 2,
+      vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 16 - 4,
+      size: 5 + Math.random() * 6, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
       color: colors[(Math.random() * colors.length) | 0]
     }));
     let frame = 0;
     (function tick() {
       ctx.clearRect(0, 0, cv.width, cv.height);
       parts.forEach((q) => {
-        q.vy += 0.35; q.vx *= 0.99;
-        q.x += q.vx; q.y += q.vy; q.rot += q.vr;
-        ctx.save();
-        ctx.translate(q.x, q.y);
-        ctx.rotate(q.rot);
-        ctx.fillStyle = q.color;
-        ctx.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2);
+        q.vy += 0.35; q.vx *= 0.99; q.x += q.vx; q.y += q.vy; q.rot += q.vr;
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2);
         ctx.restore();
       });
       if (++frame < 180) requestAnimationFrame(tick);
@@ -505,7 +913,7 @@ ${bridgeScript(store.get("sandbox:" + p.id, {}))}
     })();
   }
 
-  // ---------- Tugmalarda to'lqin (ripple) effekti ----------
+  // Tugmalarda to'lqin (ripple) effekti
   document.addEventListener("pointerdown", (e) => {
     const btn = e.target.closest(".btn");
     if (!btn) return;
@@ -520,6 +928,6 @@ ${bridgeScript(store.get("sandbox:" + p.id, {}))}
 
   // ---------- Boshlash ----------
   updateProgress();
-  if (!store.get("last", null)) el.continueBtn.textContent = "Loyihalarni ko'rish";
+  if (!store.get("last", null)) el.continueBtn.textContent = "Barcha darslar";
   route();
 })();
