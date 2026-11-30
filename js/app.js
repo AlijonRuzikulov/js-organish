@@ -357,6 +357,9 @@
     send("error", [e.message + (ln > 0 ? " (" + ln + "-qator)" : "")]);
   });
   window.addEventListener("unhandledrejection", function (e) { send("error", ["Promise: " + (e.reason && e.reason.message || e.reason)]); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { try { parent.postMessage({ __jso: true, type: "esc" }, "*"); } catch (err) {} }
+  });
 
   var data = ${JSON.stringify(storageData || {}).replace(/</g, "\\u003c")};
   var sync = function () { parent.postMessage({ __jso: true, type: "storage", data: data }, "*"); };
@@ -510,8 +513,12 @@ ${react ? reactScripts() : ""}
     [/has already been declared/, () => "Bu nomdagi o'zgaruvchi allaqachon bor — let/const ni bir marta yozing, keyin faqat nomini ishlating."]
   ];
 
+  // Faqat console.* xabarlari konsolga chiqadi (esc, noview kabi xizmat xabarlari emas)
+  const CONSOLE_TYPES = ["log", "info", "warn", "error"];
+
   // Konsol qatorini chiqarish
   function logTo(box, type, text) {
+    if (!CONSOLE_TYPES.includes(type)) return;
     box.querySelectorAll(".empty").forEach((n) => n.remove());
     const div = document.createElement("div");
     div.className = "log " + type;
@@ -675,6 +682,7 @@ ${react ? reactScripts() : ""}
   el.runBtn.addEventListener("click", () => run(true));
 
   registerFrame(el.preview, (d) => {
+    if (d.type === "esc") { if (el.previewPanel.classList.contains("fullscreen")) toggleFull(false); return; }
     if (d.type === "storage") {
       const p = PROJECTS[state.index];
       if (p) store.set("sandbox:" + p.id, d.data);
@@ -1149,6 +1157,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
+    makeDoc, logTo, registerFrame, handleKeys,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

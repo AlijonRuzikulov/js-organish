@@ -12,6 +12,8 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 - 🔥 **Kunlik seriya va maqsad**: har kuni mashq qilsangiz seriya o'sadi; kunlik maqsad (1/3/5 ⭐), haftalik kalendar
 - 🔁 **Takrorlash**: o'tilgan darslardan 63 ta savol oraliqli takrorlash usulida qaytadi (1, 3, 7, 14, 30 kun)
 - 🐞 **Xatoni top**: 13 ta xatoli kod (JS va React) — eng ko'p uchraydigan xatolarni topib tuzatish
+- 📝 **Kod daftari**: faqat kod ko'rinadigan butun ekranli oyna — erkin yozish uchun. Enter yangi qatorni boshidan ochadi,
+  kod avtomatik saqlanadi, `Ctrl + Enter` bilan ishga tushadi (JS yoki React)
 - 🧩 **13 ta real loyiha**: osondan qiyingacha
 - ⚛️ **9 ta React darsi**: komponentlar, props, useState, ro'yxatlar, formalar, useEffect, React'da Todo
   va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Babel orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
@@ -113,6 +115,7 @@ js/react-1..3.js    — React darslari
 js/bugs.js          — "Xatoni top" mashqlari
 js/review.js        — takrorlash savollari
 js/practice.js      — kunlik seriya, maqsad va takrorlash mexanizmi (plagin)
+js/daftar.js        — kod daftari (plagin)
 vendor/             — React 18.3.1 va Babel 7.29 (MIT litsenziyasi, LICENSE-*.txt)
 ```
 
