@@ -1,0 +1,357 @@
+/* ============ Ranglar (mavzu) ============ */
+:root {
+  --bg: #0d1021;
+  --bg-2: #141833;
+  --panel: rgba(255, 255, 255, 0.04);
+  --panel-solid: #171c3a;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #e8eaff;
+  --muted: #9aa0c7;
+  --accent: #f7df1e;
+  --accent-2: #7c5cff;
+  --accent-3: #22d3ee;
+  --ok: #22c55e;
+  --danger: #f43f5e;
+  --code-bg: #0a0d1c;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  --radius: 14px;
+  --sidebar-w: 290px;
+  --topbar-h: 60px;
+  --mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f5fb;
+  --bg-2: #e9ebf7;
+  --panel: rgba(20, 24, 60, 0.04);
+  --panel-solid: #ffffff;
+  --border: rgba(20, 24, 60, 0.1);
+  --text: #1a1d3a;
+  --muted: #5b6190;
+  --accent: #e0b400;
+  --code-bg: #fbfbff;
+  --shadow: 0 10px 30px rgba(20, 24, 60, 0.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background .4s ease, color .4s ease;
+}
+
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.hidden { display: none !important; }
+
+/* ============ Fon animatsiyasi ============ */
+.bg-orbs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bg-orbs span {
+  position: absolute; border-radius: 50%; filter: blur(90px); opacity: .35;
+  animation: float 18s ease-in-out infinite;
+}
+.bg-orbs span:nth-child(1) { width: 420px; height: 420px; background: var(--accent-2); top: -120px; left: -80px; }
+.bg-orbs span:nth-child(2) { width: 360px; height: 360px; background: var(--accent-3); bottom: -120px; right: -60px; animation-delay: -6s; }
+.bg-orbs span:nth-child(3) { width: 280px; height: 280px; background: var(--accent); top: 40%; left: 45%; opacity: .15; animation-delay: -12s; }
+:root[data-theme="light"] .bg-orbs span { opacity: .18; }
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, 40px) scale(1.1); }
+  66% { transform: translate(-40px, 60px) scale(.95); }
+}
+
+/* ============ Yuqori panel ============ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 30;
+  display: flex; align-items: center; gap: 16px; padding: 0 18px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 18px; }
+.logo-mark {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
+  background: var(--accent); color: #111; font-size: 15px; font-weight: 900;
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.logo:hover .logo-mark { transform: rotate(-12deg) scale(1.12); }
+
+.progress-wrap { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.progress-bar { width: 160px; height: 8px; border-radius: 99px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
+.progress-fill {
+  height: 100%; width: 0; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent-3), var(--ok));
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+  transition: width .8s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+.progress-text { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+  border: 1px solid var(--border); background: var(--panel); transition: transform .2s, background .2s;
+}
+.icon-btn:hover { transform: translateY(-2px); background: var(--bg-2); }
+.icon-btn:active { transform: scale(.92); }
+.menu-btn { display: none; }
+
+/* ============ Yon panel ============ */
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w); z-index: 20;
+  padding: 16px 12px; overflow-y: auto;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid var(--border);
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.search input {
+  width: 100%; padding: 10px 14px; border-radius: 10px; font: inherit; font-size: 14px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 25%, transparent); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.chip {
+  padding: 5px 12px; border-radius: 99px; font-size: 12.5px;
+  border: 1px solid var(--border); color: var(--muted); transition: all .2s;
+}
+.chip:hover { color: var(--text); }
+.chip.active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+
+.project-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.project-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer;
+  font-size: 14px; color: var(--muted); border: 1px solid transparent;
+  transition: background .2s, color .2s, transform .2s;
+  animation: slideIn .4s backwards;
+}
+.project-item:hover { background: var(--panel); color: var(--text); transform: translateX(4px); }
+.project-item.active { background: var(--panel); color: var(--text); border-color: var(--border); }
+.project-item .num {
+  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; background: var(--bg-2); color: var(--muted);
+}
+.project-item.done .num { background: var(--ok); color: #fff; }
+.project-item .emoji { margin-left: auto; font-size: 16px; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } }
+
+.overlay { display: none; }
+
+/* ============ Asosiy qism ============ */
+.main { margin-left: var(--sidebar-w); padding: calc(var(--topbar-h) + 24px) 28px 40px; min-height: 100vh; }
+
+/* Bosh sahifa */
+.hero {
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center;
+  padding: 36px; border-radius: 24px; border: 1px solid var(--border); background: var(--panel);
+  animation: fadeUp .7s cubic-bezier(.22, 1, .36, 1);
+}
+.hero-title { font-size: clamp(28px, 4vw, 46px); line-height: 1.15; font-weight: 800; }
+.grad {
+  background: linear-gradient(90deg, var(--accent), var(--accent-3), var(--accent-2), var(--accent));
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: gradMove 6s linear infinite;
+}
+@keyframes gradMove { to { background-position: 300% 0; } }
+.hero-sub { margin: 16px 0 24px; color: var(--muted); line-height: 1.6; max-width: 560px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-demo { display: grid; place-items: center; perspective: 800px; min-height: 220px; }
+
+.demo-cube {
+  position: relative; width: 130px; height: 130px; transform-style: preserve-3d;
+  animation: spin 12s linear infinite;
+}
+.demo-cube .face {
+  position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 22px;
+  border-radius: 16px; border: 2px solid rgba(255, 255, 255, .25); color: #fff; backface-visibility: visible;
+}
+.f1 { background: #e34c26cc; transform: translateZ(65px); }
+.f2 { background: #264de4cc; transform: rotateY(90deg) translateZ(65px); }
+.f3 { background: #d4b800cc; color: #111 !important; transform: rotateY(180deg) translateZ(65px); }
+.f4 { background: #7c5cffcc; transform: rotateY(-90deg) translateZ(65px); }
+.f5 { background: #22d3eecc; transform: rotateX(90deg) translateZ(65px); }
+.f6 { background: #22c55ecc; transform: rotateX(-90deg) translateZ(65px); }
+@keyframes spin { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+
+.section-title { margin: 36px 0 16px; font-size: 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card {
+  position: relative; padding: 20px; border-radius: var(--radius); cursor: pointer; overflow: hidden;
+  border: 1px solid var(--border); background: var(--panel);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s, border-color .3s;
+  animation: fadeUp .6s backwards;
+}
+.card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 40%);
+  pointer-events: none;
+}
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent-2) 50%, var(--border)); }
+.card:hover::before { opacity: 1; }
+.card-emoji { font-size: 34px; display: inline-block; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.card:hover .card-emoji { transform: scale(1.25) rotate(-8deg); }
+.card h3 { margin: 12px 0 6px; font-size: 17px; }
+.card p { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.card.done::after {
+  content: "✓"; position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--ok); color: #fff; font-weight: 800; font-size: 14px;
+  animation: pop .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
+@keyframes pop { from { transform: scale(0); } }
+
+/* ============ Tugmalar ============ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 11px 20px; border-radius: 11px;
+  font-weight: 600; font-size: 15px; border: 1px solid var(--border);
+  transition: transform .2s, box-shadow .2s, background .2s, opacity .2s;
+  position: relative; overflow: hidden;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.95); }
+.btn:disabled { opacity: .4; pointer-events: none; }
+.btn-primary { background: linear-gradient(135deg, var(--accent-2), #5b3dff); color: #fff; border-color: transparent; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-2) 40%, transparent); }
+.btn-primary:hover { box-shadow: 0 10px 28px color-mix(in srgb, var(--accent-2) 55%, transparent); }
+.btn-ghost { background: var(--panel); }
+.btn-ghost:hover { background: var(--bg-2); }
+.btn-small { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+.btn-done.is-done { background: var(--ok); color: #fff; border-color: transparent; }
+
+/* Tugma bosilganda to'lqin (ripple) */
+.ripple {
+  position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .45);
+  transform: scale(0); animation: ripple .6s ease-out; pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+/* ============ Ish maydoni ============ */
+.workspace { animation: fadeUp .5s cubic-bezier(.22, 1, .36, 1); }
+.lesson { padding: 20px 22px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel); }
+.lesson-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lesson-head h2 { font-size: 22px; }
+.lesson-head .btn-done { margin-left: auto; }
+.badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.lvl-1 { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.lvl-2 { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.lvl-3 { background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger); }
+.lesson-desc { margin: 10px 0 12px; color: var(--muted); line-height: 1.6; }
+.lesson-box { margin-top: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); }
+.lesson-box summary { padding: 10px 14px; cursor: pointer; font-weight: 600; user-select: none; }
+.lesson-box ol { padding: 0 18px 14px 38px; line-height: 1.8; color: var(--muted); }
+.lesson-box ol li::marker { color: var(--accent-2); font-weight: 700; }
+.concepts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+.concept {
+  padding: 6px 10px; border-radius: 8px; font-size: 13px; background: var(--code-bg); border: 1px solid var(--border);
+}
+.concept code { font-family: var(--mono); color: var(--accent); }
+.lesson code { font-family: var(--mono); font-size: .9em; padding: 1px 5px; border-radius: 5px; background: var(--code-bg); color: var(--accent); }
+
+.ide { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; height: 640px; }
+.editor-panel, .preview-panel {
+  display: flex; flex-direction: column; min-height: 0; border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border); background: var(--code-bg); box-shadow: var(--shadow);
+}
+.tabs { display: flex; align-items: center; gap: 2px; padding: 6px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+.tab {
+  position: relative; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted);
+  transition: color .2s, background .2s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); background: var(--bg-2); }
+.tab[data-tab="html"].active { box-shadow: inset 0 -2px 0 #e34c26; }
+.tab[data-tab="css"].active { box-shadow: inset 0 -2px 0 #264de4; }
+.tab[data-tab="js"].active { box-shadow: inset 0 -2px 0 var(--accent); }
+.tab-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+
+.editor-wrap { position: relative; flex: 1; display: flex; min-height: 0; overflow: hidden; }
+.line-numbers {
+  flex: none; width: 44px; padding: 14px 8px 14px 0; text-align: right; overflow: hidden;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.6; color: var(--muted); opacity: .55;
+  user-select: none; border-right: 1px solid var(--border);
+}
+#editor {
+  flex: 1; padding: 14px; border: none; outline: none; resize: none; white-space: pre; overflow: auto;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.6; tab-size: 2; font-variant-ligatures: none;
+  background: transparent; color: var(--text); caret-color: var(--accent);
+}
+#editor::selection { background: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+.editor-wrap.flash { animation: flash .6s; }
+@keyframes flash { 0% { background: color-mix(in srgb, var(--accent-2) 22%, transparent); } }
+
+.auto-run { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); cursor: pointer; }
+.auto-run input { accent-color: var(--accent-2); }
+
+.preview-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.dots i:nth-child(2) { background: #febc2e; }
+.dots i:nth-child(3) { background: #28c840; }
+.preview-title { font-size: 13px; color: var(--muted); font-weight: 600; }
+.preview-bar .btn { margin-left: auto; }
+#preview { flex: 1; width: 100%; border: none; background: #fff; min-height: 0; }
+.preview-panel.fullscreen { position: fixed; inset: 12px; z-index: 50; height: auto; animation: zoomIn .3s; }
+@keyframes zoomIn { from { transform: scale(.9); opacity: 0; } }
+
+.console { height: 120px; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.console-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.console-body { flex: 1; overflow-y: auto; padding: 0 10px 8px; font-family: var(--mono); font-size: 12.5px; }
+.log { padding: 3px 0; border-bottom: 1px dashed var(--border); white-space: pre-wrap; word-break: break-word; animation: slideIn .25s; }
+.log.error { color: var(--danger); }
+.log.warn { color: var(--accent); }
+.log.info { color: var(--accent-3); }
+
+.lesson-nav { display: flex; justify-content: space-between; margin-top: 18px; }
+
+/* ============ Toast va konfetti ============ */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 60; padding: 12px 20px; border-radius: 12px;
+  background: var(--panel-solid); border: 1px solid var(--border); box-shadow: var(--shadow); font-weight: 600;
+  transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
+
+/* ============ Scrollbar ============ */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============ Moslashuvchan (mobil) ============ */
+@media (max-width: 1100px) {
+  .ide { grid-template-columns: 1fr; height: auto; }
+  .editor-panel { height: 420px; }
+  .preview-panel { height: 480px; }
+}
+@media (max-width: 860px) {
+  .menu-btn { display: grid; }
+  .sidebar { transform: translateX(-105%); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .overlay.show { display: block; position: fixed; inset: 0; z-index: 15; background: rgba(0, 0, 0, .45); animation: fadeIn .3s; }
+  .main { margin-left: 0; padding: calc(var(--topbar-h) + 16px) 16px 32px; }
+  .hero { grid-template-columns: 1fr; padding: 24px; }
+  .hero-demo { min-height: 180px; }
+  .progress-bar { width: 80px; }
+  .logo-text { display: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Ishga tushirish tugmasi bosilganda puls */
+.btn.pulse { animation: runPulse .6s; }
+@keyframes runPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-2) 70%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}

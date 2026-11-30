@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS Organish — Real loyihalar</title>
+  <meta name="description" content="JavaScriptni real loyihalar orqali o'rganing: HTML, CSS va JS ni yozing va natijani darhol ko'ring.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Loyihalar ro'yxati">☰</button>
+    <a href="#" class="logo" id="homeLink">
+      <span class="logo-mark">JS</span>
+      <span class="logo-text">Organish</span>
+    </a>
+    <div class="progress-wrap" title="Umumiy progress">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">0 / 0</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish">🌙</button>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="search">
+      <input type="search" id="searchInput" placeholder="Loyiha qidirish...">
+    </div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-level="all">Hammasi</button>
+      <button class="chip" data-level="1">Oson</button>
+      <button class="chip" data-level="2">O'rta</button>
+      <button class="chip" data-level="3">Qiyin</button>
+    </div>
+    <ul class="project-list" id="projectList"></ul>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main" id="main">
+    <!-- Bosh sahifa -->
+    <section class="home" id="homeView">
+      <div class="hero">
+        <div class="hero-text">
+        <h1 class="hero-title">
+          JavaScriptni <span class="grad">real loyihalar</span> bilan o'rganing
+        </h1>
+        <p class="hero-sub">
+          Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani shu zahoti ko'rasiz.
+          Animatsiyalar, tugmalar, o'yinlar — hammasi brauzeringizda.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="startBtn">Boshlash 🚀</button>
+          <button class="btn btn-ghost" id="continueBtn">Davom ettirish</button>
+        </div>
+        </div>
+        <div class="hero-demo" aria-hidden="true">
+          <div class="demo-cube">
+            <div class="face f1">HTML</div>
+            <div class="face f2">CSS</div>
+            <div class="face f3">JS</div>
+            <div class="face f4">DOM</div>
+            <div class="face f5">{ }</div>
+            <div class="face f6">&lt;/&gt;</div>
+          </div>
+        </div>
+      </div>
+      <h2 class="section-title">Barcha loyihalar</h2>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- Loyiha sahifasi -->
+    <section class="workspace hidden" id="workspace">
+      <div class="lesson">
+        <div class="lesson-head">
+          <span class="badge" id="lessonLevel">Oson</span>
+          <h2 id="lessonTitle">Loyiha</h2>
+          <button class="btn btn-small btn-done" id="doneBtn">✓ Bajarildi</button>
+        </div>
+        <p class="lesson-desc" id="lessonDesc"></p>
+        <details class="lesson-box" open>
+          <summary>📋 Vazifalar</summary>
+          <ol id="lessonTasks"></ol>
+        </details>
+        <details class="lesson-box">
+          <summary>💡 Yangi tushunchalar</summary>
+          <div class="concepts" id="lessonConcepts"></div>
+        </details>
+      </div>
+
+      <div class="ide">
+        <div class="editor-panel">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="html">HTML</button>
+            <button class="tab" data-tab="css">CSS</button>
+            <button class="tab" data-tab="js">JS</button>
+            <div class="tab-actions">
+              <button class="btn btn-small btn-ghost" id="resetBtn" title="Boshlang'ich kodga qaytarish">↺ Qayta</button>
+              <button class="btn btn-small btn-ghost" id="solutionBtn" title="Tayyor yechimni ko'rsatish">🔑 Yechim</button>
+              <button class="btn btn-small btn-primary" id="runBtn" title="Ctrl + Enter">▶ Ishga tushirish</button>
+            </div>
+          </div>
+          <div class="editor-wrap">
+            <pre class="line-numbers" id="lineNumbers">1</pre>
+            <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+          <label class="auto-run">
+            <input type="checkbox" id="autoRun" checked> Avtomatik yangilash
+          </label>
+        </div>
+
+        <div class="preview-panel">
+          <div class="preview-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="preview-title">Natija</span>
+            <button class="btn btn-small btn-ghost" id="fullBtn" title="To'liq ekran">⛶</button>
+          </div>
+          <iframe id="preview" title="Natija" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+          <div class="console" id="console">
+            <div class="console-head">
+              <span>Konsol</span>
+              <button class="btn btn-small btn-ghost" id="clearConsole">Tozalash</button>
+            </div>
+            <div class="console-body" id="consoleBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn btn-ghost" id="prevBtn">← Oldingi</button>
+        <button class="btn btn-ghost" id="nextBtn">Keyingi →</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/projects-1.js"></script>
+  <script src="js/projects-2.js"></script>
+  <script src="js/projects-3.js"></script>
+  <script src="js/projects-4.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
