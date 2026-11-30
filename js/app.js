@@ -553,11 +553,42 @@ ${react ? reactScripts() : ""}
     }
   }
 
+  // Bo'sh qatorda "}" yozilsa va keyingi qatorda avtomatik qo'yilgan "}" turgan bo'lsa —
+  // ikkinchisini qo'shmaymiz: bo'sh qator olib tashlanadi, kursor o'sha "}" dan keyinga o'tadi.
+  function typeOverCloser(ta, ch) {
+    const v = ta.value, a = ta.selectionStart;
+    if (a !== ta.selectionEnd) return false;
+    const ls = v.lastIndexOf("\n", a - 1) + 1;
+    const le = v.indexOf("\n", a);
+    if (le < 0 || v.slice(ls, a).trim() !== "" || v.slice(a, le).trim() !== "") return false;
+    const nle = v.indexOf("\n", le + 1);
+    const next = v.slice(le + 1, nle < 0 ? v.length : nle);
+    if (next.trim()[0] !== ch) return false;
+    const closer = le + 1 + next.indexOf(ch);
+    ta.focus();
+    ta.setSelectionRange(ls, le + 1);
+    if (!document.execCommand("delete")) {
+      ta.setRangeText("", ls, le + 1, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    const pos = closer - (le + 1 - ls) + 1;
+    ta.setSelectionRange(pos, pos);
+    followCaret(ta);
+    return true;
+  }
+
   function handleKeys(e, ta, onRun) {
     const { selectionStart: start, selectionEnd: end, value } = ta;
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); onRun(); toast("💾 Saqlandi"); return; }
     if (e.key === "Tab") { e.preventDefault(); insertText(ta, "  "); return; }
+    // Bo'sh juftni (), "", {} birdan o'chirish
+    if (e.key === "Backspace" && start === end && start > 0 && PAIRS[value[start - 1]] === value[start]) {
+      e.preventDefault();
+      ta.setSelectionRange(start - 1, start + 1);
+      insertText(ta, "");
+      return;
+    }
     if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
@@ -584,6 +615,7 @@ ${react ? reactScripts() : ""}
       ta.selectionStart = ta.selectionEnd = start + 1;
       return;
     }
+    if ("})]".includes(e.key) && !e.ctrlKey && !e.metaKey && typeOverCloser(ta, e.key)) { e.preventDefault(); return; }
     if (Object.values(PAIRS).includes(e.key) && value[start] === e.key && start === end) {
       e.preventDefault(); ta.selectionStart = ta.selectionEnd = start + 1;
     }
@@ -1194,7 +1226,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
-    makeDoc, logTo, registerFrame, handleKeys, followCaret,
+    makeDoc, logTo, registerFrame, handleKeys, followCaret, typeOverCloser,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

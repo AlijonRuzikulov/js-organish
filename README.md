@@ -8,6 +8,8 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 - 📚 **12 ta dars (boshlovchilar uchun)**: sodda tushuntirish, ishga tushirib va o'zgartirib ko'riladigan misollar,
   "🏢 Real loyihada" bo'limi (Instagram, Telegram, onlayn do'konlarda qanday ishlatiladi) va
   avtomatik tekshiriladigan mashq (**✓ Tekshirish**)
+- ⌨️ **Aqlli muharrir**: yozayotganda takliflar (kalit so'zlar, buyruqlar, o'z o'zgaruvchilaringiz) — ↑↓ tanlash,
+  Enter / Tab qo'yish, `Ctrl + Space` ochish; qavs va qo'shtirnoqlar avtomatik yopiladi
 - 💡 **O'zbekcha xato tushuntirishlari**: `x is not defined` kabi xatolar sodda tilda izohlanadi
 - 🔥 **Kunlik seriya va maqsad**: har kuni mashq qilsangiz seriya o'sadi; kunlik maqsad (1/3/5 ⭐), haftalik kalendar
 - 🔁 **Takrorlash**: o'tilgan darslardan 63 ta savol oraliqli takrorlash usulida qaytadi (1, 3, 7, 14, 30 kun)
@@ -116,6 +118,7 @@ js/bugs.js          — "Xatoni top" mashqlari
 js/review.js        — takrorlash savollari
 js/practice.js      — kunlik seriya, maqsad va takrorlash mexanizmi (plagin)
 js/daftar.js        — kod daftari (plagin)
+js/autocomplete.js  — muharrirdagi takliflar (plagin)
 vendor/             — React 18.3.1 va Babel 7.29 (MIT litsenziyasi, LICENSE-*.txt)
 ```
 

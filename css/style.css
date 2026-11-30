@@ -706,3 +706,21 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   .df-btn { padding: 0 9px; }
   .df-mode button { padding: 7px 9px; }
 }
+
+/* ============ 💡 Avtomatik takliflar ============ */
+.ac-box {
+  position: fixed; z-index: 90; min-width: 260px; max-width: min(440px, 92vw); max-height: 300px; overflow-y: auto;
+  padding: 4px; border-radius: 12px; background: var(--panel-solid); border: 1px solid var(--border);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45); font-family: var(--mono); font-size: 13.5px;
+  animation: acIn .12s ease-out;
+}
+@keyframes acIn { from { opacity: 0; transform: translateY(-4px); } }
+.ac-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.ac-item:hover { background: var(--bg-2); }
+.ac-item.sel { background: color-mix(in srgb, var(--accent-2) 30%, transparent); }
+.ac-icon { flex: none; width: 20px; text-align: center; font-size: 13px; color: var(--accent); }
+.ac-label { color: var(--text); font-weight: 600; }
+.ac-info { margin-left: auto; padding-left: 14px; color: var(--muted); font-family: "Inter", system-ui, sans-serif; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; }
+.ac-hint { padding: 5px 10px 3px; border-top: 1px solid var(--border); margin-top: 3px; color: var(--muted);
+  font-family: "Inter", system-ui, sans-serif; font-size: 11px; }
