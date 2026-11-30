@@ -10,6 +10,8 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
   avtomatik tekshiriladigan mashq (**✓ Tekshirish**)
 - 💡 **O'zbekcha xato tushuntirishlari**: `x is not defined` kabi xatolar sodda tilda izohlanadi
 - 🧩 **13 ta real loyiha**: osondan qiyingacha
+- ⚛️ **9 ta React darsi**: komponentlar, props, useState, ro'yxatlar, formalar, useEffect, React'da Todo
+  va haqiqiy loyihani Vite bilan ochish. JSX brauzerda Babel orqali ishlaydi, `import`/`export` qatorlari ham tushuniladi
 - ✍️ **Kod muharriri**: HTML / CSS / JS tablari, qator raqamlari, `Tab` bilan surish, qavslarni avtomatik yopish
 - 👀 **Jonli natija**: kod yozganingiz sari natija avtomatik yangilanadi (`Ctrl + Enter` bilan qo'lda ishga tushirish)
 - 🖥️ **Ichki konsol**: `console.log`, ogohlantirishlar va xatolar shu yerda ko'rinadi
@@ -35,6 +37,20 @@ Har bir loyihada HTML, CSS va JS kodini o'zingiz yozasiz va natijani o'sha zahot
 | 10 | 👆 Hodisalar | Like tugmasi, jonli qidiruv |
 | 11 | ⏳ setTimeout, setInterval | Toast xabarlar, SMS kod taymeri |
 | 12 | 💾 localStorage | Tungi rejimni eslab qolish |
+
+## React darslari
+
+| # | Dars | Real loyihada |
+|---|------|---------------|
+| 1 | ⚛️ React nima? Komponent va JSX | Instagram — komponentlar daraxti |
+| 2 | 🎁 Props | Do'kondagi mahsulot kartochkalari |
+| 3 | 🔄 useState | Savatchadagi mahsulot soni |
+| 4 | 📋 Ro'yxatlar va key | Telegram chat xabarlari |
+| 5 | 🔀 Shartli ko'rsatish | "Yuklanmoqda..." holati |
+| 6 | 📝 Formalar va input | Jonli qidiruv |
+| 7 | ⏱️ useEffect | Serverdan ma'lumot yuklash |
+| 8 | ✅ Mini loyiha: React'da Todo | Komponentlarga bo'lish |
+| 9 | 🚀 Haqiqiy loyiha: Vite | `npm create vite`, fayllar tuzilishi, deploy |
 
 ## Loyihalar
 
@@ -90,6 +106,8 @@ css/style.css       — dizayn va animatsiyalar
 js/app.js           — ilova mantiqi (muharrir, natija, konsol, progress)
 js/projects-1..4.js — loyihalar: vazifalar, boshlang'ich kod va yechimlar
 js/lessons-1..3.js  — darslar: tushuntirish, misollar, mashq va tekshiruvlar
+js/react-1..3.js    — React darslari
+vendor/             — React 18.3.1 va Babel 7.29 (MIT litsenziyasi, LICENSE-*.txt)
 ```
 
 ## Yangi loyiha qo'shish

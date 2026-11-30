@@ -517,3 +517,12 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .ex-out iframe { background: #fff; }
 .code-bar { flex-wrap: wrap; }
 .code-bar .btn, .exercise .tab-actions .btn { white-space: nowrap; }
+
+/* ============ React bo'limi ============ */
+.t-t { color: #f07178; }
+:root[data-theme="light"] .t-t { color: #d6336c; }
+.lvl-react { background: color-mix(in srgb, #61dafb 22%, transparent); color: #61dafb; }
+:root[data-theme="light"] .lvl-react { color: #0e7490; }
+.section-note { color: var(--muted); line-height: 1.6; margin: -6px 0 16px; max-width: 760px; }
+.react-cards .card-num { color: color-mix(in srgb, #61dafb 35%, transparent); }
+.react-cards .card:hover { border-color: color-mix(in srgb, #61dafb 60%, var(--border)); }

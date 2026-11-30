@@ -39,6 +39,8 @@
       <button class="chip" data-level="3">Qiyin</button>
     </div>
     <ul class="project-list" id="projectList"></ul>
+    <div class="side-group">⚛️ React <span class="side-count" id="reactCount"></span></div>
+    <ul class="project-list" id="reactList"></ul>
   </aside>
   <div class="overlay" id="overlay"></div>
 
@@ -75,6 +77,8 @@
         <div class="road-arrow">→</div>
         <div class="road-step"><span class="road-num">2</span><div><b>Loyihalar</b><small>Bilimni real loyihalarda qo'llang</small></div></div>
         <div class="road-arrow">→</div>
+        <div class="road-step"><span class="road-num">3</span><div><b>React</b><small>Zamonaviy saytlar kutubxonasi</small></div></div>
+        <div class="road-arrow">→</div>
         <div class="road-step"><span class="road-num">🏆</span><div><b>Dasturchi</b><small>O'z loyihalaringizni yarating</small></div></div>
       </div>
 
@@ -83,6 +87,11 @@
 
       <h2 class="section-title" id="projectsTitle">🧩 2-qadam: Real loyihalar</h2>
       <div class="cards" id="cards"></div>
+
+      <h2 class="section-title" id="reactTitle">⚛️ 3-qadam: React <small>JavaScript darslari va loyihalardan keyin</small></h2>
+      <p class="section-note">React — Instagram, Facebook va Netflix kabi saytlar yozilgan kutubxona. Darslar xuddi shu tarzda:
+        o'qish, jonli misollar va tekshiriladigan mashqlar. Oxirgi darsda o'z kompyuteringizda haqiqiy React loyiha ochishni o'rganasiz.</p>
+      <div class="cards lesson-cards react-cards" id="reactCards"></div>
     </section>
 
     <!-- Dars sahifasi -->
@@ -105,7 +114,7 @@
           <div class="ex-grid">
             <div class="editor-panel ex-editor">
               <div class="tabs">
-                <span class="tab active">JS</span>
+                <span class="tab active" id="exLang">JS</span>
                 <div class="tab-actions">
                   <button class="btn btn-small btn-ghost" id="exReset" title="Boshlang'ich kodga qaytarish">↺</button>
                   <button class="btn btn-small btn-ghost" id="exHintBtn">💡 Maslahat</button>
@@ -215,6 +224,9 @@
   <script src="js/lessons-1.js"></script>
   <script src="js/lessons-2.js"></script>
   <script src="js/lessons-3.js"></script>
+  <script src="js/react-1.js"></script>
+  <script src="js/react-2.js"></script>
+  <script src="js/react-3.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

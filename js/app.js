@@ -4,11 +4,17 @@
 
   const PROJECTS = window.PROJECTS || [];
   const LESSONS = window.LESSONS || [];
+  const REACT_LESSONS = window.REACT_LESSONS || [];
+  // Dars yo'nalishlari: l — JavaScript, r — React
+  const TRACKS = {
+    l: { items: LESSONS, react: false },
+    r: { items: REACT_LESSONS, react: true }
+  };
   const LEVELS = { 1: "Oson", 2: "O'rta", 3: "Qiyin" };
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const stripHtml = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent; };
-  const lessonKey = (id) => "l:" + id;
+  const lessonKey = (id, track = "l") => track + ":" + id;
 
   // ---------- Xavfsiz localStorage ----------
   const store = {
@@ -31,6 +37,7 @@
     view: "home",        // home | project | lesson
     index: -1,           // ochiq loyiha
     lessonIndex: -1,     // ochiq dars
+    track: "l",          // ochiq dars yo'nalishi
     tab: "html",
     code: { html: "", css: "", js: "" },
     done: new Set(store.get("done", [])),
@@ -43,6 +50,7 @@
     homeView: $("#homeView"), workspace: $("#workspace"), lessonView: $("#lessonView"),
     cards: $("#cards"), lessonCards: $("#lessonCards"),
     list: $("#projectList"), lessonList: $("#lessonList"),
+    reactList: $("#reactList"), reactCount: $("#reactCount"), reactCards: $("#reactCards"), exLang: $("#exLang"),
     lessonCount: $("#lessonCount"), projectCount: $("#projectCount"),
     search: $("#searchInput"), filters: $("#filters"),
     sidebar: $("#sidebar"), overlay: $("#overlay"), menuBtn: $("#menuBtn"),
@@ -85,8 +93,10 @@
   function updateProgress() {
     const lessonsDone = LESSONS.filter((l) => state.done.has(lessonKey(l.id))).length;
     const projectsDone = PROJECTS.filter((p) => state.done.has(p.id)).length;
-    const total = LESSONS.length + PROJECTS.length;
-    const done = lessonsDone + projectsDone;
+    const reactDone = REACT_LESSONS.filter((l) => state.done.has(lessonKey(l.id, "r"))).length;
+    const total = LESSONS.length + PROJECTS.length + REACT_LESSONS.length;
+    const done = lessonsDone + projectsDone + reactDone;
+    el.reactCount.textContent = `${reactDone}/${REACT_LESSONS.length}`;
     el.progressFill.style.width = total ? (done / total) * 100 + "%" : "0";
     el.progressText.textContent = `${done} / ${total}`;
     el.lessonCount.textContent = `${lessonsDone}/${LESSONS.length}`;
@@ -118,8 +128,19 @@
       el.lessonList.appendChild(makeItem({
         num: i + 1, title: l.title, emoji: l.emoji, delay: i * 25,
         done: state.done.has(lessonKey(l.id)),
-        active: state.view === "lesson" && i === state.lessonIndex,
+        active: state.view === "lesson" && state.track === "l" && i === state.lessonIndex,
         onClick: () => go("l/" + l.id)
+      }));
+    });
+
+    el.reactList.innerHTML = "";
+    REACT_LESSONS.forEach((l, i) => {
+      if (!matchesQuery(l.title, stripHtml(l.intro))) return;
+      el.reactList.appendChild(makeItem({
+        num: i + 1, title: l.title, emoji: l.emoji, delay: i * 25,
+        done: state.done.has(lessonKey(l.id, "r")),
+        active: state.view === "lesson" && state.track === "r" && i === state.lessonIndex,
+        onClick: () => go("r/" + l.id)
       }));
     });
 
@@ -135,18 +156,19 @@
       }));
     });
 
-    [el.lessonList, el.list].forEach((ul) => {
+    [el.lessonList, el.list, el.reactList].forEach((ul) => {
       if (!ul.children.length) ul.innerHTML = `<li class="project-item">Hech narsa topilmadi 🤷</li>`;
     });
   }
 
   // ---------- Bosh sahifa kartochkalari ----------
   function renderCards() {
-    el.lessonCards.innerHTML = "";
-    LESSONS.forEach((l, i) => {
+    const lessonCards = (items, track, box) => {
+    box.innerHTML = "";
+    items.forEach((l, i) => {
       const card = document.createElement("article");
       card.className = "card";
-      card.classList.toggle("done", state.done.has(lessonKey(l.id)));
+      card.classList.toggle("done", state.done.has(lessonKey(l.id, track)));
       card.style.animationDelay = i * 50 + "ms";
       card.innerHTML = `<span class="card-num">${String(i + 1).padStart(2, "0")}</span>
         <span class="card-emoji">${l.emoji}</span><h3></h3><p></p>
@@ -154,9 +176,12 @@
       card.querySelector("h3").textContent = l.title;
       const intro = stripHtml(l.intro);
       card.querySelector("p").textContent = intro.length > 110 ? intro.slice(0, 107) + "..." : intro;
-      card.addEventListener("click", () => go("l/" + l.id));
-      el.lessonCards.appendChild(card);
+      card.addEventListener("click", () => go(track + "/" + l.id));
+      box.appendChild(card);
     });
+    };
+    lessonCards(LESSONS, "l", el.lessonCards);
+    lessonCards(REACT_LESSONS, "r", el.reactCards);
 
     el.cards.innerHTML = "";
     PROJECTS.forEach((p, i) => {
@@ -208,11 +233,12 @@
 
   function route() {
     const h = location.hash;
-    let m = h.match(/^#\/l\/([\w-]+)/);
-    const li = m ? LESSONS.findIndex((l) => l.id === m[1]) : -1;
+    let m = h.match(/^#\/([lr])\/([\w-]+)/);
+    const track = m ? m[1] : null;
+    const li = m ? TRACKS[track].items.findIndex((l) => l.id === m[2]) : -1;
     m = h.match(/^#\/p\/([\w-]+)/);
     const pi = m ? PROJECTS.findIndex((p) => p.id === m[1]) : -1;
-    if (li >= 0) openLesson(li);
+    if (li >= 0) openLesson(track, li);
     else if (pi >= 0) openProject(pi);
     else showHome();
     closeMenu();
@@ -279,6 +305,15 @@
   };
   var send = function (type, args) {
     var list = [].map.call(args, fmt);
+    // React ogohlantirishlaridagi %s larni to'ldiramiz
+    if (list.length > 1 && /%[sdifoOc]/.test(list[0])) {
+      var k = 1;
+      list[0] = list[0].replace(/%[sdifoOc]/g, function () { return k < list.length ? list[k++] : ""; });
+      list = [list[0]].concat(list.slice(k));
+    }
+    if (type === "error" || type === "warn") {
+      list = list.map(function (t) { return t.replace(/\\n\\s+at [\\s\\S]*$/, "").replace(/\\n{2,}/g, "\\n").trim(); });
+    }
     if (type === "log" || type === "info") window.__logs.push(list.join(" "));
     try { parent.postMessage({ __jso: true, type: type, args: list }, "*"); } catch (e) {}
   };
@@ -315,6 +350,13 @@
   var fails = [];
   function assert(c, m) { if (!c) fails.push(m); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function q(sel) { return document.querySelector(sel); }
+  function qa(sel) { return document.querySelectorAll(sel); }
+  function typeInto(el, v) {
+    var proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   var logs = window.__logs, code = ${JSON.stringify(userJs).replace(/</g, "\\u003c")};
   try {
     await (async function () {
@@ -336,12 +378,79 @@ ${test.replace(/<\/script/gi, "<\\/script")}
 <\/script>`;
   }
 
-  function buildDoc({ html = "", css = "", js = "", storage = {}, test = null }) {
+  // ---------- React ----------
+  const VENDOR = new URL("vendor/", location.href).href;
+  function reactScripts() {
+    return `<script src="${VENDOR}react.development.js"><\/script>
+<script src="${VENDOR}react-dom.development.js"><\/script>
+<script>(function () { var c = ReactDOM.createRoot; ReactDOM.createRoot = function () { window.__rendered = true; return c.apply(this, arguments); }; })();<\/script>`;
+  }
+  // Foydalanuvchi o'zi createRoot chaqirmasa, App ni #root ga chizamiz
+  const AUTO_RENDER = `<script>(function () {
+  if (window.__rendered) return;
+  var root = document.getElementById("root"), app;
+  try { app = App; } catch (e) { app = null; }
+  if (root && typeof app === "function") ReactDOM.createRoot(root).render(React.createElement(app));
+  else parent.postMessage({ __jso: true, type: "noview" }, "*"); // chiziladigan narsa yo'q
+})();<\/script>`;
+
+  let babelPromise = null;
+  function loadBabel() {
+    if (window.Babel) return Promise.resolve();
+    if (!babelPromise) {
+      babelPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "vendor/babel.min.js";
+        sc.onload = resolve;
+        sc.onerror = () => { babelPromise = null; reject(new Error("React kompilyatori (Babel) yuklanmadi — internetni tekshiring")); };
+        document.head.appendChild(sc);
+      });
+    }
+    return babelPromise;
+  }
+
+  // Real loyihadagi import/export qatorlarini brauzerga moslash (qatorlar soni o'zgarmaydi)
+  function compileReact(code) {
+    const src = code
+      .replace(/^[ \t]*import\s+React\s*,\s*\{([^}]*)\}\s*from\s*["']react["'];?/gm, "const {$1} = React;")
+      .replace(/^[ \t]*import\s*\{([^}]*)\}\s*from\s*["']react["'];?/gm, "const {$1} = React;")
+      .replace(/^[ \t]*import\s+React\s+from\s*["']react["'];?/gm, "")
+      .replace(/^[ \t]*import\s*\{([^}]*)\}\s*from\s*["']react-dom\/client["'];?/gm, "const {$1} = ReactDOM;")
+      .replace(/^[ \t]*import\s+\w+\s+from\s*["']react-dom(?:\/client)?["'];?/gm, "")
+      .replace(/^[ \t]*import\s+["'][^"']+["'];?/gm, "")
+      .replace(/^([ \t]*)export\s+default\s+(?=function|class)/gm, "$1")
+      .replace(/^([ \t]*)export\s+(?=const|let|function|class)/gm, "$1");
+    return window.Babel.transform(src, {
+      presets: [["react", { runtime: "classic" }]],
+      retainLines: true,
+      sourceType: "script"
+    }).code;
+  }
+
+  function babelMessage(e) {
+    const line = e.loc ? e.loc.line : null;
+    const msg = String(e.message).split("\n")[0]
+      .replace(/^(unknown file|unknown|[\w./-]+):\s*/i, "")
+      .replace(/\s*\(\d+:\d+\)\s*$/, "");
+    return "SyntaxError: " + msg + (line ? " (" + line + "-qator)" : "");
+  }
+
+  // JS yoki React (JSX) kodidan iframe hujjatini tayyorlash
+  async function makeDoc({ html = "", css = "", code = "", test = null, react = false, storage = {} }) {
+    if (!react) return { doc: buildDoc({ html, css, js: code, storage, test }) };
+    try { await loadBabel(); } catch (e) { return { error: e.message }; }
+    let js;
+    try { js = compileReact(code); } catch (e) { return { error: babelMessage(e) }; }
+    return { doc: buildDoc({ html: html || '<div id="root"></div>', css, js, raw: code, storage, test, react: true }) };
+  }
+
+  function buildDoc({ html = "", css = "", js = "", raw = null, storage = {}, test = null, react = false }) {
     const safeJs = js.replace(/<\/script/gi, "<\\/script");
     const head = `<!DOCTYPE html>
 <html lang="uz"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 ${bridgeScript(storage)}
+${react ? reactScripts() : ""}
 <style>${css}</style></head>
 <body>${html}
 `;
@@ -349,11 +458,19 @@ ${bridgeScript(storage)}
     const userStart = head.split("\n").length + 1;
     return head + `<script>window.__off = ${userStart - 1};<\/script>
 <script>${safeJs}
-<\/script>${test ? testScript(js, test) : ""}</body></html>`;
+<\/script>${react ? AUTO_RENDER : ""}${test ? testScript(raw ?? js, test) : ""}</body></html>`;
   }
 
   // Ko'p uchraydigan xatolarni o'zbekcha tushuntirish
   const ERROR_TIPS = [
+    [/Adjacent JSX elements must be wrapped/, () => "JSX bitta ota element ichida bo'lishi kerak: hammasini <div>...</div> yoki <>...</> bilan o'rang."],
+    [/Expected corresponding JSX closing tag|Unterminated JSX contents/, () => "Teg yopilmagan: har bir <teg> uchun </teg> yozing yoki o'zi yopiladigan <teg /> ishlating."],
+    [/unique "key" prop/, () => "Ro'yxatdagi har bir elementga noyob key bering, masalan: <li key={item.id}>"],
+    [/Objects are not valid as a React child/, () => "Obyektni to'g'ridan-to'g'ri JSX'ga qo'yib bo'lmaydi: uning xususiyatini chiqaring, masalan {user.ism}."],
+    [/Invalid hook call|Rendered (?:more|fewer) hooks/, () => "Hook'lar (useState, useEffect) faqat komponent ichida, eng yuqorida va shartsiz chaqiriladi."],
+    [/Too many re-renders/, () => "Cheksiz qayta chizish: onClick={setSon(1)} emas, onClick={() => setSon(1)} deb yozing."],
+    [/(use[A-Z]\w*) is not defined/, (m) => `«${m[1]}» topilmadi: kod boshiga const { ${m[1]} } = React; yoki import { ${m[1]} } from "react"; yozing.`],
+    [/Invalid DOM property `class`/, () => "JSX'da class emas, className yoziladi."],
     [/(\w+) is not defined/, (m) => `«${m[1]}» e'lon qilinmagan: avval let/const bilan yarating yoki nomini to'g'ri yozganingizni tekshiring (katta-kichik harf ham muhim).`],
     [/Assignment to constant variable/, () => "const qiymatini o'zgartirib bo'lmaydi — o'zgarishi kerak bo'lsa let ishlating."],
     [/Cannot read propert(?:y|ies) of (null|undefined)/, () => "Element yoki qiymat topilmadi: querySelector dagi selektorni (#id, .klass) yoki o'zgaruvchi nomini tekshiring."],
@@ -578,7 +695,7 @@ ${bridgeScript(storage)}
     } else {
       state.done.add(key);
       confetti();
-      const all = state.done.size >= PROJECTS.length + LESSONS.length;
+      const all = state.done.size >= PROJECTS.length + LESSONS.length + REACT_LESSONS.length;
       toast(all ? "🏆 Hammasi bajarildi! Siz zo'rsiz!" : `🎉 Ajoyib! "${title}" bajarildi`);
     }
     store.set("done", [...state.done]);
@@ -612,7 +729,8 @@ ${bridgeScript(storage)}
     "|(`(?:\\\\[\\s\\S]|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')" + // 2 matn
     "|(\\b\\d+(?:\\.\\d+)?\\b)" +                                          // 3 son
     "|(\\b(?:" + KEYWORDS + ")\\b)" +                                      // 4 kalit so'z
-    "|([A-Za-z_$][\\w$]*)(?=\\s*\\()",                                     // 5 funksiya chaqiruvi
+    "|(<\\/?[A-Za-z][\\w.]*|\\/>)" +                                         // 5 JSX teg
+    "|([A-Za-z_$][\\w$]*)(?=\\s*\\()",                                     // 6 funksiya chaqiruvi
     "g"
   );
 
@@ -622,7 +740,7 @@ ${bridgeScript(storage)}
     TOKEN_RE.lastIndex = 0;
     while ((m = TOKEN_RE.exec(code))) {
       out += esc(code.slice(last, m.index));
-      const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : "f";
+      const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : m[5] ? "t" : "f";
       out += `<span class="t-${cls}">${esc(m[0])}</span>`;
       last = TOKEN_RE.lastIndex;
     }
@@ -630,13 +748,17 @@ ${bridgeScript(storage)}
   }
 
   // Ishga tushiriladigan va tahrirlanadigan kod bloki
-  function codeBlock(code, demo) {
+  function codeBlock(code, demo, opts = {}) {
+    const react = !!opts.react;
+    const runnable = opts.run !== false;
     const box = document.createElement("div");
     box.className = "code-block";
-    box.innerHTML = `<div class="code-bar"><span class="lang">JAVASCRIPT</span>
-      <button class="btn btn-small btn-ghost" data-act="edit" title="Kodni o'zgartirib, natijani ko'ring">✏️ O'zgartirish</button>
+    box.innerHTML = `<div class="code-bar"><span class="lang"></span>
+      ${runnable ? `<button class="btn btn-small btn-ghost" data-act="edit" title="Kodni o'zgartirib, natijani ko'ring">✏️ O'zgartirish</button>` : ""}
       <button class="btn btn-small btn-ghost" data-act="copy" title="Nusxalash">📋</button>
-      <button class="btn btn-small btn-primary" data-act="run">▶ Ishga tushirish</button></div><pre></pre>`;
+      ${runnable ? `<button class="btn btn-small btn-primary" data-act="run">▶ Ishga tushirish</button>` : ""}</div><pre></pre>`;
+    box.querySelector(".lang").textContent = opts.lang || (react ? "JSX" : "JAVASCRIPT");
+    let runTicket = 0;
     const pre = box.querySelector("pre");
     pre.innerHTML = highlight(code);
     let ta = null, out = null, frame = null, logs = null;
@@ -649,26 +771,40 @@ ${bridgeScript(storage)}
         frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts allow-modals allow-forms");
         frame.title = "Misol natijasi";
-        if (!demo) frame.style.display = "none";
+        if (!demo && !react) frame.style.display = "none";
         logs = document.createElement("div");
         logs.className = "console-body";
         out.append(frame, logs);
         box.append(out);
         registerFrame(frame, (d) => {
+          if (d.type === "noview") { frame.style.display = "none"; return; }
           if (d.type === "log" || d.type === "info" || d.type === "warn" || d.type === "error") {
             logTo(logs, d.type, (d.args || []).join(" "));
           }
         });
       }
-      logs.innerHTML = `<div class="empty">${demo ? "Yuqoridagi natija bilan ishlab ko'ring 👆" : "(konsolga hali hech narsa chiqmadi)"}</div>`;
-      frame.srcdoc = buildDoc({ html: demo || "", js: current() });
+      const hint = demo || react ? "Yuqoridagi natija bilan ishlab ko'ring 👆" : "(konsolga hali hech narsa chiqmadi)";
+      logs.innerHTML = `<div class="empty">${react && !window.Babel ? "⏳ React yuklanmoqda..." : hint}</div>`;
+      const ticket = ++runTicket;
+      makeDoc({ html: demo || "", code: current(), react }).then((r) => {
+        if (ticket !== runTicket) return;
+        logs.innerHTML = `<div class="empty">${hint}</div>`;
+        if (r.error) {
+          logs.innerHTML = "";
+          logTo(logs, "error", r.error);
+          frame.srcdoc = "<!DOCTYPE html><body></body>";
+          return;
+        }
+        if (react) frame.style.display = "";
+        frame.srcdoc = r.doc;
+      });
     };
 
-    box.querySelector('[data-act="run"]').addEventListener("click", runIt);
+    if (runnable) box.querySelector('[data-act="run"]').addEventListener("click", runIt);
     box.querySelector('[data-act="copy"]').addEventListener("click", () => {
       try { navigator.clipboard.writeText(current()); toast("📋 Nusxalandi"); } catch (e) { /* e'tiborsiz */ }
     });
-    box.querySelector('[data-act="edit"]').addEventListener("click", (e) => {
+    if (runnable) box.querySelector('[data-act="edit"]').addEventListener("click", (e) => {
       if (!ta) {
         ta = document.createElement("textarea");
         ta.spellcheck = false;
@@ -687,14 +823,17 @@ ${bridgeScript(storage)}
     return box;
   }
 
-  function openLesson(i) {
-    const l = LESSONS[i];
+  function openLesson(track, i) {
+    const T = TRACKS[track];
+    const l = T.items[i];
+    state.track = track;
     state.lessonIndex = i;
     state.index = -1;
-    store.set("last", "l/" + l.id);
+    store.set("last", track + "/" + l.id);
     showView("lesson");
 
-    el.lvNum.textContent = `${i + 1}-dars`;
+    el.lvNum.textContent = (T.react ? "⚛️ React · " : "") + (i + 1) + "-dars";
+    el.lvNum.className = "badge " + (T.react ? "lvl-react" : "lvl-1");
     el.lvMeta.textContent = `⏱ ${l.minutes} daqiqa · ${l.sections.length} bo'lim · ✍️ mashq`;
     el.lvTitle.textContent = `${l.emoji} ${l.title}`;
     el.lvIntro.innerHTML = l.intro;
@@ -715,7 +854,7 @@ ${bridgeScript(storage)}
       sec.style.animationDelay = n * 80 + "ms";
       sec.innerHTML = `<h2><span class="sec-num">${n + 1}</span><span class="sec-title"></span></h2><div class="sec-body">${s.html}</div>`;
       sec.querySelector(".sec-title").textContent = s.h;
-      if (s.code) sec.appendChild(codeBlock(s.code, s.demo));
+      if (s.code) sec.appendChild(codeBlock(s.code, s.demo, { react: T.react, lang: s.lang, run: s.run }));
       el.lvSections.appendChild(sec);
       addToc(`${n + 1}. ${s.h}`, sec);
     });
@@ -723,7 +862,7 @@ ${bridgeScript(storage)}
     // Real loyihada
     el.lvReal.innerHTML = `<span class="real-label">🏢 REAL LOYIHADA</span><h3></h3><div class="real-body">${l.real.html}</div>`;
     el.lvReal.querySelector("h3").textContent = l.real.title;
-    if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo));
+    if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react }));
     addToc("🏢 Real loyihada", el.lvReal);
     addToc("✍️ Mashq", document.querySelector("#lvExercise"));
 
@@ -734,14 +873,18 @@ ${bridgeScript(storage)}
     el.lvProject.innerHTML = "";
     if (p) {
       el.lvProject.innerHTML = `<span class="pb-emoji">${p.emoji}</span>
-        <div class="pb-text"><b>Amalda ko'ring:</b> bu darsdagi bilimlar <b>${esc(p.title)}</b> loyihasida ishlatiladi.<br>
+        <div class="pb-text">${T.react
+          ? "<b>Taqqoslang:</b> shu narsaning oddiy JavaScript'dagi varianti — <b>" + esc(p.title) + "</b> loyihasi."
+          : "<b>Amalda ko'ring:</b> bu darsdagi bilimlar <b>" + esc(p.title) + "</b> loyihasida ishlatiladi."}<br>
         <small>${esc(p.desc)}</small></div>
         <button class="btn btn-ghost">Loyihaga o'tish →</button>`;
       el.lvProject.querySelector("button").addEventListener("click", () => go("p/" + p.id));
     }
 
     el.lvPrev.disabled = i === 0;
-    el.lvNext.textContent = i === LESSONS.length - 1 ? "Loyihalarga o'tish 🧩" : "Keyingi dars →";
+    el.lvNext.textContent = i === T.items.length - 1
+      ? (T.react ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩")
+      : "Keyingi dars →";
     updateLessonDone();
     document.title = `${l.title} — JS Organish`;
     renderList();
@@ -749,30 +892,32 @@ ${bridgeScript(storage)}
   }
 
   el.lvPrev.addEventListener("click", () => {
-    if (state.lessonIndex > 0) go("l/" + LESSONS[state.lessonIndex - 1].id);
+    const items = TRACKS[state.track].items;
+    if (state.lessonIndex > 0) go(state.track + "/" + items[state.lessonIndex - 1].id);
   });
   el.lvNext.addEventListener("click", () => {
-    const i = state.lessonIndex;
-    if (i < LESSONS.length - 1) go("l/" + LESSONS[i + 1].id);
+    const i = state.lessonIndex, items = TRACKS[state.track].items;
+    if (i < items.length - 1) go(state.track + "/" + items[i + 1].id);
+    else if (state.track === "r") go("");
     else if (PROJECTS[0]) go("p/" + PROJECTS[0].id);
   });
 
   function updateLessonDone() {
-    const l = LESSONS[state.lessonIndex];
-    const done = l && state.done.has(lessonKey(l.id));
+    const l = currentLesson();
+    const done = l && state.done.has(lessonKey(l.id, state.track));
     el.lvDone.classList.toggle("is-done", !!done);
     el.lvDone.textContent = done ? "✓ O'rganildi" : "O'rganildi deb belgilash";
   }
   el.lvDone.addEventListener("click", () => {
-    const l = LESSONS[state.lessonIndex];
+    const l = currentLesson();
     if (!l) return;
-    toggleDone(lessonKey(l.id), l.title);
+    toggleDone(lessonKey(l.id, state.track), l.title);
     updateLessonDone();
   });
 
   // ---------- Mashq ----------
   let exSaveTimer = null, exRunTimer = null, checkTimer = null;
-  const currentLesson = () => LESSONS[state.lessonIndex];
+  const currentLesson = () => TRACKS[state.track].items[state.lessonIndex];
 
   const exEditor = setupEditor(el.exEditor, el.exLines, {
     onRun: () => exRun(),
@@ -793,31 +938,56 @@ ${bridgeScript(storage)}
     el.exHint.classList.add("hidden");
     el.exResult.className = "ex-result";
     el.exResult.innerHTML = "";
-    el.exOut.classList.toggle("no-html", !ex.html);
-    el.exOutTitle.textContent = ex.html ? "Natija va konsol" : "Konsol";
+    const hasView = !!ex.html || TRACKS[state.track].react;
+    el.exOut.classList.toggle("no-html", !hasView);
+    el.exOutTitle.textContent = hasView ? "Natija va konsol" : "Konsol";
+    el.exLang.textContent = TRACKS[state.track].react ? "JSX" : "JS";
     exEditor.set(store.get("lcode:" + l.id, ex.starter));
     exRun();
   }
 
   function exDoc(withTest) {
     const ex = currentLesson().exercise;
-    return buildDoc({ html: ex.html || "", css: ex.css || "", js: el.exEditor.value, test: withTest ? ex.test : null });
+    return makeDoc({
+      html: ex.html || "", css: ex.css || "", code: el.exEditor.value,
+      test: withTest ? ex.test : null, react: TRACKS[state.track].react
+    });
   }
 
-  function exRun() {
+  let exTicket = 0; // eskirgan (kechikkan) natijalarni e'tiborsiz qoldirish uchun
+  async function exRun() {
     if (!currentLesson()) return;
     clearTimeout(checkTimer);
-    el.exConsole.innerHTML = `<div class="empty">Konsol: console.log natijalari shu yerda chiqadi</div>`;
-    el.exPreview.srcdoc = exDoc(false);
+    const ticket = ++exTicket;
+    const waitReact = TRACKS[state.track].react && !window.Babel;
+    el.exConsole.innerHTML = `<div class="empty">${waitReact ? "⏳ React yuklanmoqda..." : "Konsol: console.log natijalari shu yerda chiqadi"}</div>`;
+    const r = await exDoc(false);
+    if (ticket !== exTicket) return;
+    if (r.error) {
+      el.exConsole.innerHTML = "";
+      logTo(el.exConsole, "error", r.error);
+      el.exPreview.srcdoc = "<!DOCTYPE html><body></body>";
+      return;
+    }
+    if (waitReact) el.exConsole.innerHTML = `<div class="empty">Konsol: console.log natijalari shu yerda chiqadi</div>`;
+    el.exPreview.srcdoc = r.doc;
   }
 
-  function exCheck() {
+  async function exCheck() {
     if (!currentLesson()) return;
+    const ticket = ++exTicket;
     el.exConsole.innerHTML = "";
     el.exResult.className = "ex-result wait";
     el.exResult.textContent = "⏳ Tekshirilmoqda...";
     el.exCheck.classList.remove("ex-check-pulse"); void el.exCheck.offsetWidth; el.exCheck.classList.add("ex-check-pulse");
-    el.exPreview.srcdoc = exDoc(true);
+    const r = await exDoc(true);
+    if (ticket !== exTicket) return;
+    if (r.error) {
+      logTo(el.exConsole, "error", r.error);
+      showCheck({ pass: false, fails: ["Kodda sintaksis xatosi bor — konsoldagi izohga qarang: " + r.error] });
+      return;
+    }
+    el.exPreview.srcdoc = r.doc;
     clearTimeout(checkTimer);
     checkTimer = setTimeout(() => {
       showCheck({ pass: false, fails: ["Tekshiruv tugamadi. Kodda xato yoki cheksiz sikl bo'lishi mumkin — konsolni tekshiring."] });
@@ -830,12 +1000,12 @@ ${bridgeScript(storage)}
     if (!l) return;
     if (d.pass) {
       el.exResult.className = "ex-result pass";
-      const last = state.lessonIndex === LESSONS.length - 1;
+      const last = state.lessonIndex === TRACKS[state.track].items.length - 1;
       el.exResult.innerHTML = `<b>🎉 To'g'ri! Ajoyib ish.</b><br>Mashq muvaffaqiyatli bajarildi — dars "o'rganildi" deb belgilandi.
-        <br><button class="btn btn-primary btn-small">${last ? "Loyihalarga o'tish 🧩" : "Keyingi darsga o'tish →"}</button>`;
+        <br><button class="btn btn-primary btn-small">${last ? (state.track === "r" ? "Bosh sahifaga 🏠" : "Loyihalarga o'tish 🧩") : "Keyingi darsga o'tish →"}</button>`;
       el.exResult.querySelector("button").addEventListener("click", () => el.lvNext.click());
-      if (!state.done.has(lessonKey(l.id))) {
-        state.done.add(lessonKey(l.id));
+      if (!state.done.has(lessonKey(l.id, state.track))) {
+        state.done.add(lessonKey(l.id, state.track));
         store.set("done", [...state.done]);
         confetti();
         updateProgress();
