@@ -900,11 +900,14 @@ ${react ? reactScripts() : ""}
   function codeBlock(code, demo, opts = {}) {
     const react = !!opts.react;
     const runnable = opts.run !== false;
+    // "⌨️ Write it" — an editor window where you type the example yourself (js/writer.js); not for terminal commands
+    const writable = !!window.JSO_WRITER && !/TERMINAL/i.test(opts.lang || "");
     const box = document.createElement("div");
     box.className = "code-block";
     box.innerHTML = `<div class="code-bar"><span class="lang"></span>
       ${runnable ? `<button class="btn btn-small btn-ghost" data-act="edit" title="Change the code and see the result">✏️ Edit</button>` : ""}
             <button class="btn btn-small btn-ghost" data-act="copy" title="Copy">📋</button>
+      ${writable ? `<button class="btn btn-small btn-ghost" data-act="write" title="Open an editor and write this code yourself">⌨️ <span></span></button>` : ""}
       ${runnable ? `<button class="btn btn-small btn-primary" data-act="run">▶ Run</button>` : ""}</div><pre></pre>`;
     box.querySelector(".lang").textContent = opts.lang || (react ? "JSX" : "JAVASCRIPT");
     let runTicket = 0;
@@ -949,6 +952,12 @@ ${react ? reactScripts() : ""}
       });
     };
 
+    if (writable) {
+      const wb = box.querySelector('[data-act="write"]');
+      const label = () => { wb.querySelector("span").textContent = window.JSO_WRITER.has(opts.key) ? "Continue" : "Write it"; };
+      label();
+      wb.addEventListener("click", () => window.JSO_WRITER.open({ code, react, key: opts.key, title: opts.title, onClose: label }));
+    }
     if (runnable) box.querySelector('[data-act="run"]').addEventListener("click", runIt);
     box.querySelector('[data-act="copy"]').addEventListener("click", () => {
       try { navigator.clipboard.writeText(current()); toast("📋 Copied"); } catch (e) { /* ignore */ }
@@ -1009,7 +1018,7 @@ ${react ? reactScripts() : ""}
       sec.style.animationDelay = n * 80 + "ms";
       sec.innerHTML = `<h2><span class="sec-num">${n + 1}</span><span class="sec-title"></span></h2><div class="sec-body">${s.html}</div>`;
       sec.querySelector(".sec-title").textContent = s.h;
-      if (s.code) sec.appendChild(codeBlock(s.code, s.demo, { react: T.react, lang: s.lang, run: s.run }));
+      if (s.code) sec.appendChild(codeBlock(s.code, s.demo, { react: T.react, lang: s.lang, run: s.run, key: `${track}/${l.id}/${n}`, title: s.h }));
       el.lvSections.appendChild(sec);
       addToc(`${n + 1}. ${s.h}`, sec);
     });
@@ -1021,7 +1030,7 @@ ${react ? reactScripts() : ""}
     if (l.real) {
       el.lvReal.innerHTML = `<span class="real-label">🏢 IN REAL PROJECTS</span><h3></h3><div class="real-body">${l.real.html}</div>`;
       el.lvReal.querySelector("h3").textContent = l.real.title;
-      if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react }));
+      if (l.real.code) el.lvReal.appendChild(codeBlock(l.real.code, l.real.demo, { react: T.react, key: `${track}/${l.id}/real`, title: l.real.title }));
       addToc("🏢 In real projects", el.lvReal);
     }
     addToc("✍️ Exercise", document.querySelector("#lvExercise"));

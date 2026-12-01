@@ -29,6 +29,11 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   brackets and quotes that are not closed, a missing `+` or comma, `i <= arr.length`... React: `onClick={setX(...)}`,
   a missing `key`, `class` → `className`, an input without `onChange`, side-by-side JSX elements... The **🧑‍🏫 Explain**
   button opens it right after the first error
+- ⌨️ **Write it yourself**: every code example in the lessons has a **⌨️ Write it** button. It opens an editor window in
+  VS Code style: the example on the left (read-only), your own file on the right. Colours, line numbers, suggestions and
+  auto-closing brackets work like in a real editor. A green ✓ appears next to every example line you have written
+  (spaces, `'` or `"`, a `;` at the end and comments don't matter). **📖 Example** hides the example, so you can write it
+  from memory. Your code is saved; `Esc` or the back button closes the window
 - ⌨️ **Smart editor**: suggestions while you type (keywords, commands, your own variables) — ↑↓ choose,
   Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically
 - 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
@@ -123,6 +128,7 @@ js/practice.js      — daily streak, goal and spaced repetition (plugin)
 js/daftar.js        — the code notebook (plugin)
 js/autocomplete.js  — editor suggestions (plugin)
 js/mentor.js        — the notebook Mentor: explains repeated mistakes and suggests a checked fix (plugin)
+js/writer.js        — the "⌨️ Write it" editor window for the lesson examples (plugin)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..3.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)
