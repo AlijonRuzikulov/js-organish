@@ -1269,7 +1269,7 @@ ${react ? reactScripts() : ""}
   // ---------- Plaginlar uchun API ----------
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
-    makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser, reactReady, preloadReact,
+    makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser, reactReady, preloadReact, compileReact,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),

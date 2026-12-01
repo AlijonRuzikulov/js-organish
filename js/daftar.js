@@ -10,6 +10,9 @@
   const view = $("#daftarView");
   if (!view) return;
 
+  // Other plugins (the Mentor in js/mentor.js) listen to these events: open, run, error, warn, log, noview
+  const emit = (type, detail = {}) =>
+    document.dispatchEvent(new CustomEvent("jso:nb-" + type, { detail }));
   const START = `// 📝 Code notebook — write freely and practice here.
 // Ctrl + Enter — run. Everything you type is saved automatically.
 // Suggestions appear while you type: ↑↓ — choose, Enter / Tab — insert, Ctrl + Space — open the list.
@@ -124,6 +127,7 @@ console.log("Hello, world!");
     saveNotes();
     renderList();
     if (mode === "react") api.preloadReact();
+    emit("open", { id });
   }
 
   function nextTitle() {
@@ -334,11 +338,14 @@ console.log("Hello, world!");
     if (d.type === "esc") { out.classList.add("hidden"); ta.focus(); return; }
     if (d.type === "noview") {
       frame.classList.add("empty");
+      emit("noview");
       logTo(con, "info", "ℹ️ No component was found to render. For example: function App() { return <h1>Hello</h1>; }");
       return;
     }
     if (d.type === "log" || d.type === "info" || d.type === "warn" || d.type === "error") {
-      logTo(con, d.type, (d.args || []).join(" "));
+      const text = (d.args || []).join(" ");
+      logTo(con, d.type, text);
+      emit(d.type === "error" ? "error" : d.type === "warn" ? "warn" : "log", { text });
     }
   });
 
@@ -355,14 +362,17 @@ console.log("Hello, world!");
       toast("⚛️ The code contains JSX — switched to React mode");
     }
     const my = ++ticket;
+    const code = ta.value;
     out.classList.remove("hidden");
     frame.classList.remove("empty");
     con.innerHTML = `<div class="empty">${mode === "react" && !api.reactReady() ? "⏳ Loading React..." : "Running — console.log output appears here"}</div>`;
-    const r = await makeDoc({ code: ta.value, react: mode === "react" });
+    const r = await makeDoc({ code, react: mode === "react" });
     if (my !== ticket) return;
+    emit("run", { code, mode }); // after React is loaded, so the Mentor's timer measures only the run itself
     if (r.error) {
       con.innerHTML = "";
       logTo(con, "error", r.error);
+      emit("error", { text: r.error, compile: true });
       frame = api.loadFrame(frame, "<!DOCTYPE html><body></body>");
       return;
     }

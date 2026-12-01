@@ -22,6 +22,13 @@ identifiers are split into words (`getElementById` → get + element + by + id).
 - 📝 **Code notebook**: a full-screen, code-only editor for free practice. Enter starts a new line at the beginning,
   code is saved automatically, `Ctrl + Enter` runs it (JS or React). **➕ New** — as many notebooks as you like,
   **📚** — the list of notebooks (a separate panel: search, rename, delete)
+- 🧑‍🏫 **Mentor in the notebook**: it watches your runs. If you make the same mistake 2 runs in a row (or 3 runs fail in a row),
+  it opens by itself: it explains the error in simple English, shows **the correct version** (changed lines and letters are marked)
+  and fixes it with one click — **✨ Apply the fix** (`Ctrl + Z` undoes it). Every fix is checked before it is shown: the corrected
+  code must compile, otherwise the Mentor only tells you what to check. JS: typos (`consol` → `console`), `const` that changes,
+  brackets and quotes that are not closed, a missing `+` or comma, `i <= arr.length`... React: `onClick={setX(...)}`,
+  a missing `key`, `class` → `className`, an input without `onChange`, side-by-side JSX elements... The **🧑‍🏫 Explain**
+  button opens it right after the first error
 - ⌨️ **Smart editor**: suggestions while you type (keywords, commands, your own variables) — ↑↓ choose,
   Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically
 - 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
@@ -115,6 +122,7 @@ js/review.js        — review questions
 js/practice.js      — daily streak, goal and spaced repetition (plugin)
 js/daftar.js        — the code notebook (plugin)
 js/autocomplete.js  — editor suggestions (plugin)
+js/mentor.js        — the notebook Mentor: explains repeated mistakes and suggests a checked fix (plugin)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..3.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)

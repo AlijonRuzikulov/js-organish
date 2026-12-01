@@ -794,3 +794,62 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .tr-parts i { font-style: normal; color: #93c5fd; font-family: var(--mono); font-size: 12.5px; margin-right: 4px; }
 @keyframes trIn { from { opacity: 0; transform: translateY(3px); } }
 .hero-tip { display: block; margin-top: 10px; font-size: 14px; color: var(--accent); }
+
+/* Code font without ligatures everywhere: => must not turn into ⇒ (a beginner would try to type it) */
+code, pre, kbd, .console-body { font-variant-ligatures: none; }
+
+/* ============ 🧑‍🏫 Mentor (Code notebook) ============ */
+.mentor {
+  position: absolute; right: 12px; z-index: 5; width: min(460px, calc(100% - 24px)); display: flex; flex-direction: column;
+  border-radius: 16px; background: var(--panel-solid); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--border));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45); overflow: hidden;
+}
+.mentor.pop { animation: mentorIn .35s cubic-bezier(.22, 1, .36, 1); }
+@keyframes mentorIn { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+.mentor-head {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: color-mix(in srgb, var(--accent-2) 16%, transparent); border-bottom: 1px solid var(--border);
+}
+.mentor-head b { display: block; font-size: 15px; }
+.mentor-head small { display: block; font-size: 12px; color: var(--danger); font-weight: 700; }
+.mentor-head .df-btn { height: 30px; padding: 0 10px; }
+.mentor-face { font-size: 26px; animation: mentorNod 1.6s ease-in-out 2; }
+@keyframes mentorNod { 50% { transform: rotate(-10deg) translateY(-2px); } }
+.mentor-body { padding: 12px 14px 4px; overflow-y: auto; min-height: 0; }
+.mentor-title { margin: 0 0 8px; font-size: 16px; line-height: 1.35; }
+.mentor-err {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding: 7px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.mentor-err code { font-family: var(--mono); font-size: 12.5px; color: var(--danger); word-break: break-word; }
+.mentor-err span { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mentor-explain { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+.mentor-body code { font-family: var(--mono); font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(--bg-2); }
+.mentor-err code { background: none; padding: 0; }
+.mentor-sub { margin: 4px 0 6px; font-size: 13px; font-weight: 800; color: var(--ok); }
+.mentor-steps { margin: 0 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.mentor-note { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+.mentor-diff {
+  margin-bottom: 10px; padding: 6px 0; border-radius: 10px; background: var(--code-bg); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.55; font-variant-ligatures: none;
+}
+.md-row { display: flex; padding-right: 10px; }
+.md-row.del { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.md-row.ins { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.md-num { flex: none; width: 34px; padding-right: 6px; text-align: right; color: var(--muted); opacity: .6; user-select: none; }
+.md-sign { flex: none; width: 16px; text-align: center; font-weight: 800; user-select: none; }
+.md-row.del .md-sign { color: var(--danger); }
+.md-row.ins .md-sign { color: var(--ok); }
+.md-code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; } /* long lines wrap: the whole change is visible */
+.md-row.del .md-code { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+.md-row mark { color: inherit; border-radius: 3px; padding: 0 1px; }
+.md-row.del mark { background: color-mix(in srgb, var(--danger) 40%, transparent); }
+.md-row.ins mark { background: color-mix(in srgb, var(--ok) 42%, transparent); }
+.md-gap { padding: 0 0 0 40px; color: var(--muted); line-height: 1.2; }
+.mentor-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
+.mentor-actions .df-btn { height: 34px; }
+.mentor-ask { border-color: color-mix(in srgb, var(--accent-2) 60%, var(--border)); animation: fadeIn .3s; }
+@media (max-width: 640px) {
+  .mentor { right: 8px; width: calc(100% - 16px); }
+  .mentor-ask span { display: none; }
+}

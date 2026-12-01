@@ -324,5 +324,6 @@
     else close();
   }, true);
   window.addEventListener("resize", close);
+  document.addEventListener("jso:ac-close", close); // e.g. after the Mentor inserts a fix
   window.addEventListener("hashchange", close);
 });

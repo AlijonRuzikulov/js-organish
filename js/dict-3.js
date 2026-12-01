@@ -127,3 +127,19 @@ window.DICT = Object.assign(window.DICT, {
   "flex": "flex (CSS joylashuv usuli)", "gap": "oraliq (CSS)", "ol": "ol — tartiblangan ro'yxat (HTML teg)",
   "ms": "millisekund (ms)", "px": "piksel (px)"
 });
+
+// Words used by the Mentor (js/mentor.js)
+window.DICT = Object.assign(window.DICT, {
+  "mentor": "ustoz, murabbiy", "address": "manzil", "apostrophe": "apostrof — ' belgisi", "caught": "ushlandi (catch — ushlamoq)",
+  "extra": "ortiqcha, qo'shimcha", "front": "old (in front — oldiga, oldida)", "higher": "yuqoriroq", "identifier": "identifikator (nom)",
+  "initializer": "boshlang'ich qiymat", "keyword": "kalit so'z", "kind": "tur, xil", "loose": "alohida, bog'lanmagan",
+  "maybe": "balki", "meant": "nazarda tutdi (mean — nazarda tutmoq)", "nobody": "hech kim", "normal": "oddiy",
+  "practise": "mashq qilmoq", "ran": "ishladi (run — ishga tushmoq)", "slow": "sekin (slow down — sekinlashmoq)",
+  "stand": "turmoq", "taken": "olingan (take — olmoq)", "those": "o'sha, ular", "unrecognized": "tanilmagan",
+  "url": "URL — internet manzili", "valid": "to'g'ri, yaroqli", "whole": "butun", "known": "ma'lum (know — bilmoq)",
+  "silent": "jim, ovozsiz", "symbol": "belgi", "lowercase": "kichik harflar", "analyze": "tahlil qilmoq", "entry": "yozuv, element",
+  "focus": "diqqat; fokus", "depth": "chuqurlik", "indent": "qator boshidagi bo'shliq", "rerender": "qayta chizish (React)",
+  "re": "qayta (re-render — qayta chizish)", "view": "ko'rinish", "info": "ma'lumot", "bad": "yomon, noto'g'ri",
+  "scan": "ko'zdan kechirmoq", "stack": "stek; ustma-ust to'plam", "myself": "o'zim", "i'll": "men ...-man (I will)",
+  "since": "-dan beri", "far": "uzoq (too far — haddan tashqari uzoq)"
+});
