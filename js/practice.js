@@ -350,5 +350,18 @@
     item("🔁", "Review", due ? `<span class="pill">${due}</span>` : "✓", state.view === "review", () => go("review"));
   });
 
+  // Another window (for example the 🪟 code window) earned points or answered questions:
+  // take its fresh data, so this window does not save its old copy over it
+  const refill = (obj, fresh) => { Object.keys(obj).forEach((k) => delete obj[k]); Object.assign(obj, fresh); };
+  window.addEventListener("storage", (e) => {
+    if (e.key === "jso:activity") refill(log, store.get("activity", {}));
+    else if (e.key === "jso:srs") refill(srs, store.get("srs", {}));
+    else if (e.key === "jso:goal") goal = store.get("goal", 3);
+    else return;
+    updateChip();
+    if (state.view === "home") renderDaily();
+    api.renderList();
+  });
+
   updateChip();
 });

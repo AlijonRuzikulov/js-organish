@@ -954,6 +954,7 @@ ${react ? reactScripts() : ""}
 
     if (writable) {
       const wb = box.querySelector('[data-act="write"]');
+      wb.dataset.wkey = opts.key || "";
       const label = () => { wb.querySelector("span").textContent = window.JSO_WRITER.has(opts.key) ? "Continue" : "Write it"; };
       label();
       wb.addEventListener("click", () => window.JSO_WRITER.open({ code, react, key: opts.key, title: opts.title, onClose: label }));
@@ -1098,7 +1099,7 @@ ${react ? reactScripts() : ""}
       const l = currentLesson();
       if (!l) return;
       clearTimeout(exSaveTimer);
-      exSaveTimer = setTimeout(() => store.set("lcode:" + l.id, value), 300);
+      exSaveTimer = setTimeout(() => { exSaveTimer = null; store.set("lcode:" + l.id, value); }, 300);
       clearTimeout(exRunTimer);
       exRunTimer = setTimeout(() => exRun(), 800);
     }
@@ -1225,6 +1226,44 @@ ${react ? reactScripts() : ""}
     toast("🔑 Read the solution, then press ✓ Check");
   });
 
+  // Loads the saved exercise code again and runs it (used when the 🪟 code window gives the exercise back)
+  function refreshExercise() {
+    const l = state.view === "lesson" && currentLesson();
+    if (!l) return;
+    exEditor.set(store.get("lcode:" + l.id, l.exercise.starter));
+    exRun();
+  }
+
+  // The window is closing: save the exercise code that has not been saved yet
+  window.addEventListener("pagehide", () => {
+    const l = currentLesson();
+    if (exSaveTimer && l) { clearTimeout(exSaveTimer); exSaveTimer = null; store.set("lcode:" + l.id, el.exEditor.value); }
+  });
+
+  // ---------- Several windows or tabs at the same time ----------
+  // Another window (for example the 🪟 code window) saved something: show the fresh data here too,
+  // so this window does not write its old copy back over it.
+  window.addEventListener("storage", (e) => {
+    if (!e.key || !e.key.startsWith("jso:")) return;
+    const key = e.key.slice(4);
+    if (key === "done") {
+      state.done.clear();
+      store.get("done", []).forEach((k) => state.done.add(k));
+      updateProgress();
+      renderList();
+      if (state.view === "lesson") updateLessonDone();
+      else if (state.view === "project") updateDoneBtn();
+      else if (state.view === "home") renderCards();
+    } else if (key === "theme") {
+      const t = store.get("theme", "dark");
+      if (document.documentElement.dataset.theme !== t) applyTheme(t);
+    } else if (state.view === "lesson" && currentLesson() && key === "lcode:" + currentLesson().id
+      && document.activeElement !== el.exEditor) {
+      const l = currentLesson();
+      exEditor.set(store.get(key, l.exercise.starter));
+    }
+  });
+
   // =====================================================================
   //  Umumiy effektlar
   // =====================================================================
@@ -1280,6 +1319,7 @@ ${react ? reactScripts() : ""}
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
     makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser, reactReady, preloadReact, compileReact,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
+    refreshExercise,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),
     onHome: (fn) => hooks.home.push(fn),
     onListRender: (fn) => hooks.list.push(fn)

@@ -34,6 +34,13 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   auto-closing brackets work like in a real editor. A green ✓ appears next to every example line you have written
   (spaces, `'` or `"`, a `;` at the end and comments don't matter). **📖 Example** hides the example, so you can write it
   from memory. Your code is saved; `Esc` or the back button closes the window
+- 🪟 **Code window** (for two screens, or one big monitor split in half): **🪟 Separate window** next to the
+  ✍️ Exercise heading opens the exercise in its own browser window — the task, the editor, ▶ Run, ✓ Check and the
+  console. Read the lesson on one screen and write the code on the other. The two windows follow each other: open
+  another lesson in one of them and the other one goes there too. **⌨️ Write it** then opens in the code window as well
+  (the "Write it" window also has a 🪟 button). With two screens, Chrome and Edge put the window on the other screen
+  (the browser asks once for permission); with one screen it opens on the right half. Code, ⭐ points and progress are
+  shared, because both windows use the same saved data. **↩ Back to the lesson page** closes it
 - 🧠 **Problem solving** (like LeetCode): 42 interview-style JavaScript problems — 17 easy, 16 medium, 9 hard
   (Two Sum, Valid Parentheses, LRU Cache, Trapping Rain Water, Edit Distance, N-Queens...). The statement and examples
   on the left, the editor on the right. **▶ Run** (`Ctrl + Enter`) checks your test cases — you can change them or add
@@ -141,6 +148,7 @@ js/code-editor.js   — the shared code editor with colours and line numbers (pl
 js/writer.js        — the "⌨️ Write it" editor window for the lesson examples (plugin)
 js/problems-1..3.js — 🧠 problems: easy, medium, hard (statement, examples, hints, solution, hidden tests)
 js/problems.js      — the problem list, the problem page and the checker in a Web Worker (plugin)
+js/code-window.js   — 🪟 the exercise in a separate window for a second screen (plugin; index.html?win=code)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..4.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)

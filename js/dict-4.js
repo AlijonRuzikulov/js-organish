@@ -65,5 +65,9 @@ window.DICT = Object.assign(window.DICT || {}, {
   "doubly": "ikki tomonlama (doubly linked list)", "linked": "bog'langan (linked list — bog'langan ro'yxat)",
   "bucket": "chelak (guruhlash uchun quti)", "prefix": "prefiks, bosh qism", "sorting": "saralash", "pointer": "ko'rsatkich (sichqoncha; massivdagi indeks)",
   "window": "oyna (sliding window — siljiydigan oyna)", "sliding": "siljiydigan", "design": "loyihalash, dizayn",
-  "operation": "amal", "helper": "yordamchi"
+  "operation": "amal", "helper": "yordamchi",
+  // 🪟 the code window
+  "window": "oyna (brauzer oynasi; sliding window — siljiydigan oyna)", "win": "Win — klaviaturadagi Windows tugmasi (⊞)",
+  "popup": "qalqib chiquvchi (alohida) oyna", "blocked": "to'sib qo'yilgan", "follow": "ergashmoq, ortidan bormoq",
+  "manage": "boshqarmoq", "monitor": "monitor (ekran)", "mirror": "ko'zgu; aynan takrorlamoq"
 });

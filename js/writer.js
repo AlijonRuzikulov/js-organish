@@ -221,11 +221,26 @@
   window.addEventListener("popstate", () => { if (now) close(true); });
   window.addEventListener("hashchange", () => { if (now) close(true); });
   window.addEventListener("resize", () => { if (now) editor.refresh(); });
+  window.addEventListener("pagehide", () => { if (now) save(); });
 
-  // ---------- For the lesson code blocks (js/app.js) ----------
+  // "⌨️ Write it" or "⌨️ Continue" on the code blocks of the open lesson
+  const has = (key) => !!(key && String(store.get(keyOf(key), "")).trim());
+  function refreshLabels() {
+    document.querySelectorAll('.code-bar [data-act="write"][data-wkey]').forEach((b) => {
+      const span = b.querySelector("span");
+      if (span) span.textContent = has(b.dataset.wkey) ? "Continue" : "Write it";
+    });
+  }
+  // the 🪟 code window (another browser window) saved a file
+  window.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("jso:write:")) refreshLabels(); });
+
+  // ---------- For the lesson code blocks (js/app.js) and the 🪟 code window ----------
   window.JSO_WRITER = {
     open,
     close,
-    has: (key) => !!(key && String(store.get(keyOf(key), "")).trim())
+    has,
+    refreshLabels,
+    // the example that is open now: { code, react, key, title } or null
+    current: () => (now ? { code: now.code, react: !!now.react, key: now.key, title: now.title } : null)
   };
 });

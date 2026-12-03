@@ -1219,3 +1219,66 @@ html.wr-lock #confetti { z-index: 96; }
   .pv-sub { grid-template-columns: minmax(0, 1fr) auto auto; }
   .pv-sub span:nth-of-type(2), .pv-when { display: none; }
 }
+
+/* ============ 🪟 Code window (js/code-window.js) ============ */
+/* on the lesson page */
+.cw-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cw-head h2 { flex: 1; min-width: 0; margin-bottom: 0; }
+.cw-away { display: none; }
+html.cw-linked .cw-away {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 16px 18px; border-radius: 14px;
+  border: 1px dashed rgba(124, 92, 255, .6); background: rgba(124, 92, 255, .1); animation: fadeUp .35s;
+}
+.cw-away-ico { font-size: 30px; line-height: 1; }
+.cw-away-text { flex: 1; min-width: 220px; line-height: 1.6; }
+.cw-away-text small { color: var(--muted); }
+.cw-away-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+html.cw-linked:not(.code-win) #lvExercise .ex-grid,
+html.cw-linked:not(.code-win) #exHint,
+html.cw-linked:not(.code-win) #exResult,
+html.cw-linked .cw-open { display: none; }
+@media (max-width: 760px) {
+  .cw-open, .cw-wr { display: none !important; }
+}
+
+/* the code window itself: only the exercise fills the whole window */
+.cw-bar, .cw-empty { display: none; }
+html.code-win body { overflow: hidden; }
+html.code-win .topbar, html.code-win .sidebar, html.code-win .overlay, html.code-win .bg-orbs,
+html.code-win [data-view]:not(.lesson-view), html.code-win .article > :not(#lvExercise),
+html.code-win #exHeading, html.code-win .cw-head, html.code-win .cw-away, html.code-win .cw-wr { display: none !important; }
+html.code-win .main { margin: 0; padding: 0; min-height: 0; }
+html.code-win .lesson-view { animation: none; }
+html.code-win .cw-bar {
+  display: flex; align-items: center; gap: 6px; position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  height: 48px; padding: 0 10px 0 14px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+}
+.cw-logo { font-size: 18px; }
+.cw-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.cw-title b { margin-right: 8px; color: var(--accent-2); font-weight: 700; }
+.cw-title b:empty { display: none; }
+.cw-back:hover { background: var(--accent-2); border-color: transparent; color: #fff; }
+html.code-win #lvExercise {
+  position: fixed; top: 48px; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 14px 14px;
+  display: flex; flex-direction: column; gap: 10px; border: none; border-radius: 0; background: var(--bg);
+}
+html.code-win.cw-none #lvExercise { display: none; }
+html.code-win .ex-task { flex: none; max-height: 30vh; overflow: auto; }
+html.code-win.cw-no-task .ex-task { display: none; }
+html.code-win .ex-grid { flex: 1; min-height: 0; height: auto; margin-top: 0; }
+html.code-win .ex-hint, html.code-win .ex-result { flex: none; margin-top: 0; max-height: 32vh; overflow: auto; }
+html.code-win .code-input, html.code-win .line-numbers { font-size: var(--cw-size, 15px); }
+html.code-win.cw-none .cw-empty {
+  display: grid; place-items: center; position: fixed; top: 48px; left: 0; right: 0; bottom: 0; padding: 24px;
+  text-align: center; color: var(--muted); line-height: 1.6;
+}
+.cw-empty b { font-size: 18px; color: var(--text); }
+.cw-empty-ico { font-size: 44px; margin-bottom: 6px; }
+@media (max-width: 900px) {
+  html.code-win .ex-grid { grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); }
+  html.code-win .ex-editor, html.code-win .ex-out { height: auto; min-height: 0; }
+}
+@media (max-width: 560px) {
+  .cw-bar .wr-btn span { display: none; }
+  html.code-win #lvExercise { padding: 8px; gap: 8px; }
+}
