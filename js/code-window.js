@@ -17,6 +17,63 @@
   const NAME = "jso-code-window";
   const POPUP = html.classList.contains("code-win");
   const isLesson = (h) => /^#\/[lrb]\/[\w-]+/.test(h || "");
+
+  // =====================================================================
+  //  A separate window (also used by js/web.js — the 🌐 web editor)
+  // =====================================================================
+  // Where to open it: where it was last time (key — where that is remembered), otherwise on the right half of this screen
+  function features(key) {
+    const s = window.screen, r = store.get(key, null);
+    const aw = s.availWidth, ah = s.availHeight, al = s.availLeft || 0, at = s.availTop || 0;
+    let x = al + Math.round(aw / 2), y = at, w = Math.round(aw / 2), h = ah;
+    if (r && r.w >= 320 && r.h >= 320) ({ x, y, w, h } = r);
+    return `popup=yes,left=${x},top=${y},width=${w},height=${h}`;
+  }
+
+  // With two screens, Chrome and Edge can put the window on the other screen
+  // (the browser asks once: "manage windows on all your displays").
+  async function place(w, key, label) {
+    const r = store.get(key, null);
+    if (!window.screen.isExtended || !window.getScreenDetails) {
+      if (!r) toast(`🪟 The ${label} is on the right half. Put this page on the left half: Win + ←`);
+      return;
+    }
+    try {
+      const d = await window.getScreenDetails();
+      const inside = (sc, x, y) => x >= sc.availLeft && x < sc.availLeft + sc.availWidth && y >= sc.availTop && y < sc.availTop + sc.availHeight;
+      const saved = r ? d.screens.find((sc) => inside(sc, r.x + 40, r.y + 40)) : null;
+      if (saved && saved === d.currentScreen) return; // it was on this screen last time — it already is
+      if (saved) { w.moveTo(r.x, r.y); w.resizeTo(r.w, r.h); }
+      else {
+        const other = d.screens.filter((sc) => sc !== d.currentScreen)
+          .sort((a, b) => b.availWidth * b.availHeight - a.availWidth * a.availHeight)[0];
+        if (!other) return;
+        w.moveTo(other.availLeft, other.availTop);
+        w.resizeTo(other.availWidth, other.availHeight);
+      }
+      toast(`🪟 The ${label} is on your other screen`);
+    } catch (e) {
+      toast(`🪟 Drag the ${label} to your other screen`);
+    }
+  }
+
+  api.sideWindow = {
+    // opens url in the window called name; returns the window, or null when the browser blocked it
+    open(url, name, key, label) {
+      const w = window.open(url, name, features(key));
+      if (!w) toast("⚠️ The browser blocked the window. Allow pop-up windows for this site and press the button again.");
+      else place(w, key, label);
+      return w;
+    },
+    // inside the separate window: remember where it is, to open it in the same place next time
+    track(key) {
+      const save = () => store.set(key, { x: screenX, y: screenY, w: outerWidth, h: outerHeight });
+      let t = null;
+      window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(save, 500); });
+      window.addEventListener("pagehide", save);
+    }
+  };
+
   if (!("BroadcastChannel" in window) || !$("#lvExercise")) return;
 
   const ch = new BroadcastChannel(NAME);
@@ -106,10 +163,8 @@
     });
 
     // remember where the window is, to open it in the same place next time
-    const saveRect = () => store.set("codewin:rect", { x: screenX, y: screenY, w: outerWidth, h: outerHeight });
-    let rt = null;
-    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(saveRect, 500); });
-    window.addEventListener("pagehide", () => { saveRect(); send({ t: "bye" }); });
+    api.sideWindow.track("codewin:rect");
+    window.addEventListener("pagehide", () => send({ t: "bye" }));
 
     // after the first route() (it runs when all plugins are ready)
     setTimeout(() => { update(); hello(); }, 0);
@@ -225,42 +280,6 @@
       if (ex) ex.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // Where to open it: where it was last time, otherwise on the right half of this screen
-    function features() {
-      const s = window.screen, r = store.get("codewin:rect", null);
-      const aw = s.availWidth, ah = s.availHeight, al = s.availLeft || 0, at = s.availTop || 0;
-      let x = al + Math.round(aw / 2), y = at, w = Math.round(aw / 2), h = ah;
-      if (r && r.w >= 320 && r.h >= 320) ({ x, y, w, h } = r);
-      return `popup=yes,left=${x},top=${y},width=${w},height=${h}`;
-    }
-
-    // With two screens, Chrome and Edge can put the window on the other screen
-    // (the browser asks once: "manage windows on all your displays").
-    async function place(w) {
-      const r = store.get("codewin:rect", null);
-      if (!window.screen.isExtended || !window.getScreenDetails) {
-        if (!r) toast("🪟 The code window is on the right half. Put this page on the left half: Win + ←");
-        return;
-      }
-      try {
-        const d = await window.getScreenDetails();
-        const inside = (sc, x, y) => x >= sc.availLeft && x < sc.availLeft + sc.availWidth && y >= sc.availTop && y < sc.availTop + sc.availHeight;
-        const saved = r ? d.screens.find((sc) => inside(sc, r.x + 40, r.y + 40)) : null;
-        if (saved && saved === d.currentScreen) return; // it was on this screen last time — it already is
-        if (saved) { w.moveTo(r.x, r.y); w.resizeTo(r.w, r.h); }
-        else {
-          const other = d.screens.filter((sc) => sc !== d.currentScreen)
-            .sort((a, b) => b.availWidth * b.availHeight - a.availWidth * a.availHeight)[0];
-          if (!other) return;
-          w.moveTo(other.availLeft, other.availTop);
-          w.resizeTo(other.availWidth, other.availHeight);
-        }
-        toast("🪟 The code window is on your other screen");
-      } catch (e) {
-        toast("🪟 Drag the code window to your other screen");
-      }
-    }
-
     function openWin(msg) {
       let open = false;
       try { open = linked && (!win || !win.closed); } catch (e) { /* ignore */ }
@@ -268,15 +287,10 @@
       ready = false;
       pending = msg;
       const url = location.pathname + "?win=code" + (isLesson(location.hash) ? location.hash : "#/");
-      win = window.open(url, NAME, features());
-      if (!win) {
-        pending = null;
-        toast("⚠️ The browser blocked the window. Allow pop-up windows for this site and press the button again.");
-        return;
-      }
+      win = api.sideWindow.open(url, NAME, "codewin:rect", "code window");
+      if (!win) { pending = null; return; }
       setLinked(true);
       watch();
-      place(win);
     }
 
     ch.onmessage = (e) => {

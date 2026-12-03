@@ -773,8 +773,11 @@ ${react ? reactScripts() : ""}
     if (state.index < PROJECTS.length - 1) go("p/" + PROJECTS[state.index + 1].id);
   });
 
+  // suggestions (js/autocomplete.js) know the language of the tab and the other two files
+  el.editor.jsoSources = () => state.code;
   function setTab(tab) {
     state.tab = tab;
+    el.editor.dataset.lang = tab;
     el.tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
     mainEditor.set(state.code[tab]);
   }

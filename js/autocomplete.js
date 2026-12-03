@@ -1,6 +1,8 @@
 // 💡 Avtomatik takliflar (autocomplete) — barcha kod muharrirlari uchun.
 // Yozish boshlanganda kalit so'zlar, buyruqlar va o'zingiz yaratgan nomlar taklif qilinadi.
 // ↑ ↓ — tanlash, Enter / Tab — qo'yish, Esc — yopish. "|" — qo'yilgandan keyin kursor turadigan joy.
+// HTML and CSS suggestions come from js/ac-web.js (the editor's data-lang says the language).
+// Under the list you see what will be inserted, and a grey "ghost" of it appears right at the cursor.
 (window.JSO_PLUGINS = window.JSO_PLUGINS || []).push(function () {
   "use strict";
 
@@ -131,12 +133,20 @@
   box.className = "ac-box hidden";
   box.setAttribute("role", "listbox");
   document.body.appendChild(box);
+  // the grey text at the cursor: what Enter / Tab would add
+  const ghost = document.createElement("div");
+  ghost.className = "ac-ghost hidden";
+  ghost.setAttribute("aria-hidden", "true");
+  document.body.appendChild(ghost);
+  const WEB = () => window.JSO_AC_WEB;
+  const sourcesOf = (t) => { try { return (t.jsoSources && t.jsoSources()) || {}; } catch (e) { return {}; } };
 
   let ta = null;        // faol textarea
   let items = [];       // [{ label, insert, info, icon, from, to }]
   let sel = 0;
 
-  const close = () => { box.classList.add("hidden"); items = []; };
+  const hideGhost = () => ghost.classList.add("hidden");
+  const close = () => { box.classList.add("hidden"); hideGhost(); items = []; };
   const isOpen = () => !box.classList.contains("hidden") && items.length > 0;
 
   // Monospace shrift uchun kursor koordinatasi
@@ -164,17 +174,48 @@
     };
   }
 
+  // the text that will be inserted (without the "|" cursor mark)
+  const plain = (it) => it.insert.replace("|", "");
   function render() {
-    box.innerHTML = items.map((it, i) =>
+    const cur = items[sel];
+    const prev = cur ? plain(cur) : "";
+    const showPrev = prev && prev !== cur.label && (prev.includes("\n") || prev.length > cur.label.length + 2);
+    box.innerHTML = `<div class="ac-list">` + items.map((it, i) =>
       `<div class="ac-item${i === sel ? " sel" : ""}" data-i="${i}" role="option">
-        <span class="ac-icon">${it.icon}</span><span class="ac-label"></span><span class="ac-info"></span></div>`).join("") +
+        <span class="ac-icon">${it.icon}</span><span class="ac-label"></span><span class="ac-info"></span></div>`).join("") + `</div>` +
+      (showPrev ? `<div class="ac-prev"><small>Enter adds:</small><pre></pre></div>` : "") +
       `<div class="ac-hint">↑↓ choose · Enter / Tab — insert · Esc — close</div>`;
     box.querySelectorAll(".ac-item").forEach((el, i) => {
       el.querySelector(".ac-label").textContent = items[i].label;
       el.querySelector(".ac-info").textContent = items[i].info;
     });
+    if (showPrev) {
+      const lines = prev.split("\n");
+      box.querySelector(".ac-prev pre").textContent = lines.slice(0, 8).join("\n") + (lines.length > 8 ? "\n…" : "");
+    }
     const s = box.querySelector(".ac-item.sel");
     if (s) s.scrollIntoView({ block: "nearest" });
+  }
+
+  // The rest of the selected suggestion in grey, right after the cursor ("<di" → "v></div>")
+  function drawGhost() {
+    const it = items[sel];
+    if (!it || !ta) return hideGhost();
+    const v = ta.value, pos = ta.selectionEnd;
+    const lineEnd = v.indexOf("\n", pos);
+    if (v.slice(pos, lineEnd === -1 ? v.length : lineEnd).trim()) return hideGhost(); // something follows on this line
+    const typed = v.slice(it.from, pos);
+    const line = plain(it).split("\n")[0];
+    if (!line.toLowerCase().startsWith(typed.toLowerCase()) || line.length <= typed.length) return hideGhost();
+    const p = caretPoint(ta, pos), cs = getComputedStyle(ta), r = ta.getBoundingClientRect();
+    if (p.y - p.lh < r.top || p.y > r.bottom + 1) return hideGhost();
+    ghost.textContent = line.slice(typed.length);
+    Object.assign(ghost.style, {
+      left: p.x + "px", top: p.y - p.lh + "px", height: p.lh + "px", lineHeight: p.lh + "px",
+      fontFamily: cs.fontFamily, fontSize: cs.fontSize,
+      maxWidth: Math.max(0, r.right - (parseFloat(cs.paddingRight) || 0) - p.x) + "px"
+    });
+    ghost.classList.remove("hidden");
   }
 
   function place() {
@@ -186,12 +227,26 @@
     if (y + bh > window.innerHeight - 8) y = p.y - p.lh - bh - 4; // pastga sig'masa — tepaga
     box.style.left = Math.max(8, x) + "px";
     box.style.top = Math.max(8, y) + "px";
+    drawGhost();
+  }
+
+  function show(list) {
+    items = list.slice(0, 12);
+    if (!items.length) return close();
+    sel = 0;
+    render();
+    place();
   }
 
   function suggest(t, force) {
     ta = t;
     const pos = t.selectionEnd;
     if (pos !== t.selectionStart) return close();
+    // HTML, CSS, and the ids / classes / events inside JavaScript strings (js/ac-web.js)
+    if (WEB()) {
+      const list = WEB().suggest(t, pos, !!force, sourcesOf(t));
+      if (list) return show(list);
+    }
     const v = t.value;
     const lineStart = v.lastIndexOf("\n", pos - 1) + 1;
     const before = v.slice(lineStart, pos);
@@ -241,11 +296,7 @@
       const ca = a.label.startsWith(word) ? 0 : 1, cb = b.label.startsWith(word) ? 0 : 1;
       return ca - cb || a.label.length - b.label.length;
     });
-    items = out.slice(0, 8);
-    if (!items.length) return close();
-    sel = 0;
-    render();
-    place();
+    show(out.slice(0, 8));
   }
 
   function accept(i) {
@@ -275,6 +326,7 @@
     }
     t.setSelectionRange(it.from + caret, it.from + caret);
     suppress = false;
+    if (it.retrigger) setTimeout(() => { if (document.activeElement === t) suggest(t); }, 0);
   }
 
   // ---------- Hodisalar ----------
@@ -282,9 +334,15 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (suppress || !(t instanceof HTMLTextAreaElement) || !t.matches(EDITORS)) return;
+    // HTML: ">" after <div ...> adds </div>
+    if (WEB() && e.inputType === "insertText" && e.data === ">") {
+      suppress = true;
+      try { WEB().autoClose(t); } finally { suppress = false; }
+    }
     // faqat yozish paytida (o'chirishda ham yangilaymiz, lekin yangi popup ochmaymiz)
     if (e.inputType && e.inputType.startsWith("delete") && !isOpen()) return;
-    suggest(t);
+    // after the editor has finished: typing " inserts "" and only then puts the cursor between them
+    queueMicrotask(() => suggest(t));
   }, true);
 
   // capture — muharrirning o'z tugmalaridan (Enter, Tab) oldin ishlaydi
@@ -295,11 +353,15 @@
       suggest(t, true);
       return;
     }
-    if (!isOpen() || e.target !== ta) return;
+    if (!isOpen() || e.target !== ta) {
+      if (WEB() && t instanceof HTMLTextAreaElement && t.matches(EDITORS) && WEB().keydown(e, t)) e.stopPropagation();
+      return;
+    }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault(); e.stopPropagation();
       sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       render();
+      drawGhost();
     } else if (e.key === "Enter" || e.key === "Tab") {
       if (e.ctrlKey || e.metaKey) return close();
       e.preventDefault(); e.stopPropagation();
@@ -317,9 +379,12 @@
     const el = e.target.closest(".ac-item");
     if (el) accept(Number(el.dataset.i));
   });
-  document.addEventListener("focusout", (e) => { if (e.target === ta) setTimeout(close, 100); }, true);
+  // close a little later (a click on the list keeps the focus); not if the focus came back and new suggestions are open
+  document.addEventListener("focusout", (e) => {
+    if (e.target === ta) setTimeout(() => { if (document.activeElement !== ta) close(); }, 100);
+  }, true);
   document.addEventListener("scroll", (e) => {
-    if (!isOpen() || e.target === box) return;
+    if (!isOpen() || box.contains(e.target)) return;
     if (e.target === ta) place(); // muharrir surilsa — ro'yxat kursor ortidan ergashadi
     else close();
   }, true);

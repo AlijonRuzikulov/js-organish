@@ -41,6 +41,12 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   (the "Write it" window also has a 🪟 button). With two screens, Chrome and Edge put the window on the other screen
   (the browser asks once for permission); with one screen it opens on the right half. Code, ⭐ points and progress are
   shared, because both windows use the same saved data. **↩ Back to the lesson page** closes it
+- 🌐 **Web editor** (🌐 in the top bar, or *Web editor* in the sidebar): your own page in three files —
+  `index.html`, `style.css`, `script.js` (tabs, or `Alt + 1 / 2 / 3`) with the result and a console next to them.
+  The result updates while you type (turn off **Auto** to run only with ▶ Run). Several pages are saved in the browser
+  (➕ New, ✏️ rename, 🗑 delete), **⬇ .html** downloads the page as one file, ⛶ shows the result full screen, and the
+  line between the code and the result can be dragged. **🪟 Separate window** moves the editor to its own window
+  (to the other screen if you have two)
 - 🧠 **Problem solving** (like LeetCode): 42 interview-style JavaScript problems — 17 easy, 16 medium, 9 hard
   (Two Sum, Valid Parentheses, LRU Cache, Trapping Rain Water, Edit Distance, N-Queens...). The statement and examples
   on the left, the editor on the right. **▶ Run** (`Ctrl + Enter`) checks your test cases — you can change them or add
@@ -51,7 +57,12 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   time, the solution with its explanation and O(n) complexity opens after you solve it, and every submission is saved.
   A solved problem gives ⭐ for the daily goal: easy 1, medium 2, hard 3
 - ⌨️ **Smart editor**: suggestions while you type (keywords, commands, your own variables) — ↑↓ choose,
-  Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically
+  Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically. The list shows what
+  **Enter adds** before you write it, and the rest of the first suggestion is shown in grey after the cursor.
+  The suggestions know the language: in HTML — tags, attributes and their values, `</` closes the open tag, `>` adds
+  the closing tag, Emmet (`div.card`, `ul>li*3`, `!` for a whole page); in CSS — properties, their values,
+  `@media`, `:hover`, and the `.classes` and `#ids` of your own HTML; in JavaScript — your ids and classes inside
+  `querySelector("…")`, `getElementById`, `classList` and the event names in `addEventListener("…")`
 - 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
 - 👀 **Live result** and a built-in **console** for `console.log`, warnings and errors
 - 💾 **Saved in the browser**: your code and progress are kept in localStorage
@@ -142,13 +153,15 @@ js/bugs.js          — "Find the bug" exercises
 js/review.js        — review questions
 js/practice.js      — daily streak, goal and spaced repetition (plugin)
 js/daftar.js        — the code notebook (plugin)
-js/autocomplete.js  — editor suggestions (plugin)
+js/autocomplete.js  — editor suggestions: the list, "Enter adds" preview and grey ghost text (plugin)
+js/ac-web.js        — HTML / CSS suggestions, Emmet and the ids / classes / events inside JavaScript strings
 js/mentor.js        — the notebook Mentor: explains repeated mistakes and suggests a checked fix (plugin)
-js/code-editor.js   — the shared code editor with colours and line numbers (plugin, used by writer and problems)
+js/code-editor.js   — the shared code editor with colours and line numbers (plugin, used by writer, problems and the web editor)
 js/writer.js        — the "⌨️ Write it" editor window for the lesson examples (plugin)
 js/problems-1..3.js — 🧠 problems: easy, medium, hard (statement, examples, hints, solution, hidden tests)
 js/problems.js      — the problem list, the problem page and the checker in a Web Worker (plugin)
 js/code-window.js   — 🪟 the exercise in a separate window for a second screen (plugin; index.html?win=code)
+js/web.js           — 🌐 the HTML / CSS / JS web editor with saved pages (plugin; route #/web, index.html?win=web)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..4.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)

@@ -8,7 +8,8 @@
 
   const { highlight, handleKeys, followCaret } = api;
 
-  // opts: { id, placeholder, onInput(value), onRun(), onCaret({ row, col }) }
+  // opts: { id, placeholder, onInput(value), onRun(), onCaret({ row, col }),
+  //         lang: "js" | "html" | "css" (for suggestions), highlight(code) → coloured HTML (JavaScript by default) }
   api.codeEditor = function (opts = {}) {
     const el = document.createElement("div");
     el.className = "ce";
@@ -24,6 +25,8 @@
     const cur = el.querySelector(".ce-cur"), err = el.querySelector(".ce-err"), ta = el.querySelector(".ce-text");
     if (opts.id) ta.id = opts.id;
     if (opts.placeholder) ta.placeholder = opts.placeholder;
+    if (opts.lang) ta.dataset.lang = opts.lang;
+    const paint = opts.highlight || highlight;
     let errLine = 0; // 1-based line with an error mark, 0 — none
 
     const lineHeight = () => parseFloat(getComputedStyle(ta).lineHeight) || 24;
@@ -53,7 +56,7 @@
       let s = "";
       for (let i = 1; i <= n; i++) s += `<span${i === errLine ? ' class="err"' : ""}>${i}</span>\n`;
       gutter.innerHTML = s;
-      hl.innerHTML = highlight(ta.value) + "\n";
+      hl.innerHTML = paint(ta.value) + "\n";
       err.classList.toggle("hidden", !errLine);
       sync();
       drawCaret();

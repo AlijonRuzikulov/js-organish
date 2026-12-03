@@ -69,5 +69,21 @@ window.DICT = Object.assign(window.DICT || {}, {
   // 🪟 the code window
   "window": "oyna (brauzer oynasi; sliding window — siljiydigan oyna)", "win": "Win — klaviaturadagi Windows tugmasi (⊞)",
   "popup": "qalqib chiquvchi (alohida) oyna", "blocked": "to'sib qo'yilgan", "follow": "ergashmoq, ortidan bormoq",
-  "manage": "boshqarmoq", "monitor": "monitor (ekran)", "mirror": "ko'zgu; aynan takrorlamoq"
+  "manage": "boshqarmoq", "monitor": "monitor (ekran)", "mirror": "ko'zgu; aynan takrorlamoq",
+  // 🌐 the web editor and the HTML / CSS suggestions
+  "vs": "VS Code — mashhur kod muharriri", "undone": "bekor qilingan", "navigation": "navigatsiya (saytdagi menyu, havolalar)",
+  "article": "maqola", "italic": "qiya (yotiq) harf", "horizontal": "gorizontal, yotiq", "video": "video", "sound": "ovoz",
+  "caption": "sarlavha, rasm/jadval osti yozuvi", "tooltip": "tooltip — sichqoncha ustiga kelganda chiqadigan kichik yozuv",
+  "hover": "ustiga olib kelmoq (sichqonchani; :hover)", "blank": "bo'sh (_blank — yangi tabda)", "grey": "kulrang",
+  "radio": "radio tugma (bir nechtadan bittasini tanlash)", "stylesheet": "CSS fayli (uslublar jadvali)", "module": "modul (alohida kod fayli)",
+  "pixel": "piksel (ekrandagi nuqta; px)", "viewport": "ko'rinish oynasi (ekranning ko'rinib turgan qismi)", "colour": "rang (britancha yozilishi)",
+  "google": "Google", "transparency": "shaffoflik", "gradient": "gradient (bir rangdan boshqasiga silliq o'tish)",
+  "sans": "sans-serif — oyoqchasiz shrift", "serif": "serif — oyoqchali shrift", "arial": "Arial (shrift nomi)",
+  "align": "tekislamoq (chapga, o'rtaga, o'ngga)", "underline": "tagiga chizilgan", "crossed": "ustidan chizilgan",
+  "laid": "joylashtirilgan (lay — joylamoq)", "along": "bo'ylab", "across": "bo'ylab, ko'ndalangiga", "room": "joy; xona",
+  "minmax": "minmax() — eng kichik va eng katta o'lcham", "responsive": "moslashuvchan (har xil ekranga)", "centre": "markaz, o'rta (britancha)",
+  "thin": "ingichka", "black": "qora", "corner": "burchak", "pill": "dori tabletkasi (yumaloq uchli shakl)", "rgba": "rgba() — qizil, yashil, ko'k va shaffoflik",
+  "soft": "yumshoq", "base": "asos, tayanch", "scroll": "aylantirmoq (sahifani yuqoriga-pastga suring)", "stick": "yopishib qolmoq (sticky)",
+  "invisible": "ko'rinmas", "ease": "ease — silliq (sekin boshlanib, sekin tugaydi)", "keyframes": "@keyframes — animatsiya bosqichlari",
+  "marker": "belgi (ro'yxat nuqtasi)", "release": "qo'yib yubormoq (tugmani)", "released": "qo'yib yuborilgan", "scrolled": "aylantirilgan"
 });
