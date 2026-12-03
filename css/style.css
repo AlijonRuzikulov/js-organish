@@ -1230,7 +1230,7 @@ html.wr-lock #confetti { z-index: 96; }
   .pv-sub span:nth-of-type(2), .pv-when { display: none; }
 }
 
-/* ============ 🪟 Code window (js/code-window.js) ============ */
+/* ============ 🖥️ Code window (js/code-window.js) ============ */
 /* on the lesson page */
 .cw-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .cw-head h2 { flex: 1; min-width: 0; margin-bottom: 0; }

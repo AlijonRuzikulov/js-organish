@@ -534,6 +534,46 @@ ${react ? reactScripts() : ""}
 <\/script>${react ? autoRender(react === true ? "App" : react) : ""}${test ? testScript(raw ?? js, test) : ""}</body></html>`;
   }
 
+  // Names that are often mistyped: "getElementByid is not a function" → did you mean getElementById?
+  const KNOWN_MEMBERS = ("getElementById getElementsByClassName getElementsByTagName querySelector querySelectorAll createElement " +
+    "createTextNode addEventListener removeEventListener appendChild removeChild insertBefore replaceChild replaceWith setAttribute " +
+    "getAttribute removeAttribute hasAttribute insertAdjacentHTML append prepend remove closest matches cloneNode focus blur click " +
+    "preventDefault stopPropagation toggle contains add forEach map filter reduce find findIndex some every includes indexOf " +
+    "lastIndexOf push pop shift unshift slice splice join split concat sort reverse fill flat flatMap toUpperCase toLowerCase trim " +
+    "trimStart trimEnd replace replaceAll startsWith endsWith padStart padEnd repeat charAt charCodeAt toFixed toString parseInt " +
+    "parseFloat isNaN isArray isInteger setTimeout setInterval clearTimeout clearInterval requestAnimationFrame log warn error info " +
+    "table stringify parse keys values entries assign freeze getItem setItem removeItem floor ceil round random max min abs sqrt pow " +
+    "now getFullYear getMonth getDate getDay getHours getMinutes getSeconds toLocaleString toLocaleDateString toLocaleTimeString " +
+    "fetch then json alert prompt confirm scrollTo scrollIntoView getBoundingClientRect").split(" ");
+  // (no Number, Array, Date...: "number is not defined" is more likely your own variable)
+  const KNOWN_GLOBALS = ("document window console Math JSON localStorage sessionStorage alert prompt confirm setTimeout " +
+    "setInterval clearInterval parseInt parseFloat fetch navigator location history").split(" ");
+  function distance(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // the known name that the written one most likely meant, or null
+  function meant(name, list) {
+    const low = name.toLowerCase();
+    const same = list.find((x) => x !== name && x.toLowerCase() === low);
+    if (same) return { name: same, caseOnly: true };
+    if (name.length < 4) return null;
+    let best = null, bd = name.length > 6 ? 3 : 2;
+    for (const x of list) {
+      if (Math.abs(x.length - name.length) > 2) continue;
+      const d = distance(low, x.toLowerCase());
+      if (d < bd) { bd = d; best = x; }
+    }
+    return best ? { name: best, caseOnly: false } : null;
+  }
+  const didYouMean = (written, fix) => `Did you mean "${fix.name}"? You wrote "${written}". ` +
+    (fix.caseOnly ? "Upper and lower case letters matter in JavaScript." : "A letter is missing, extra or wrong.");
+
   // Ko'p uchraydigan xatolarni o'zbekcha tushuntirish
   const ERROR_TIPS = [
     [/Unterminated regular expression/, () => "Probably several JSX elements are returned side by side — wrap them all in <div>...</div> or <>...</>. Or a tag is not closed properly."],
@@ -546,10 +586,18 @@ ${react ? reactScripts() : ""}
     [/Too many re-renders/, () => "Infinite re-render loop: write onClick={() => setCount(1)} instead of onClick={setCount(1)}."],
     [/(use[A-Z]\w*) is not defined/, (m) => `"${m[1]}" was not found: add const { ${m[1]} } = React; or import { ${m[1]} } from "react"; at the top of your code.`],
     [/Invalid DOM property `class`/, () => "In JSX you write className, not class."],
-    [/(\w+) is not defined/, (m) => `"${m[1]}" is not declared: create it first with let/const, or check the spelling (upper and lower case matter too).`],
+    [/(\w+) is not defined/, (m) => {
+      const fix = meant(m[1], KNOWN_GLOBALS);
+      return fix ? didYouMean(m[1], fix) : `"${m[1]}" is not declared: create it first with let/const, or check the spelling (upper and lower case matter too).`;
+    }],
     [/Assignment to constant variable/, () => "You can't reassign a const — use let if the value needs to change."],
     [/Cannot read propert(?:y|ies) of (null|undefined)/, () => "The element or value was not found: check the selector in querySelector (#id, .class) or the variable name."],
-    [/(\S+) is not a function/, (m) => `"${m[1]}" is not a function: check that the name is spelled correctly.`],
+    [/(\S+) is not a function/, (m) => {
+      const dot = m[1].lastIndexOf("."), last = m[1].slice(dot + 1);
+      const fix = meant(last, dot === -1 ? KNOWN_GLOBALS.concat(KNOWN_MEMBERS) : KNOWN_MEMBERS);
+      if (fix) return didYouMean(m[1], { name: m[1].slice(0, dot + 1) + fix.name, caseOnly: fix.caseOnly });
+      return `"${m[1]}" is not a function: check that the name is spelled correctly.`;
+    }],
     [/Unexpected token|Unexpected end of input|Invalid or unexpected token|missing \) after|Unexpected identifier|Unexpected string/,
       () => "Syntax error: a bracket ( ) { }, a quote or a comma may be missing."],
     [/has already been declared/, () => "A variable with this name already exists — write let/const only once, then use just the name."]
@@ -1229,7 +1277,7 @@ ${react ? reactScripts() : ""}
     toast("🔑 Read the solution, then press ✓ Check");
   });
 
-  // Loads the saved exercise code again and runs it (used when the 🪟 code window gives the exercise back)
+  // Loads the saved exercise code again and runs it (used when the 🖥️ code window gives the exercise back)
   function refreshExercise() {
     const l = state.view === "lesson" && currentLesson();
     if (!l) return;
@@ -1244,7 +1292,7 @@ ${react ? reactScripts() : ""}
   });
 
   // ---------- Several windows or tabs at the same time ----------
-  // Another window (for example the 🪟 code window) saved something: show the fresh data here too,
+  // Another window (for example the 🖥️ code window) saved something: show the fresh data here too,
   // so this window does not write its old copy back over it.
   window.addEventListener("storage", (e) => {
     if (!e.key || !e.key.startsWith("jso:")) return;

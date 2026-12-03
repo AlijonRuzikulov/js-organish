@@ -479,11 +479,12 @@ window.JSO_AC_WEB = (function () {
   // =====================================================================
   //  For js/autocomplete.js
   // =====================================================================
-  // Which language is at this point? Inside an HTML file <style> is CSS and <script> is JS.
+  // Which language is at this point? Inside an HTML file <style> is CSS, <script> and onclick="..." are JS.
+  // quote: the quote of the attribute (then the JS inside must use the other one)
   function region(t, pos) {
     const base = (t.dataset && t.dataset.lang) || "js";
     if (base !== "html") return { lang: base, start: 0 };
-    const low = t.value.slice(0, pos).toLowerCase();
+    const v = t.value, low = v.slice(0, pos).toLowerCase();
     for (const [open, close, lang] of [["<script", "</script", "js"], ["<style", "</style", "css"]]) {
       const o = low.lastIndexOf(open), c = low.lastIndexOf(close);
       if (o > c) {
@@ -491,7 +492,21 @@ window.JSO_AC_WEB = (function () {
         if (gt !== -1 && gt < pos) return { lang, start: gt + 1 };
       }
     }
+    // <button onclick="document.get|">
+    const lt = low.lastIndexOf("<"), gt = low.lastIndexOf(">");
+    if (lt > gt && /^<[a-z]/.test(low.slice(lt, lt + 2))) {
+      const q = openQuote(v.slice(lt, pos));
+      if (q && /^on[a-z]+$/.test(q.attr)) return { lang: "js", start: lt + q.start, quote: v[lt + q.start - 1] };
+    }
     return { lang: "html", start: 0 };
+  }
+
+  // the JavaScript of an HTML file: everything inside <script> and onclick="..." (for "from your code" names)
+  function jsText(html) {
+    const out = [];
+    (html || "").replace(/<script\b[^>]*>([\s\S]*?)(?:<\/script>|$)/gi, (_, s) => out.push(s));
+    (html || "").replace(/\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_, a, b) => out.push(a || b || ""));
+    return out.join("\n");
   }
 
   // a list of suggestions, or null — then the JavaScript suggestions are used
@@ -517,5 +532,5 @@ window.JSO_AC_WEB = (function () {
     return false;
   }
 
-  return { suggest, autoClose, keydown, region, emmet, openTags };
+  return { suggest, autoClose, keydown, region, emmet, openTags, jsText };
 })();

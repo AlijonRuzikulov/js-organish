@@ -17,7 +17,7 @@ console.log("Hello, " + name);`,
     }
   },
   {
-    id: "assign", title: "It always says \"exactly 18\"", emoji: "🟰", level: 1, minutes: 3,
+    id: "assign", title: "It always says \"exactly 18\"", emoji: "⚖️", level: 1, minutes: 3,
     intro: "The <code>check</code> function should return <code>\"Exactly 18\"</code> only when the age is exactly 18. But it gives that answer for <b>any</b> age. What is wrong with the condition?",
     exercise: {
       task: "<p><code>check(25)</code> → <code>\"Not 18\"</code>, <code>check(18)</code> → <code>\"Exactly 18\"</code>.</p>",

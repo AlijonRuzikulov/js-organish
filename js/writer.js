@@ -231,10 +231,10 @@
       if (span) span.textContent = has(b.dataset.wkey) ? "Continue" : "Write it";
     });
   }
-  // the 🪟 code window (another browser window) saved a file
+  // the 🖥️ code window (another browser window) saved a file
   window.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("jso:write:")) refreshLabels(); });
 
-  // ---------- For the lesson code blocks (js/app.js) and the 🪟 code window ----------
+  // ---------- For the lesson code blocks (js/app.js) and the 🖥️ code window ----------
   window.JSO_WRITER = {
     open,
     close,

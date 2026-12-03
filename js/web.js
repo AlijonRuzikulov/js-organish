@@ -4,7 +4,7 @@
 //    YOUR classes and ids; Emmet (div.card, ul>li*3, !); "Enter adds:" shows what will be inserted,
 //    and the rest of the word appears in grey right at the cursor. ">" after <div> adds </div>.
 //  • Several pages (➕ New), everything is saved. ⬇ .html downloads the page as one file.
-//  • 🪟 Separate window: the editor in its own window (index.html?win=web#/web) — for a second screen.
+//  • 🖥️ Separate window: the editor in its own window (index.html?win=web#/web) — for a second screen.
 (window.JSO_PLUGINS = window.JSO_PLUGINS || []).push(function (api) {
   "use strict";
 
@@ -152,7 +152,7 @@ btn.addEventListener("click", () => {
       <button class="df-btn" data-w="smaller" title="Smaller font">A−</button>
       <button class="df-btn" data-w="bigger" title="Bigger font">A+</button>
       <button class="df-btn" data-w="download" title="Download the page as one .html file — open it in a browser or in VS Code">⬇ <span>.html</span></button>
-      <button class="df-btn we-sep" data-w="window" title="Open the web editor in a separate window — for a second screen or the other half of the screen">🪟 <span>Separate window</span></button>
+      <button class="df-btn we-sep" data-w="window" title="Open the web editor in a separate window — for a second screen or the other half of the screen">🖥️ <span>Separate window</span></button>
       <label class="we-auto" title="Run by itself while you type"><input type="checkbox" id="weAuto"> <span>Auto</span></label>
       <button class="df-btn df-run" data-w="run" title="Ctrl + Enter">▶ <span>Run</span></button>
     </div>

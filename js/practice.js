@@ -350,7 +350,7 @@
     item("🔁", "Review", due ? `<span class="pill">${due}</span>` : "✓", state.view === "review", () => go("review"));
   });
 
-  // Another window (for example the 🪟 code window) earned points or answered questions:
+  // Another window (for example the 🖥️ code window) earned points or answered questions:
   // take its fresh data, so this window does not save its old copy over it
   const refill = (obj, fresh) => { Object.keys(obj).forEach((k) => delete obj[k]); Object.assign(obj, fresh); };
   window.addEventListener("storage", (e) => {

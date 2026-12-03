@@ -34,18 +34,18 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   auto-closing brackets work like in a real editor. A green ✓ appears next to every example line you have written
   (spaces, `'` or `"`, a `;` at the end and comments don't matter). **📖 Example** hides the example, so you can write it
   from memory. Your code is saved; `Esc` or the back button closes the window
-- 🪟 **Code window** (for two screens, or one big monitor split in half): **🪟 Separate window** next to the
+- 🖥️ **Code window** (for two screens, or one big monitor split in half): **🖥️ Separate window** next to the
   ✍️ Exercise heading opens the exercise in its own browser window — the task, the editor, ▶ Run, ✓ Check and the
   console. Read the lesson on one screen and write the code on the other. The two windows follow each other: open
   another lesson in one of them and the other one goes there too. **⌨️ Write it** then opens in the code window as well
-  (the "Write it" window also has a 🪟 button). With two screens, Chrome and Edge put the window on the other screen
+  (the "Write it" window also has a 🖥️ button). With two screens, Chrome and Edge put the window on the other screen
   (the browser asks once for permission); with one screen it opens on the right half. Code, ⭐ points and progress are
   shared, because both windows use the same saved data. **↩ Back to the lesson page** closes it
 - 🌐 **Web editor** (🌐 in the top bar, or *Web editor* in the sidebar): your own page in three files —
   `index.html`, `style.css`, `script.js` (tabs, or `Alt + 1 / 2 / 3`) with the result and a console next to them.
   The result updates while you type (turn off **Auto** to run only with ▶ Run). Several pages are saved in the browser
   (➕ New, ✏️ rename, 🗑 delete), **⬇ .html** downloads the page as one file, ⛶ shows the result full screen, and the
-  line between the code and the result can be dragged. **🪟 Separate window** moves the editor to its own window
+  line between the code and the result can be dragged. **🖥️ Separate window** moves the editor to its own window
   (to the other screen if you have two)
 - 🧠 **Problem solving** (like LeetCode): 42 interview-style JavaScript problems — 17 easy, 16 medium, 9 hard
   (Two Sum, Valid Parentheses, LRU Cache, Trapping Rain Water, Edit Distance, N-Queens...). The statement and examples
@@ -62,8 +62,10 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   The suggestions know the language: in HTML — tags, attributes and their values, `</` closes the open tag, `>` adds
   the closing tag, Emmet (`div.card`, `ul>li*3`, `!` for a whole page); in CSS — properties, their values,
   `@media`, `:hover`, and the `.classes` and `#ids` of your own HTML; in JavaScript — your ids and classes inside
-  `querySelector("…")`, `getElementById`, `classList` and the event names in `addEventListener("…")`
-- 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
+  `querySelector("…")`, `getElementById`, `classList` and the event names in `addEventListener("…")`. Inside
+  `onclick="…"` you get the JavaScript suggestions too (written with the other quote, so the attribute is not broken)
+- 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words; a mistyped name
+  gets *Did you mean…?* — `document.getElementByid` → `document.getElementById`, `consol` → `console`
 - 👀 **Live result** and a built-in **console** for `console.log`, warnings and errors
 - 💾 **Saved in the browser**: your code and progress are kept in localStorage
 - ✨ Animations, 🌗 dark / light mode, 📱 works on phones
@@ -106,7 +108,7 @@ identifiers are split into words (`getElementById` → get + element + by + id).
 | 1 | 🔢 Counter | Easy | `querySelector`, `addEventListener`, `classList` |
 | 2 | 🎨 Color flipper | Easy | `Math.random`, `style`, `keydown` |
 | 3 | ⏰ Digital and analog clock | Easy | `Date`, `setInterval`, `transform: rotate` |
-| 4 | 🪟 Modal window | Easy | `classList`, `event.target`, CSS transitions |
+| 4 | 🖥️ Modal window | Easy | `classList`, `event.target`, CSS transitions |
 | 5 | ✅ Todo list | Medium | arrays, `createElement`, `localStorage` |
 | 6 | ⏱️ Stopwatch | Medium | `requestAnimationFrame`, SVG animation |
 | 7 | 🧮 Calculator | Medium | event delegation, `dataset`, `switch` |
@@ -160,7 +162,7 @@ js/code-editor.js   — the shared code editor with colours and line numbers (pl
 js/writer.js        — the "⌨️ Write it" editor window for the lesson examples (plugin)
 js/problems-1..3.js — 🧠 problems: easy, medium, hard (statement, examples, hints, solution, hidden tests)
 js/problems.js      — the problem list, the problem page and the checker in a Web Worker (plugin)
-js/code-window.js   — 🪟 the exercise in a separate window for a second screen (plugin; index.html?win=code)
+js/code-window.js   — 🖥️ the exercise in a separate window for a second screen (plugin; index.html?win=code)
 js/web.js           — 🌐 the HTML / CSS / JS web editor with saved pages (plugin; route #/web, index.html?win=web)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..4.js     — the English → Uzbek dictionary

@@ -243,10 +243,16 @@
     const pos = t.selectionEnd;
     if (pos !== t.selectionStart) return close();
     // HTML, CSS, and the ids / classes / events inside JavaScript strings (js/ac-web.js)
+    let r = null;
     if (WEB()) {
+      r = WEB().region(t, pos);
       const list = WEB().suggest(t, pos, !!force, sourcesOf(t));
       if (list) return show(list);
     }
+    // JavaScript inside an HTML file (<script>, onclick="..."): names come only from its JavaScript;
+    // inside onclick="..." the inserted code uses the other quote, so the attribute is not broken
+    const inHtml = t.dataset.lang === "html" && r;
+    const other = r && r.quote ? (r.quote === '"' ? "'" : '"') : "";
     const v = t.value;
     const lineStart = v.lastIndexOf("\n", pos - 1) + 1;
     const before = v.slice(lineStart, pos);
@@ -261,6 +267,7 @@
     const add = (label, insert, info, icon, start) => {
       if (seen.has(label)) return;
       seen.add(label);
+      if (other) insert = insert.split(r.quote).join(other);
       out.push({ label, insert, info, icon, from: start, to: pos });
     };
     const starts = (a, b) => a.toLowerCase().startsWith(b.toLowerCase());
@@ -268,7 +275,7 @@
     // Yozilgan so'z allaqachon "tayyor" nom bo'lsa (kodda bor yoki aniq buyruq) — ro'yxat ochilmaydi,
     // shunda Enter tasodifan boshqa so'zni qo'yib yubormaydi.
     const seg = word.slice(word.lastIndexOf(".") + 1);
-    const rest = v.slice(0, from) + v.slice(pos);
+    const rest = inHtml ? WEB().jsText(v.slice(0, from) + v.slice(pos)) + "\n" + (sourcesOf(t).js || "") : v.slice(0, from) + v.slice(pos);
     const ownNames = new Set(rest.match(/[A-Za-z_$][\w$]{2,}/g) || []);
     const exact = (list, w) => list.some((x) => x[0] === w);
     if (!force && word && (ownNames.has(seg || word) || exact(GLOBALS, word) || (word.includes(".") && exact(MEMBERS, seg)))) return close();
@@ -326,7 +333,8 @@
     }
     t.setSelectionRange(it.from + caret, it.from + caret);
     suppress = false;
-    if (it.retrigger) setTimeout(() => { if (document.activeElement === t) suggest(t); }, 0);
+    // getElementById("|") — the list goes on at once with the ids of the page
+    if (it.retrigger || /\(\s*["'`]$/.test(text.slice(0, caret))) setTimeout(() => { if (document.activeElement === t) suggest(t); }, 0);
   }
 
   // ---------- Hodisalar ----------

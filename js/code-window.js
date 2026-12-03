@@ -1,7 +1,7 @@
-// 🪟 Code window — the code-writing part of a lesson in a separate browser window.
+// 🖥️ Code window — the code-writing part of a lesson in a separate browser window.
 // With two screens (a laptop and a monitor) or one big monitor split into two halves,
 // you read the lesson in one window and write the code in the other one.
-//  • "🪟 Separate window" next to the ✍️ Exercise heading opens the exercise there
+//  • "🖥️ Separate window" next to the ✍️ Exercise heading opens the exercise there
 //    (task, editor, ▶ Run, ✓ Check, result and console).
 //  • "⌨️ Write it" on the lesson examples then opens in the code window too.
 //  • The two windows follow each other: open another lesson in one, and the other one goes there as well.
@@ -35,7 +35,7 @@
   async function place(w, key, label) {
     const r = store.get(key, null);
     if (!window.screen.isExtended || !window.getScreenDetails) {
-      if (!r) toast(`🪟 The ${label} is on the right half. Put this page on the left half: Win + ←`);
+      if (!r) toast(`🖥️ The ${label} is on the right half. Put this page on the left half: Win + ←`);
       return;
     }
     try {
@@ -51,9 +51,9 @@
         w.moveTo(other.availLeft, other.availTop);
         w.resizeTo(other.availWidth, other.availHeight);
       }
-      toast(`🪟 The ${label} is on your other screen`);
+      toast(`🖥️ The ${label} is on your other screen`);
     } catch (e) {
-      toast(`🪟 Drag the ${label} to your other screen`);
+      toast(`🖥️ Drag the ${label} to your other screen`);
     }
   }
 
@@ -88,7 +88,7 @@
     const bar = document.createElement("div");
     bar.className = "cw-bar";
     bar.innerHTML = `
-      <span class="cw-logo" aria-hidden="true">🪟</span>
+      <span class="cw-logo" aria-hidden="true">🖥️</span>
       <span class="cw-title"><b id="cwNum"></b><span id="cwName">Code window</span></span>
       <button class="wr-btn" data-c="task" title="Show or hide the task">📋 <span>Task</span></button>
       <button class="wr-btn" data-c="smaller" title="Smaller font">A−</button>
@@ -98,7 +98,7 @@
 
     const empty = document.createElement("div");
     empty.className = "cw-empty";
-    empty.innerHTML = `<div><div class="cw-empty-ico">🪟</div><b>Code window</b>
+    empty.innerHTML = `<div><div class="cw-empty-ico">🖥️</div><b>Code window</b>
       <p>Open a lesson in the main window — its exercise appears here.</p></div>`;
     document.body.appendChild(empty);
 
@@ -117,7 +117,7 @@
       html.classList.toggle("cw-none", !on);
       $("#cwNum").textContent = on ? $("#lvNum").textContent : "";
       $("#cwName").textContent = on ? $("#lvTitle").textContent : "Code window";
-      document.title = on ? "🪟 " + $("#lvTitle").textContent : "🪟 Code window — JS Organish";
+      document.title = on ? "🖥️ " + $("#lvTitle").textContent : "🖥️ Code window — JS Organish";
     }
 
     function back() {
@@ -180,7 +180,7 @@
     let pending = null;   // a message to give it when it is ready
     let poll = null;
 
-    // "🪟 Separate window" next to the exercise heading
+    // "🖥️ Separate window" next to the exercise heading
     const h2 = $("#exHeading");
     const head = document.createElement("div");
     head.className = "cw-head";
@@ -189,14 +189,14 @@
     const openBtn = document.createElement("button");
     openBtn.className = "btn btn-small btn-ghost cw-open";
     openBtn.title = "Open the exercise in a separate window: put it on your second screen or on the other half of the screen";
-    openBtn.innerHTML = "🪟 <span>Separate window</span>";
+    openBtn.innerHTML = "🖥️ <span>Separate window</span>";
     head.appendChild(openBtn);
     openBtn.addEventListener("click", () => openWin(null));
 
     // shown instead of the editor while the exercise is in the code window
     const away = document.createElement("div");
     away.className = "cw-away";
-    away.innerHTML = `<span class="cw-away-ico" aria-hidden="true">🪟</span>
+    away.innerHTML = `<span class="cw-away-ico" aria-hidden="true">🖥️</span>
       <div class="cw-away-text"><b>The exercise is open in the code window.</b><br>
         <small>Write and check the code there. Open another lesson here, and the code window goes to it too.</small></div>
       <div class="cw-away-btns">
@@ -227,7 +227,7 @@
         const b = document.createElement("button");
         b.className = "wr-btn cw-wr";
         b.title = "Move to a separate window (for a second screen or the other half of the screen)";
-        b.innerHTML = "🪟 <span>Separate window</span>";
+        b.innerHTML = "🖥️ <span>Separate window</span>";
         wrTitle.insertBefore(b, wrTitle.querySelector('[data-w="close"]'));
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -269,7 +269,7 @@
     function focusWin(tell) {
       let ok = false;
       try { if (win && !win.closed) { win.focus(); ok = true; } } catch (e) { /* ignore */ }
-      if (!ok && tell) toast("🪟 The code window is already open — look on your other screen");
+      if (!ok && tell) toast("🖥️ The code window is already open — look on your other screen");
     }
 
     function closeWin() {

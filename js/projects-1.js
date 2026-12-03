@@ -241,7 +241,7 @@ setInterval(tick, 1000);`
   {
     id: "modal",
     title: "Modal window",
-    emoji: "🪟",
+    emoji: "🔲",
     level: 1,
     desc: "Clicking the button opens a modal window with a nice animation. It closes when you click the background, the × button or press Esc.",
     tasks: [
