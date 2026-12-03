@@ -6,8 +6,8 @@
   <title>JS Organish — Learn by building real projects</title>
   <meta name="description" content="Learn JavaScript by building real projects: write HTML, CSS and JS and see the result instantly.">
   <link rel="stylesheet" href="css/style.css">
-  <!-- separate windows are this same page: ?win=code — 🖥️ the code window (js/code-window.js), ?win=web — 🌐 the web editor (js/web.js) -->
-  <script>(function (m) { if (m) document.documentElement.classList.add(m[1] + "-win"); })(/[?&]win=(code|web)(?:&|$)/.exec(location.search));</script>
+  <!-- separate windows are this same page: ?win=code — 🖥️ the code window (js/code-window.js), ?win=web — 🌐 the web editor (js/web.js), ?win=js — ⚡ the JavaScript playground (js/playground.js) -->
+  <script>(function (m) { if (m) document.documentElement.classList.add(m[1] + "-win"); })(/[?&]win=(code|web|js)(?:&|$)/.exec(location.search));</script>
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true">
@@ -25,6 +25,7 @@
       <span class="progress-text" id="progressText">0 / 0</span>
     </div>
     <button class="streak-chip" id="streakChip" aria-label="Daily streak">🔥 <b>0</b></button>
+    <button class="icon-btn" id="jsBtn" title="JavaScript playground — any JavaScript works" aria-label="JavaScript playground">⚡</button>
     <button class="icon-btn" id="webBtn" title="Web editor — HTML, CSS and JS" aria-label="Web editor">🌐</button>
     <button class="icon-btn" id="daftarBtn" title="Code notebook — free coding" aria-label="Code notebook">📝</button>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
@@ -124,6 +125,9 @@
 
     <!-- Web editor: HTML, CSS and JS with a live result (rendered by js/web.js) -->
     <section class="we-view hidden" id="webView" data-view="web"></section>
+
+    <!-- JavaScript playground: any JavaScript, TypeScript, React, npm packages (rendered by js/playground.js) -->
+    <section class="we-view pg-view hidden" id="jsView" data-view="js"></section>
 
     <!-- Lesson page -->
     <section class="lesson-view hidden" id="lessonView" data-view="lesson">
@@ -273,6 +277,7 @@
   <script src="js/problems.js"></script>
   <script src="js/code-window.js"></script>
   <script src="js/web.js"></script>
+  <script src="js/playground.js"></script>
   <script src="js/app.js"></script>
   <script src="js/dict-1.js"></script>
   <script src="js/dict-2.js"></script>

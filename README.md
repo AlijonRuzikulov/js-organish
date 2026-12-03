@@ -41,6 +41,16 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   (the "Write it" window also has a 🖥️ button). With two screens, Chrome and Edge put the window on the other screen
   (the browser asks once for permission); with one screen it opens on the right half. Code, ⭐ points and progress are
   shared, because both windows use the same saved data. **↩ Back to the lesson page** closes it
+- ⚡ **JavaScript playground** (⚡ in the top bar, or *JavaScript playground* in the sidebar): one window where any
+  JavaScript works — functions, classes, `async / await` (also at the top level), `fetch`, timers, Map / Set, generators,
+  the DOM, **TypeScript** (the types are removed), **React with JSX** (the component is drawn by itself) and **npm packages**
+  (`import _ from "lodash"` is loaded from esm.sh). The console shows values like the browser does (objects, arrays, Map,
+  Set, classes, elements) and knows `console.table`, `group`, `time`, `count`, `assert`, `clear`; the same message
+  repeated gets a counter. Errors show their line (click it — the editor goes there) and a simple explanation. The line
+  at the bottom of the console runs JavaScript inside the running code (`user.name`, `await fetch(...)`, ↑ ↓ — history).
+  The **Page** panel opens when the code puts something on the page. An endless loop is stopped after 2.5 seconds instead
+  of freezing the tab, ⏹ Stop stops timers. Several files, 📚 13 examples, ⬇ download (.js / .ts / .jsx) and
+  🖥️ a separate window
 - 🌐 **Web editor** (🌐 in the top bar, or *Web editor* in the sidebar): your own page in three files —
   `index.html`, `style.css`, `script.js` (tabs, or `Alt + 1 / 2 / 3`) with the result and a console next to them.
   The result updates while you type (turn off **Auto** to run only with ▶ Run). Several pages are saved in the browser
@@ -164,6 +174,7 @@ js/problems-1..3.js — 🧠 problems: easy, medium, hard (statement, examples, 
 js/problems.js      — the problem list, the problem page and the checker in a Web Worker (plugin)
 js/code-window.js   — 🖥️ the exercise in a separate window for a second screen (plugin; index.html?win=code)
 js/web.js           — 🌐 the HTML / CSS / JS web editor with saved pages (plugin; route #/web, index.html?win=web)
+js/playground.js    — ⚡ the JavaScript playground: any JS, TypeScript, React, npm imports (plugin; route #/js, index.html?win=js)
 js/translate.js     — hover translation English → Uzbek
 js/dict-1..4.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)

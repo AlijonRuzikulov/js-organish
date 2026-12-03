@@ -85,5 +85,17 @@ window.DICT = Object.assign(window.DICT || {}, {
   "thin": "ingichka", "black": "qora", "corner": "burchak", "pill": "dori tabletkasi (yumaloq uchli shakl)", "rgba": "rgba() — qizil, yashil, ko'k va shaffoflik",
   "soft": "yumshoq", "base": "asos, tayanch", "scroll": "aylantirmoq (sahifani yuqoriga-pastga suring)", "stick": "yopishib qolmoq (sticky)",
   "invisible": "ko'rinmas", "ease": "ease — silliq (sekin boshlanib, sekin tugaydi)", "keyframes": "@keyframes — animatsiya bosqichlari",
-  "marker": "belgi (ro'yxat nuqtasi)", "release": "qo'yib yubormoq (tugmani)", "released": "qo'yib yuborilgan", "scrolled": "aylantirilgan"
+  "marker": "belgi (ro'yxat nuqtasi)", "release": "qo'yib yubormoq (tugmani)", "released": "qo'yib yuborilgan", "scrolled": "aylantirilgan",
+  // ⚡ the JavaScript playground
+  "playground": "o'yin maydoni — kodni erkin sinab ko'radigan joy", "flat": "tekis (flat() — ichma-ich massivni tekislaydi)",
+  "static": "static — klassning o'ziga tegishli (obyektga emas)", "private": "yopiq (#private — faqat klass ichida ko'rinadi)",
+  "interface": "interface — obyekt shakli (TypeScript)", "generic": "generic — har xil tur bilan ishlaydigan (TypeScript <T>)",
+  "generics": "generic'lar — har xil tur bilan ishlaydigan funksiyalar (<T>)", "dayjs": "dayjs — sana va vaqt uchun npm paketi",
+  "esm": "ESM — import / export bilan yozilgan modul", "sh": "esm.sh — npm paketlarini brauzerga beradigan sayt",
+  "generator": "generator — to'xtab-to'xtab qiymat beradigan funksiya (function*)", "iterator": "iterator — qiymatlarni birma-bir beruvchi",
+  "yield": "yield — qiymat berib, funksiyani to'xtatib turadi", "finally": "finally — har doim bajariladigan blok (try / catch dan keyin)",
+  "regexp": "RegExp — muntazam ifoda (matndan qidirish naqshi)", "forgot": "unutdi", "forget": "unutmoq", "freeze": "muzlatmoq (Object.freeze)",
+  "require": "require() — Node.js da modul ulash", "themselves": "o'zlari", "assertion": "tasdiq (console.assert tekshiruvi)",
+  "cors": "CORS — boshqa saytdan so'rov yuborishga ruxsat qoidasi", "jsonplaceholder": "JSONPlaceholder — sinov uchun bepul API",
+  "npmjs": "npmjs.com — npm paketlari sayti"
 });

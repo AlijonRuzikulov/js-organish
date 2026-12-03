@@ -487,7 +487,8 @@ ${test.replace(/<\/script/gi, "<\\/script")}
 })();<\/script>`;
 
   // Real loyihadagi import/export qatorlarini brauzerga moslash (qatorlar soni o'zgarmaydi)
-  function compileReact(code) {
+  // ts — TypeScript too (types are removed; used by js/playground.js)
+  function compileReact(code, ts) {
     const src = code
       .replace(/^[ \t]*import\s+React\s*,\s*\{([^}]*)\}\s*from\s*["']react["'];?/gm, "const {$1} = React;")
       .replace(/^[ \t]*import\s*\{([^}]*)\}\s*from\s*["']react["'];?/gm, "const {$1} = React;")
@@ -499,6 +500,7 @@ ${test.replace(/<\/script/gi, "<\\/script")}
       .replace(/^([ \t]*)export\s+default\s+(?=\(|async\s*\()/gm, "$1const App = ")
       .replace(/^([ \t]*)export\s+default\s+(?=function|class)/gm, "$1")
       .replace(/^([ \t]*)export\s+(?=const|let|function|class)/gm, "$1");
+    if (ts) return window.Sucrase.transform(src, { transforms: ["typescript", "jsx"], jsxRuntime: "classic", production: true, disableESTransforms: true }).code;
     return window.Sucrase.transform(src, { transforms: ["jsx"], jsxRuntime: "classic", production: true }).code;
   }
 
@@ -603,6 +605,15 @@ ${react ? reactScripts() : ""}
     [/has already been declared/, () => "A variable with this name already exists — write let/const only once, then use just the name."]
   ];
 
+  // A simple explanation of an error message, or "" (also used by js/playground.js)
+  function errorTip(text) {
+    for (const [re, tip] of ERROR_TIPS) {
+      const m = re.exec(text);
+      if (m) return tip(m);
+    }
+    return "";
+  }
+
   // Faqat console.* xabarlari konsolga chiqadi (esc, noview kabi xizmat xabarlari emas)
   const CONSOLE_TYPES = ["log", "info", "warn", "error"];
 
@@ -613,17 +624,12 @@ ${react ? reactScripts() : ""}
     const div = document.createElement("div");
     div.className = "log " + type;
     div.textContent = (type === "error" ? "❌ " : type === "warn" ? "⚠️ " : "› ") + text;
-    if (type === "error") {
-      for (const [re, tip] of ERROR_TIPS) {
-        const m = re.exec(text);
-        if (m) {
-          const t = document.createElement("div");
-          t.className = "log-tip";
-          t.textContent = "💡 " + tip(m);
-          div.appendChild(t);
-          break;
-        }
-      }
+    const tip = type === "error" ? errorTip(text) : "";
+    if (tip) {
+      const t = document.createElement("div");
+      t.className = "log-tip";
+      t.textContent = "💡 " + tip;
+      div.appendChild(t);
     }
     box.appendChild(div);
     while (box.children.length > 200) box.firstChild.remove();
@@ -1369,6 +1375,7 @@ ${react ? reactScripts() : ""}
   const api = {
     store, state, esc, highlight, toast, confetti, go, showView, lessonKey, renderList,
     makeDoc, logTo, registerFrame, loadFrame, handleKeys, followCaret, typeOverCloser, reactReady, preloadReact, compileReact,
+    loadReactKit, reactScripts, pickComponent, compileMessage, errorTip,
     LESSONS, REACT_LESSONS, BUGS, PROJECTS, TRACKS,
     refreshExercise,
     addRoute: (re, fn) => extraRoutes.push({ re, fn }),

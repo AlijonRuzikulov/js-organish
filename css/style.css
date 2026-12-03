@@ -1354,3 +1354,60 @@ html.code-win.cw-none .cw-empty {
 }
 /* the separate window (index.html?win=web) shows only the editor */
 html.web-win .topbar, html.web-win .sidebar, html.web-win .overlay, html.web-win .we-sep { display: none !important; }
+
+/* ============ ⚡ JavaScript playground (js/playground.js) ============ */
+.pg-view .we-bar { position: relative; }
+.pg-view .we-eds { flex: 1; }
+.pg-out { position: relative; }
+.pg-page { flex: 1 1 50%; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+#pgFrame { flex: 1; min-height: 0; border: none; background: #fff; }
+.pg-view .we-con-head { border-top: none; }
+.pg-console { flex: 1 1 50%; min-height: 80px; overflow: auto; padding: 2px 0 8px; font-size: 13px; }
+.pg-log { --g: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 4px 12px 4px calc(12px + var(--g) * 18px); }
+.pg-log.error { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.pg-log.warn { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.pg-log.input { color: var(--muted); }
+.pg-log.result .pg-ico { color: var(--accent-2); }
+.pg-ico { flex: none; width: 16px; text-align: center; color: var(--muted); font-size: 12px; }
+.pg-msg { flex: 1; min-width: 0; }
+.pg-msg .pg-s + .pg-v, .pg-msg .pg-v + .pg-s, .pg-msg .pg-v + .pg-v { margin-left: 0; }
+.pg-note { color: var(--muted); font-style: italic; font-family: inherit; }
+.pg-group > .pg-msg { font-weight: 700; }
+.pg-group > .pg-ico::before { content: "▾"; }
+.pg-group > .pg-ico { font-size: 0; }
+.pg-group > .pg-ico::before { font-size: 12px; }
+.pg-repeat { flex: none; order: -1; min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--accent-2); color: #fff;
+  font-size: 11px; text-align: center; line-height: 18px; }
+.pg-line { flex: none; margin-left: auto; padding: 0 6px; border-radius: 5px; font: 600 11.5px/1.6 var(--mono); color: var(--accent-2);
+  text-decoration: underline; text-underline-offset: 2px; }
+.pg-line:hover { background: var(--border); }
+.pg-log .log-tip { flex-basis: 100%; margin-left: 24px; }
+.pg-table-row { display: block; }
+.pg-table-wrap { overflow-x: auto; margin-left: calc(24px + var(--g) * 18px); }
+.pg-table { border-collapse: collapse; font: 12.5px var(--mono); }
+.pg-table th, .pg-table td { padding: 3px 10px; border: 1px solid var(--border); text-align: left; white-space: pre; }
+.pg-table thead th { background: var(--panel-solid); font-family: inherit; }
+.pg-table tbody th { color: var(--muted); font-weight: 600; }
+.pg-warns { padding: 1px 7px; border-radius: 999px; background: var(--accent); color: #111; font-size: 11px; }
+.pg-state { font-weight: 600; font-size: 12px; color: var(--muted); }
+.pg-state.ok { color: var(--ok); }
+.pg-repl { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--border); background: var(--code-bg); }
+.pg-repl span { color: var(--accent-2); font: 700 15px var(--mono); }
+.pg-repl input { flex: 1; min-width: 0; padding: 4px 0; border: none; outline: none; background: transparent; color: var(--text); font: 13px var(--mono); }
+.pg-ex {
+  position: absolute; top: calc(100% + 4px); right: 12px; z-index: 30; width: min(440px, calc(100vw - 24px)); max-height: 70vh; overflow: auto;
+  padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-solid); box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+}
+.pg-ex-head { padding: 6px 10px 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.pg-ex-item { display: flex; gap: 12px; align-items: center; width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; color: var(--text); }
+.pg-ex-item:hover, .pg-ex-item:focus-visible { background: var(--border); }
+.pg-ex-ico { flex: none; width: 26px; font-size: 20px; text-align: center; }
+.pg-ex-item b { display: block; font-size: 14px; }
+.pg-ex-item small { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 640px) {
+  .pg-view .we-bar .df-btn span { display: none; }
+  .we-sep { display: none; } /* a separate window makes no sense on a phone */
+  .pg-ex { right: 8px; }
+}
+/* the separate window (index.html?win=js) shows only the playground */
+html.js-win .topbar, html.js-win .sidebar, html.js-win .overlay, html.js-win .pg-sep { display: none !important; }
