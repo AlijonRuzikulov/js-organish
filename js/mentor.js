@@ -1060,5 +1060,5 @@
   document.addEventListener("jso:nb-noview", () => { if (run) { run.noview = true; if (run.result) finish(); } });
 
   // for tests and curious learners: window.JSO_MENTOR.analyze(code, "Uncaught ReferenceError: x is not defined (line 1)")
-  window.JSO_MENTOR = { analyze, analyzeSilent, analyzeNoView, diff };
+  window.JSO_MENTOR = { analyze, analyzeSilent, analyzeNoView, diff, fmt };
 });

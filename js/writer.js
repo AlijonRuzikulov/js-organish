@@ -6,7 +6,7 @@
 (window.JSO_PLUGINS = window.JSO_PLUGINS || []).push(function (api) {
   "use strict";
 
-  const { store, toast, confetti, highlight, handleKeys, followCaret } = api;
+  const { store, toast, confetti, highlight } = api;
 
   const root = document.createElement("div");
   root.className = "wr hidden";
@@ -34,15 +34,7 @@
         </section>
         <section class="wr-pane wr-me">
           <div class="wr-tabs"><span class="wr-tab active"><b id="wrFile">my-code.js</b></span></div>
-          <div class="wr-body">
-            <pre class="wr-gutter" id="wrLines">1</pre>
-            <div class="wr-stack">
-              <div class="wr-curline" id="wrCur"></div>
-              <pre class="wr-hl" id="wrHl" aria-hidden="true"></pre>
-              <textarea id="wrText" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
-                placeholder="Write the example here yourself..."></textarea>
-            </div>
-          </div>
+          <div class="wr-body"></div>
         </section>
       </div>
       <div class="wr-status">
@@ -57,7 +49,23 @@
   document.body.appendChild(root);
 
   const $ = (s) => root.querySelector(s);
-  const ta = $("#wrText"), hl = $("#wrHl"), lines = $("#wrLines"), cur = $("#wrCur");
+  // The editor (js/code-editor.js): colours, line numbers, the current line
+  const editor = api.codeEditor({
+    id: "wrText",
+    placeholder: "Write the example here yourself...",
+    onInput: () => {
+      drawExample();
+      savedEl.textContent = "";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 400);
+    },
+    onRun: () => save(),
+    onCaret: (c) => { pos.textContent = `Ln ${c.row + 1}, Col ${c.col}`; }
+  });
+  root.querySelector(".wr-body").appendChild(editor.el);
+  editor.el.querySelector(".ce-hl").id = "wrHl";
+  editor.el.querySelector(".ce-gutter").id = "wrLines";
+  const ta = editor.ta;
   const exLines = $("#wrExLines"), exCode = $("#wrExCode"), exBody = root.querySelector(".wr-ex-body");
   const progress = $("#wrProgress"), pos = $("#wrPos"), savedEl = $("#wrSaved");
 
@@ -109,18 +117,6 @@
   }
 
   // ---------- Drawing ----------
-  const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
-
-  function lineHeight() {
-    return parseFloat(getComputedStyle(ta).lineHeight) || size * 1.6;
-  }
-  function caretRow() {
-    const before = ta.value.slice(0, ta.selectionStart);
-    const row = before.split("\n").length - 1;
-    const col = before.length - before.lastIndexOf("\n");
-    return { row, col };
-  }
-
   function drawExample() {
     const done = matched(ta.value);
     const all = now.code.split("\n");
@@ -137,37 +133,10 @@
     wasDone = isDone;
   }
 
-  function drawCaret() {
-    const { row, col } = caretRow();
-    pos.textContent = `Ln ${row + 1}, Col ${col}`;
-    const top = parseFloat(getComputedStyle(ta).paddingTop) + row * lineHeight() - ta.scrollTop;
-    cur.style.transform = `translateY(${top}px)`;
-    cur.style.height = lineHeight() + "px";
-    const marked = lines.querySelector(".cur");
-    if (marked) marked.classList.remove("cur");
-    const span = lines.children[row];
-    if (span) span.classList.add("cur");
-  }
-
-  function drawCode() {
-    const n = ta.value.split("\n").length;
-    let s = "";
-    for (let i = 1; i <= n; i++) s += `<span>${i}</span>\n`;
-    lines.innerHTML = s;
-    hl.innerHTML = highlight(ta.value) + "\n";
-    syncScroll();
-    drawCaret();
-  }
-
-  function syncScroll() {
-    hl.scrollTop = lines.scrollTop = ta.scrollTop;
-    hl.scrollLeft = ta.scrollLeft;
-  }
-
   function applySize() {
-    root.style.setProperty("--wr-size", size + "px");
+    root.style.setProperty("--ce-size", size + "px");
+    editor.setSize(size);
     store.set("write:size", size);
-    requestAnimationFrame(() => { syncScroll(); drawCaret(); });
   }
   function applyExample() {
     root.classList.toggle("no-ex", !showEx);
@@ -199,7 +168,7 @@
     exReq = opts.code.split("\n").map((l, i) => ({ i, norm: norm(l) })).filter((x) => x.norm);
     exBody.scrollTop = exBody.scrollLeft = 0;
 
-    ta.value = (opts.key && store.get(keyOf(opts.key), "")) || "";
+    editor.set((opts.key && store.get(keyOf(opts.key), "")) || "");
     savedEl.textContent = ta.value ? "✓ saved" : "";
     wasDone = true; // no celebration for work that was already finished before
     drawExample();
@@ -208,14 +177,8 @@
     document.documentElement.classList.add("wr-lock");
     applySize();
     applyExample();
-    drawCode();
     try { history.pushState({ jsoWriter: 1 }, ""); } catch (e) { /* ignore */ }
-    requestAnimationFrame(() => {
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = ta.value.length;
-      followCaret(ta);
-      drawCaret();
-    });
+    requestAnimationFrame(() => editor.focus(true));
   }
 
   function close(fromHistory) {
@@ -231,22 +194,6 @@
   }
 
   // ---------- Events ----------
-  ta.addEventListener("input", () => {
-    drawCode();
-    drawExample();
-    followCaret(ta);
-    requestAnimationFrame(() => { syncScroll(); drawCaret(); }); // after followCaret has scrolled
-    savedEl.textContent = "";
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(save, 400);
-  });
-  ta.addEventListener("keydown", (e) => {
-    handleKeys(e, ta, () => { save(); });
-    requestAnimationFrame(() => { syncScroll(); drawCaret(); });
-  });
-  ta.addEventListener("scroll", () => { syncScroll(); drawCaret(); });
-  ["click", "keyup", "focus", "select"].forEach((ev) => ta.addEventListener(ev, drawCaret));
-
   root.querySelector(".wr-title").addEventListener("click", (e) => {
     const b = e.target.closest("[data-w]");
     if (!b) return;
@@ -273,7 +220,7 @@
   // The browser's / phone's back button closes the window instead of leaving the lesson
   window.addEventListener("popstate", () => { if (now) close(true); });
   window.addEventListener("hashchange", () => { if (now) close(true); });
-  window.addEventListener("resize", () => { if (now) drawCaret(); });
+  window.addEventListener("resize", () => { if (now) editor.refresh(); });
 
   // ---------- For the lesson code blocks (js/app.js) ----------
   window.JSO_WRITER = {

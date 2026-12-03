@@ -4,7 +4,7 @@
 (window.JSO_PLUGINS = window.JSO_PLUGINS || []).push(function () {
   "use strict";
 
-  const EDITORS = "#editor, #exEditor, #dfText, #wrText, .code-block textarea";
+  const EDITORS = "#editor, #exEditor, #dfText, .ce-text, .code-block textarea";
 
   // [yozuv, qo'yiladigan matn, izoh, belgi]
   const K = "🔑", F = "ƒ", P = "▪", R = "⚛️";

@@ -34,6 +34,15 @@ identifiers are split into words (`getElementById` → get + element + by + id).
   auto-closing brackets work like in a real editor. A green ✓ appears next to every example line you have written
   (spaces, `'` or `"`, a `;` at the end and comments don't matter). **📖 Example** hides the example, so you can write it
   from memory. Your code is saved; `Esc` or the back button closes the window
+- 🧠 **Problem solving** (like LeetCode): 42 interview-style JavaScript problems — 17 easy, 16 medium, 9 hard
+  (Two Sum, Valid Parentheses, LRU Cache, Trapping Rain Water, Edit Distance, N-Queens...). The statement and examples
+  on the left, the editor on the right. **▶ Run** (`Ctrl + Enter`) checks your test cases — you can change them or add
+  your own, the expected answer is calculated by the reference solution. **☁️ Submit** (`Ctrl + Shift + Enter`) checks
+  all the hidden tests, including big ones (up to 100 000 items) that reject slow solutions. The code runs in a Web Worker,
+  so an endless loop only gives *Time Limit Exceeded*. Verdicts: Accepted, Wrong Answer (with Input / Output / Expected
+  and `console.log` output), Runtime Error and Compile Error (with the line and a Mentor hint). Hints open one at a
+  time, the solution with its explanation and O(n) complexity opens after you solve it, and every submission is saved.
+  A solved problem gives ⭐ for the daily goal: easy 1, medium 2, hard 3
 - ⌨️ **Smart editor**: suggestions while you type (keywords, commands, your own variables) — ↑↓ choose,
   Enter / Tab insert, `Ctrl + Space` open; brackets and quotes are closed automatically
 - 💡 **Friendly error explanations**: errors like `x is not defined` are explained in simple words
@@ -128,9 +137,12 @@ js/practice.js      — daily streak, goal and spaced repetition (plugin)
 js/daftar.js        — the code notebook (plugin)
 js/autocomplete.js  — editor suggestions (plugin)
 js/mentor.js        — the notebook Mentor: explains repeated mistakes and suggests a checked fix (plugin)
+js/code-editor.js   — the shared code editor with colours and line numbers (plugin, used by writer and problems)
 js/writer.js        — the "⌨️ Write it" editor window for the lesson examples (plugin)
+js/problems-1..3.js — 🧠 problems: easy, medium, hard (statement, examples, hints, solution, hidden tests)
+js/problems.js      — the problem list, the problem page and the checker in a Web Worker (plugin)
 js/translate.js     — hover translation English → Uzbek
-js/dict-1..3.js     — the English → Uzbek dictionary
+js/dict-1..4.js     — the English → Uzbek dictionary
 vendor/             — React 18.3.1 (MIT) and the Sucrase 3.35 JSX compiler (MIT; licenses in LICENSE-*.txt)
 ```
 

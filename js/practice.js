@@ -129,7 +129,8 @@
       <div class="daily-actions">
         <button class="btn btn-primary" data-act="review">🔁 Review${due ? ` <span class="pill">${due}</span>` : ""}</button>
         <button class="btn btn-ghost" data-act="bug">🐞 Find the bug</button>
-        <small>⭐ Lesson exercise — 1 · Bug fix — 1<br>⭐ Review — 1 · Project — 2</small>
+        ${window.PROBLEMS ? `<button class="btn btn-ghost" data-act="problem">🧠 Solve a problem</button>` : ""}
+        <small>⭐ Lesson exercise — 1 · Bug fix — 1<br>⭐ Review — 1 · Project — 2<br>⭐ Problem — 1 / 2 / 3</small>
       </div>`;
 
     // halqa animatsiyasi
@@ -149,6 +150,8 @@
       const b = BUGS.find((x) => !state.done.has(lessonKey(x.id, "b"))) || BUGS[0];
       if (b) go("b/" + b.id);
     });
+    const pb = box.querySelector('[data-act="problem"]');
+    if (pb) pb.addEventListener("click", () => go("problems"));
   }
   api.onHome(renderDaily);
 
